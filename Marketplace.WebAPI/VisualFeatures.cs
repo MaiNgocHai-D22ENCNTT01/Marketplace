@@ -14,13 +14,13 @@ internal static class VisualFeatures
         using var input = new SKManagedStream(stream);
         using var codec = SKCodec.Create(input);
         if (codec == null || codec.EncodedFormat is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Webp))
-            throw new InvalidDataException("Cần ảnh JPG, PNG hoặc WEBP hợp lệ.");
+            throw new InvalidDataException("Choose a valid JPG, PNG or WEBP image.");
         int width = codec.Info.Width, height = codec.Info.Height;
         if ((long)width * height > 12_000_000 || codec.FrameCount > 1)
-            throw new InvalidDataException("Chọn ảnh tĩnh tối đa 12 megapixel.");
+            throw new InvalidDataException("Choose a still image up to 12 megapixels.");
         using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul));
         if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) != SKCodecResult.Success)
-            throw new InvalidDataException("Dữ liệu ảnh không đầy đủ.");
+            throw new InvalidDataException("Incomplete image data.");
         double[] result = new double[Dimension];
         double[] background = new double[3];
         for (int y = 0; y < Side; y++)
@@ -36,7 +36,7 @@ internal static class VisualFeatures
             for (int i = 0; i < 3; i++) result[offset+i+1] = mask * rgb[i] / 255;
         }
         double norm = Math.Sqrt(result.Sum(x => x*x));
-        if (norm < 1e-8) throw new InvalidDataException("Ảnh không có đủ chi tiết.");
+        if (norm < 1e-8) throw new InvalidDataException("The image lacks detail.");
         return result.Select(x => x/norm).ToArray();
     }
 

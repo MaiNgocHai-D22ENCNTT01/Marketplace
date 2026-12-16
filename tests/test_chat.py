@@ -38,7 +38,7 @@ def received(ws, expected):
                     return
 
 with socket(buyer) as b, socket(seller) as s, socket(other) as outsider:
-    request = {"shopId": shop, "content":"Còn hàng không?", "productId":pid, "messageId":str(uuid.uuid4())}
+    request = {"shopId": shop, "content":"Is this in stock?", "productId":pid, "messageId":str(uuid.uuid4())}
     with ThreadPoolExecutor(2) as pool:
         first, again = pool.map(lambda _: call("POST","chat/send",buyer,request), range(2))
     assert first == again and first["product"]["id"] == pid
@@ -52,7 +52,7 @@ with socket(buyer) as b, socket(seller) as s, socket(other) as outsider:
     call("POST","chat/send",other,{"conversationId":thread,"content":"test"},404)
     call("POST",path+"/read",other,[first["id"]],404)
     call("POST",path+"/read",seller,[first["id"]],204)
-    reply = call("POST","chat/send",seller,{"conversationId":thread,"content":"Còn hàng bạn nhé."})
+    reply = call("POST","chat/send",seller,{"conversationId":thread,"content":"Yes, it is in stock."})
     for client in (b,s): received(client, reply["id"])
     older = call("GET",path+"/messages?before="+reply["id"],buyer)
     assert [m["id"] for m in older] == [first["id"]] and older[0]["isRead"]

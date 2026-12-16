@@ -50,9 +50,9 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(input.ImageUrl, @"\A/images/demo/[a-z0-9-]+\.png\z") ||
             !System.IO.File.Exists(Path.Combine(env.WebRootPath, input.ImageUrl.TrimStart('/'))))
-            return BadRequest("Chọn một ảnh demo hiện có.");
+            return BadRequest("Select an existing demo image.");
         if (!await db.Categories.AnyAsync(c => c.Id == input.CategoryId && c.Status == CategoryStatus.ACTIVE, ct))
-            return BadRequest("Danh mục không hợp lệ.");
+            return BadRequest("Invalid category.");
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         Product product;
         if (id.HasValue)
@@ -70,7 +70,7 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
         var existing = product.ProductVariants.ToDictionary(v => v.Id);
         var supplied = input.Variants.Where(v => v.Id.HasValue).Select(v => v.Id!.Value).ToList();
         if (supplied.Count != existing.Count || !existing.Keys.ToHashSet().SetEquals(supplied))
-            return BadRequest("Giữ nguyên mã các biến thể đang có.");
+            return BadRequest("Keep the IDs of existing variants.");
         product.Name = input.Name.Trim();
         product.CategoryId = input.CategoryId;
         product.Description = input.Description;

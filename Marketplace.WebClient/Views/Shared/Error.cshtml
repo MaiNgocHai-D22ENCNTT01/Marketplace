@@ -1,5 +1,5 @@
 @model ErrorViewModel
-@{ ViewData["Title"] = "Không thể tải trang"; }
-<div class="empty"><h1>Chưa thể tải trang</h1><p>Vui lòng thử lại sau.</p>
-@if (Model.ShowRequestId) { <p>Mã yêu cầu <code>@Model.RequestId</code></p> }
-<a asp-controller="Home" asp-action="Index">Về trang chủ</a></div>
+@{ ViewData["Title"] = "Page unavailable"; }
+<div class="empty"><h1>Could not load this page</h1><p>Please try again later.</p>
+@if (Model.ShowRequestId) { <p>Request ID <code>@Model.RequestId</code></p> }
+<a asp-controller="Home" asp-action="Index">Back to home</a></div>

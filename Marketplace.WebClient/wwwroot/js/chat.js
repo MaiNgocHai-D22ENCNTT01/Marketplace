@@ -13,7 +13,7 @@
         const body = new FormData();
         body.set('__RequestVerificationToken', form.elements.__RequestVerificationToken.value);
         const response = await fetch(config.token, { method: 'POST', body, cache: 'no-store' });
-        if (!response.ok) throw new Error('Phiên đăng nhập đã hết. Hãy đăng nhập lại.');
+        if (!response.ok) throw new Error('Your session has expired. Sign in again.');
         token = (await response.json()).token;
         return token;
     }
@@ -27,8 +27,8 @@
         }
         const response = await fetch(new URL('api/chat/' + path, base), options);
         if (!response.ok) {
-            if (response.status === 401) throw new Error('Phiên đăng nhập đã hết. Hãy đăng nhập lại.');
-            throw new Error(response.status === 400 ? (await response.text()).slice(0, 200) : 'Không thể tải hoặc gửi tin nhắn.');
+            if (response.status === 401) throw new Error('Your session has expired. Sign in again.');
+            throw new Error(response.status === 400 ? (await response.text()).slice(0, 200) : 'Could not load or send messages.');
         }
         return response.status === 204 ? null : response.json();
     }
@@ -50,10 +50,10 @@
                         }
                     } catch { /* The product name remains available. */ }
                 }
-                card.append(textNode('strong', p.name + ' · ' + p.price.toLocaleString('vi-VN') + ' ₫'));
+                card.append(textNode('strong', p.name + ' · ' + p.price.toLocaleString('en-US') + ' ₫'));
                 bubble.append(card);
             }
-            bubble.append(textNode('p', m.content), textNode('time', new Date(m.createdAt).toLocaleString('vi-VN')));
+            bubble.append(textNode('p', m.content), textNode('time', new Date(m.createdAt).toLocaleString('en-US')));
             nodes.push(bubble);
         }
         messages.replaceChildren(...nodes);
@@ -108,7 +108,7 @@
             button.dataset.id = row.id;
             button.setAttribute('aria-current', String(row.id === active));
             button.append(textNode('strong', row.otherName + (row.unread ? ' (' + row.unread + ')' : '')),
-                textNode('small', row.preview || 'Thẻ sản phẩm'));
+                textNode('small', row.preview || 'Product card'));
             button.onclick = () => {
                 if (sending || row.id === active) return;
                 select(row.id, row.otherName);
@@ -116,7 +116,7 @@
             };
             threads.append(button);
         }
-        if (!rows.length) threads.append(textNode('p', 'Chưa có cuộc hội thoại.'));
+        if (!rows.length) threads.append(textNode('p', 'No conversations yet.'));
         if (!active && !sending) {
             const row = draftShop ? rows.find(r => r.asCustomer && r.shopId === draftShop) : rows[0];
             if (row) select(row.id, row.otherName, Boolean(draftShop));
@@ -164,22 +164,22 @@
         accessTokenFactory: getToken, withCredentials: false
     }).withAutomaticReconnect().build();
     hub.on('MessageReceived', () => refresh().catch(e => setError(e.message)));
-    hub.onreconnecting(() => { connected = false; $('connection').textContent = 'Đang kết nối lại…'; });
+    hub.onreconnecting(() => { connected = false; $('connection').textContent = 'Reconnecting…'; });
     function online() {
         connected = true;
-        $('connection').textContent = 'Trực tuyến';
+        $('connection').textContent = 'Online';
         refresh().catch(e => setError(e.message));
     }
     hub.onreconnected(online);
-    hub.onclose(() => { connected = false; $('connection').textContent = 'Đang kết nối lại…'; });
+    hub.onclose(() => { connected = false; $('connection').textContent = 'Reconnecting…'; });
     async function start() {
         if (hub.state !== signalR.HubConnectionState.Disconnected) return;
         try { await hub.start(); online(); }
-        catch { $('connection').textContent = 'Chưa kết nối trực tuyến. Đang thử lại…'; }
+        catch { $('connection').textContent = 'Disconnected. Retrying…'; }
     }
     async function init() {
         await getToken();
-        if (draftShop) select('', config.shopName || 'Gian hàng', true);
+        if (draftShop) select('', config.shopName || 'Shops', true);
         await refresh();
         await start();
         setInterval(() => { if (!connected && !document.hidden) start(); }, 5000);

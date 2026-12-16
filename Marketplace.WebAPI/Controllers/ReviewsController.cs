@@ -18,14 +18,14 @@ public sealed class ReviewsController(AppDbContext db) : ControllerBase
     [Authorize(Roles = "CUSTOMER"), HttpPost("api/reviews")]
     public async Task<IActionResult> Create(ReviewInput input, CancellationToken ct)
     {
-        if (input.Images?.Any(image => !ValidImage(image)) == true) return BadRequest("Ảnh không hợp lệ.");
+        if (input.Images?.Any(image => !ValidImage(image)) == true) return BadRequest("Invalid image.");
         var item = await db.OrderItems.Where(i => i.Id == input.OrderItemId && i.Order.OrderGroup.CustomerId == Actor)
             .Select(i => new { i.Order.OrderStatus, i.Variant.ProductId, i.Variant.Product.ShopId }).SingleOrDefaultAsync(ct);
         if (item is null) return NotFound();
-        if (item.OrderStatus != OrderStatus.COMPLETED) return Conflict("Đơn hàng chưa hoàn tất.");
+        if (item.OrderStatus != OrderStatus.COMPLETED) return Conflict("This order is incomplete.");
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await ReviewTotals.LockShop(db, item.ShopId, ct);
-        if (await db.Reviews.AnyAsync(r => r.OrderItemId == input.OrderItemId, ct)) return Conflict("Món này đã được đánh giá.");
+        if (await db.Reviews.AnyAsync(r => r.OrderItemId == input.OrderItemId, ct)) return Conflict("You have already reviewed this item.");
         var review = new Review { CustomerId = Actor, OrderItemId = input.OrderItemId, ProductId = item.ProductId,
             Rating = input.Rating, Comment = input.Comment?.Trim(), Images = input.Images ?? [] };
         db.Reviews.Add(review);
@@ -92,7 +92,7 @@ public sealed class ReviewsController(AppDbContext db) : ControllerBase
     [Authorize(Roles = "ADMIN"), HttpPut("api/admin/reviews/{reviewId:guid}/status")]
     public async Task<IActionResult> Moderate(Guid reviewId, StatusInput input, CancellationToken ct)
     {
-        if (input.Status is not ("ACTIVE" or "HIDDEN")) return BadRequest("Trạng thái phải là ACTIVE hoặc HIDDEN.");
+        if (input.Status is not ("ACTIVE" or "HIDDEN")) return BadRequest("Choose ACTIVE or HIDDEN.");
         var shop = await db.Reviews.Where(r => r.Id == reviewId).Select(r => (Guid?)r.Product.ShopId).SingleOrDefaultAsync(ct);
         if (!shop.HasValue) return NotFound();
         await using var tx = await db.Database.BeginTransactionAsync(ct);

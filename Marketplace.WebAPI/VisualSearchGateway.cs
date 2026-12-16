@@ -39,7 +39,7 @@ internal static class VisualSearchGateway
             {
                 ctx.HttpContext.Response.StatusCode = 429;
                 ctx.HttpContext.Response.Headers.RetryAfter = "60";
-                await ctx.HttpContext.Response.WriteAsJsonAsync("Bạn tìm kiếm quá nhanh. Vui lòng thử lại sau một phút.", token);
+                await ctx.HttpContext.Response.WriteAsJsonAsync("Too many searches. Try again in a minute.", token);
             };
         });
         builder.Services.AddSingleton<VisualCache>();

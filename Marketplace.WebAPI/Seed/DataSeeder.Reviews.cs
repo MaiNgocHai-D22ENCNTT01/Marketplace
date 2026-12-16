@@ -13,14 +13,14 @@ public static partial class DataSeeder
 {
     private static async Task SeedReviews(AppDbContext db, CancellationToken ct)
     {
-        string[] names = ["Minh Anh", "Quốc Bảo", "Thu Hà", "Bảo Ngọc", "Đức Minh"];
+        string[] names = ["Alex Morgan", "James Miller", "Emma Davis", "Amy Taylor", "Ben Clark"];
         string[][] comments = [
-            ["Vải mềm, mặc vừa vai.", "Màu ngoài đời nhạt hơn ảnh một chút.", "Đường may ở cổ áo rất gọn.", "Hàng giao nhanh, áo được gấp gọn. Mình mặc đi làm cả ngày vẫn thấy mát, màu xanh đúng như hình.", "Mình cao 1m65, chọn theo bảng kích thước thì vừa. Giặt một lần cổ áo vẫn giữ dáng."],
-            ["Túi vừa sách khổ A4.", "Quai túi chắc, đeo không cấn vai.", "Mình muốn có thêm một ngăn nhỏ bên trong.", "Quai đủ dài để đeo vai kể cả khi mặc áo khoác. Mình đựng hai quyển sách và một chai nước vẫn thoải mái.", "Đáy túi hơi mềm nên khi để nhiều đồ sẽ võng một chút. Bù lại đường chỉ rất đều."],
-            ["Chuột kết nối nhanh với laptop.", "Nút cuộn hơi cứng với mình.", "Cầm vừa tay, bấm khá êm.", "Đầu thu nằm trong ngăn pin nên lúc mở hộp mình tìm một lúc mới thấy. Cắm vào máy là dùng được ngay.", "Dùng trong phòng làm việc yên tĩnh thì tiếng bấm vẫn nghe nhẹ. Di chuột trên bàn gỗ rất mượt."],
-            ["Men gốm mịn, màu đẹp.", "Ly vừa đủ cho một phần cà phê sáng.", "Shop bọc kỹ nên ly đến nơi còn nguyên.", "Ly được chèn giấy kín hộp, mở ra không bị sứt miệng. Màu men dưới ánh nắng nhìn rất đẹp.", "Mình dùng pha latte mỗi sáng. Quai vừa hai ngón tay, phần đáy đặt trên bàn khá vững."],
-            ["Giấy viết bút mực không bị lem.", "Khổ A5 bỏ vừa túi đi học.", "Bìa đẹp, mình muốn giấy dày hơn chút.", "Mình viết bút gel cả hai mặt, mực không thấm sang trang sau. Khổ sổ vừa với túi đi học.", "Gáy sổ lúc mới mở hơi cứng, dùng vài hôm thì dễ lật hơn. Giấy màu dịu, đọc lâu không chói."],
-            ["Tay cầm bám tốt khi tập.", "Tạ khá gọn, dễ cất.", "Đúng mức cân và màu mình chọn.", "Tạ bọc kỹ, nhận đủ hai chiếc mình đã đặt. Lớp phủ cầm chắc tay kể cả khi lòng bàn tay hơi ướt.", "Mình dùng tập vai ở nhà, trọng lượng vừa sức. Đặt xuống sàn gỗ nhẹ nhàng nên ít gây tiếng động."]];
+            ["Soft fabric and a good fit across the shoulders.", "The color is slightly lighter than it looks online.", "The stitching around the collar is neat.", "Arrived quickly and neatly folded. It kept me cool all day at work and the color matches the photo.", "I am 165 cm tall and the size chart was accurate. The collar kept its shape after washing."],
+            ["Fits A4 books.", "The straps feel sturdy and comfortable.", "I wish it had a small inside pocket.", "The straps fit over my winter coat. There is room for two books and a water bottle.", "The bottom sags a little under heavy loads, but the stitching is very even."],
+            ["Paired quickly with my laptop.", "The scroll wheel feels a bit stiff.", "Comfortable grip and quiet clicks.", "It took me a minute to find the receiver inside the battery compartment. It worked as soon as I plugged it in.", "I can hear a faint click in a quiet office. It glides smoothly on my wooden desk."],
+            ["Beautiful color and a smooth glaze.", "Just the right size for my morning coffee.", "The shop packed it well and it arrived intact.", "The paper padding protected the rim from chips. The glaze looks lovely in sunlight.", "I use it for my morning latte. The handle fits two fingers and the base feels steady."],
+            ["Ink dries without smudging.", "The A5 size fits in my school bag.", "Nice cover. I wish the paper were a little thicker.", "I can write on both sides with a gel pen without the ink bleeding through. It fits in my school bag.", "The binding was stiff at first but loosened up after a few days. The paper is easy on the eyes."],
+            ["Good grip during workouts.", "Compact and easy to store.", "Exactly the weight and color I ordered.", "Both weights arrived securely wrapped. The coating gives me a good grip even with sweaty hands.", "I use it for shoulder exercises at home. It is quiet when I set it down gently on the wooden floor."]];
         int[] stars = [5,4,5,5,5, 4,5,3,5,4, 5,3,4,5,4, 5,4,5,5,5, 5,4,3,5,4, 5,4,5,5,4];
         var lines = Collections.GroupBy(x => x.Slug).Select(g => g.First()).ToArray();
         for (var g = 0; g < lines.Length; g++)
@@ -45,14 +45,14 @@ public static partial class DataSeeder
                 var date = DateTime.SpecifyKind(DateTime.UtcNow.Date.AddDays(-24 + g*3+i), DateTimeKind.Unspecified);
                 var order = new Order { Id = orderId, ShopId = variant.Product.ShopId, OrderStatus = OrderStatus.COMPLETED,
                     CreatedAt = date, TotalAmount = variant.Price,
-                    ShippingAddressSnapshot = JsonSerializer.Serialize(new ShippingAddress(names[i], "0900000000", "Địa chỉ minh họa")),
+                    ShippingAddressSnapshot = JsonSerializer.Serialize(new ShippingAddress(names[i], "0900000000", "123 Example Street")),
                     OrderGroup = new() { Id = SeedId(key + "/group"), CustomerId = buyerId, TotalAmount = variant.Price, CreatedAt = date } };
                 var item = OrderItem.FromCart(new CartItem { Variant = variant, Quantity = 1 });
                 item.Id = SeedId(key + "/item");
                 item.Review = new Review { Id = SeedId(key), ProductId = variant.ProductId, CustomerId = buyerId,
                     CreatedAt = date.AddDays(2), Rating = stars[g*names.Length+i], Comment = comments[g][i],
                     Images = i == 0 ? [$"/images/demo/{line.Item}-mint.png"] : [],
-                    SellerReply = i == 0 ? $"Cảm ơn bạn đã chia sẻ trải nghiệm với {line.Shop}!" : null };
+                    SellerReply = i == 0 ? $"Thanks for sharing your experience with {line.Shop}!" : null };
                 order.OrderItems.Add(item);
                 db.Orders.Add(order);
                 db.UserInteractionLogs.Add(new() { UserId = buyerId, ProductId = variant.ProductId,

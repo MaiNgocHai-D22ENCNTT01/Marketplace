@@ -19,18 +19,38 @@ from uuid import NAMESPACE_URL, uuid5
 
 ROOT = Path(__file__).resolve().parent
 CATEGORIES = {
-    "smartphones": "Điện thoại & Máy tính bảng", "tablets": "Điện thoại & Máy tính bảng",
-    "laptops": "Laptop", "mens-shirts": "Thời trang Nam", "mens-shoes": "Giày dép & Phụ kiện",
-    "womens-dresses": "Thời trang Nữ", "womens-shoes": "Giày dép & Phụ kiện", "tops": "Thời trang Nữ",
-    "beauty": "Mỹ phẩm", "skin-care": "Mỹ phẩm", "fragrances": "Nước hoa",
-    "furniture": "Nội thất", "home-decoration": "Đồ gia dụng", "kitchen-accessories": "Đồ gia dụng",
-    "mobile-accessories": "Phụ kiện điện thoại", "mens-watches": "Đồng hồ",
-    "womens-watches": "Đồng hồ", "womens-bags": "Túi xách", "womens-jewellery": "Trang sức",
-    "sunglasses": "Kính mắt", "sports-accessories": "Thể thao & Dã ngoại",
-    "groceries": "Thực phẩm", "motorcycle": "Xe máy", "vehicle": "Ô tô",
+    "smartphones": "Phones & Tablets", "tablets": "Phones & Tablets",
+    "laptops": "Laptop", "mens-shirts": "Men's Clothing", "mens-shoes": "Footwear & Accessories",
+    "womens-dresses": "Women's Clothing", "womens-shoes": "Footwear & Accessories", "tops": "Women's Clothing",
+    "beauty": "Beauty", "skin-care": "Beauty", "fragrances": "Fragrances",
+    "furniture": "Furniture", "home-decoration": "Home Essentials", "kitchen-accessories": "Home Essentials",
+    "mobile-accessories": "Phone Accessories", "mens-watches": "Watches",
+    "womens-watches": "Watches", "womens-bags": "Handbags", "womens-jewellery": "Jewelry",
+    "sunglasses": "Eyewear", "sports-accessories": "Sports & Outdoors",
+    "groceries": "Groceries", "motorcycle": "Motorcycles", "vehicle": "Cars",
 }
-COMMENTS = ["Sản phẩm đẹp, đóng gói cẩn thận.", "Hình ảnh rõ ràng, chất lượng phù hợp giá tiền.",
-            "Mẫu mã ưng ý, dễ sử dụng."]
+# Preserve existing category IDs and URLs when adding products to older catalogs.
+CATEGORY_SLUGS = {
+    "Phones & Tablets": "dien-thoai-may-tinh-bang",
+    "Men's Clothing": "thoi-trang-nam",
+    "Footwear & Accessories": "giay-dep-phu-kien",
+    "Women's Clothing": "thoi-trang-nu",
+    "Beauty": "my-pham",
+    "Fragrances": "nuoc-hoa",
+    "Furniture": "noi-that",
+    "Home Essentials": "do-gia-dung",
+    "Phone Accessories": "phu-kien-dien-thoai",
+    "Watches": "dong-ho",
+    "Handbags": "tui-xach",
+    "Jewelry": "trang-suc",
+    "Eyewear": "kinh-mat",
+    "Sports & Outdoors": "the-thao-da-ngoai",
+    "Groceries": "thuc-pham",
+    "Motorcycles": "xe-may",
+    "Cars": "o-to",
+}
+COMMENTS = ["Looks great and arrived well packaged.", "The photos are accurate. Good value for money.",
+            "I like the design and find it easy to use."]
 
 
 def uid(key):
@@ -44,13 +64,13 @@ def slug(name):
 
 def fetch(url, maximum=20 * 1024 * 1024):
     if not url.startswith("https://"):
-        raise ValueError("Nguồn phải dùng HTTPS: " + url)
+        raise ValueError("HTTPS required for source " + url)
     for attempt in range(4):
         try:
             with urlopen(Request(url, headers={"User-Agent": "MarketplaceDemoImporter/1.0"}), timeout=30) as response:
                 raw = response.read(maximum + 1)
             if len(raw) > maximum:
-                raise ValueError("Tệp tải về quá lớn")
+                raise ValueError("Download too large")
             return raw
         except Exception:
             if attempt == 3:
@@ -73,18 +93,18 @@ def prepare_catalog(args):
     manifest = args.cache / "dummyjson-products.json"
     if args.refresh or not manifest.exists():
         if args.offline:
-            raise ValueError("Chưa có catalog cache. Chạy một lần có mạng trước.")
+            raise ValueError("No cached catalog found. Run online once first.")
         raw = fetch("https://dummyjson.com/products?limit=0")
         payload = json.loads(raw)
         if not isinstance(payload.get("products"), list) or not payload["products"]:
-            raise ValueError("API không trả về danh sách sản phẩm hợp lệ")
+            raise ValueError("Invalid product list returned by the API")
         atomic_write(manifest, raw)
     products = json.loads(manifest.read_text(encoding="utf-8"))["products"]
     # Round-robin categories keeps a small import representative of the catalog.
     groups = {}
     for p in sorted(products, key=lambda p: int(p["id"])):
         if p["category"] not in CATEGORIES:
-            raise ValueError("Cần bổ sung tên tiếng Việt cho danh mục: " + p["category"])
+            raise ValueError("Missing English category name for " + p["category"])
         groups.setdefault(p["category"], []).append(p)
     selected = []
     while any(groups.values()):
@@ -98,16 +118,16 @@ def prepare_catalog(args):
         urls = list(dict.fromkeys([*p.get("images", []), p.get("thumbnail")]))
         urls = [url for url in urls if url][:args.max_images]
         if not urls:
-            raise ValueError(f"Sản phẩm {p['id']} không có ảnh")
+            raise ValueError(f"Product {p['id']} has no images")
         for url in urls:
             key = hashlib.sha256(url.encode()).hexdigest()[:24]
             path = args.webroot / "images" / "real" / f"dummyjson-{p['id']}-{key}.jpg"
             if not path.exists():
                 if args.offline:
-                    raise ValueError(f"Thiếu ảnh cục bộ: {path}")
+                    raise ValueError(f"Missing local image {path}")
                 with Image.open(io.BytesIO(fetch(url))) as source:
                     if source.width * source.height > 12_000_000 or getattr(source, "n_frames", 1) != 1:
-                        raise ValueError("Ảnh phải tĩnh, tối đa 12 megapixel")
+                        raise ValueError("Choose a still image up to 12 megapixels.")
                     rgba = ImageOps.exif_transpose(source).convert("RGBA")
                     image = Image.new("RGB", rgba.size, "white")
                     image.paste(rgba, mask=rgba.getchannel("A"))
@@ -119,13 +139,13 @@ def prepare_catalog(args):
             with Image.open(path) as image:
                 vector = predict([prepare(image.convert("RGB"))])[0][0]
             if vector.shape != (1024,) or not np.isfinite(vector).all() or abs(float(np.linalg.norm(vector)) - 1) > .001:
-                raise ValueError("Mô hình không trả vector L2 1024 chiều hợp lệ")
+                raise ValueError("Expected a valid 1024-dimensional L2 vector.")
             images.append(("/images/real/" + path.name, json.dumps(vector.tolist(), separators=(",", ":"))))
         price = (Decimal(str(p["price"])) * args.usd_vnd / 1000).quantize(Decimal(1), rounding=ROUND_HALF_UP) * 1000
         if not price.is_finite() or not 0 < price < Decimal("10000000000"):
-            raise ValueError(f"Giá không hợp lệ: sản phẩm {p['id']}")
+            raise ValueError(f"Invalid price for product {p['id']}")
         result.append((p, images, price))
-        print(f"[{index + 1}/{len(selected)}] {p['title']}: {len(images)} ảnh đã kiểm tra", flush=True)
+        print(f"[{index + 1}/{len(selected)}] {p['title']}: {len(images)} images verified", flush=True)
     return result
 
 
@@ -138,12 +158,12 @@ def insert(cur, table, **values):
 
 def variants(category):
     if category in {"mens-shirts", "womens-dresses", "tops"}:
-        return [{"Màu sắc": "Đen", "Kích cỡ": size} for size in ("M", "L", "XL")]
+        return [{"Color": "Black", "Size": size} for size in ("M", "L", "XL")]
     if category in {"mens-shoes", "womens-shoes"}:
-        return [{"Màu sắc": "Theo ảnh", "Kích cỡ": size} for size in ("38", "39", "40")]
+        return [{"Color": "As pictured", "Size": size} for size in ("38", "39", "40")]
     if category in {"smartphones", "tablets", "laptops", "mobile-accessories"}:
-        return [{"Màu sắc": color} for color in ("Đen", "Bạc")]
-    return [{"Phiên bản": "Tiêu chuẩn"}]
+        return [{"Color": color} for color in ("Black", "Silver")]
+    return [{"Edition": "Standard"}]
 
 
 def connect_database():
@@ -170,11 +190,11 @@ def ann_mode(cur):
     if not column:
         return "absent"
     if column[1] != "vector":
-        raise ValueError("feature_vector_ann phải có kiểu pgvector vector(1024)")
+        raise ValueError("feature_vector_ann must use pgvector vector(1024)")
     cur.execute("""SELECT format_type(atttypid,atttypmod) FROM pg_attribute
         WHERE attrelid='public.product_images'::regclass AND attname='feature_vector_ann'""")
     if cur.fetchone()[0] != "vector(1024)":
-        raise ValueError("feature_vector_ann phải khai báo vector(1024)")
+        raise ValueError("feature_vector_ann must be vector(1024)")
     return "generated" if column[0] == "ALWAYS" else "writable"
 
 
@@ -201,11 +221,11 @@ def import_catalog(args, catalog):
             }.items():
                 cur.execute(f"SELECT {cols} FROM {table} LIMIT 0")
             mode = ann_mode(cur)
-            print(f"Cột ANN: {mode}; vector JSON luôn được lưu trong feature_vector.", flush=True)
+            print(f"ANN column {mode}; JSON vectors are always stored in feature_vector.", flush=True)
             cur.execute("SELECT id FROM shops WHERE status='ACTIVE' ORDER BY id FOR SHARE")
             shops = [str(row[0]) for row in cur.fetchall()]
             if not shops:
-                raise ValueError("Cần ít nhất một gian hàng ACTIVE trước khi nạp")
+                raise ValueError("At least one active shop is required.")
             if args.replace_demo:
                 # Lock variants too, so concurrent order inserts cannot race this check.
                 cur.execute("""SELECT p.id FROM products p WHERE EXISTS
@@ -228,7 +248,7 @@ def import_catalog(args, catalog):
                 cur.execute("SELECT id FROM users WHERE id=%s", (customer,))
                 if not cur.fetchone():
                     insert(cur, "users", id=customer, email=f"real-import-reviewer-{n}@example.invalid",
-                           password_hash="!disabled-synthetic-account", full_name=f"Khách mô phỏng {n+1}", status="INACTIVE")
+                           password_hash="!disabled-synthetic-account", full_name=f"Demo customer {n+1}", status="INACTIVE")
                 customers.append(customer)
             for index, (p, images, price) in enumerate(catalog):
                 source = str(p["id"])
@@ -238,7 +258,7 @@ def import_catalog(args, catalog):
                     skipped += 1
                     continue  # Never reset stock or alter purchased variants on a rerun.
                 category = CATEGORIES[p["category"]]
-                category_slug = slug(category)
+                category_slug = CATEGORY_SLUGS.get(category, slug(category))
                 cur.execute("""INSERT INTO categories(id,name,slug,status) VALUES(%s,%s,%s,'ACTIVE')
                     ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name,status='ACTIVE' RETURNING id""",
                     (uid("category/" + category_slug), category, category_slug))
@@ -247,7 +267,7 @@ def import_catalog(args, catalog):
                 title = p["title"][:255]
                 insert(cur, "products", id=pid, shop_id=shop, category_id=cid, name=title,
                        description=f"{category} — {title}.\n{p.get('description', '')}\n"
-                       "[DỮ LIỆU MÔ PHỎNG] Nguồn: DummyJSON. Giá quy đổi tham khảo; màu/cỡ, tồn kho và đánh giá là dữ liệu demo.",
+                       "[DEMO DATA] Source — DummyJSON. Prices are estimates. Options, stock and reviews are simulated.",
                        base_price=price, status="ACTIVE")
                 attrs = variants(p["category"])
                 for n, attributes in enumerate(attrs):
@@ -264,20 +284,20 @@ def import_catalog(args, catalog):
                             feature_vector_ann = feature_vector::vector(1024)
                             FROM product_images WHERE id=%s""", (uid(f"image/{source}/{n}"),))
                         if cur.fetchone()[0] is not True:
-                            raise ValueError("Cột ANN không đồng bộ với vector ảnh; rollback")
+                            raise ValueError("ANN vector mismatch. Rolling back.")
                 for n in range(2 + int(p["id"]) % 2):
                     key = f"{source}/{n}"
                     group, order, item = (uid(prefix + key) for prefix in ("group/", "order/", "item/"))
                     insert(cur, "order_groups", id=group, customer_id=customers[n], total_amount=price)
                     insert(cur, "orders", id=order, order_group_id=group, shop_id=shop,
-                           shipping_address_snapshot=Json({"FullName": "Khách mô phỏng", "Phone": "0000000000",
-                               "DetailAddress": "DỮ LIỆU MÔ PHỎNG — KHÔNG GIAO HÀNG", "Source": "import_real_data"}),
+                           shipping_address_snapshot=Json({"FullName": "Demo customer", "Phone": "0000000000",
+                               "DetailAddress": "DEMO DATA — DO NOT SHIP", "Source": "import_real_data"}),
                            total_amount=price, order_status="COMPLETED", shipping_fee=0, discount_amount=0)
                     insert(cur, "order_items", id=item, order_id=order, variant_id=uid(f"variant/{source}/0"),
                            product_name_snapshot=title, variant_snapshot=Json(attrs[0]), unit_price_snapshot=price, quantity=1)
                     insert(cur, "reviews", id=uid("review/" + key), order_item_id=item,
                            customer_id=customers[n], product_id=pid, rating=4 + n % 2,
-                           comment="[Đánh giá mô phỏng] " + COMMENTS[n], status="ACTIVE", images=[])
+                           comment="[Demo review] " + COMMENTS[n], status="ACTIVE", images=[])
                 added += 1
             cur.execute("""UPDATE products p SET review_count=t.n,rating_avg=t.avg FROM
                 (SELECT p0.id,count(r.id)::int n,coalesce(avg(r.rating),0) avg FROM products p0
@@ -295,27 +315,27 @@ def import_catalog(args, catalog):
         raise
     finally:
         connection.close()
-    print(f"{'THỬ, ĐÃ ROLLBACK' if args.dry_run else 'ĐÃ COMMIT'}: thêm {added}, bỏ qua {skipped}, dọn demo {removed}.")
+    print(f"{'DRY RUN ROLLED BACK' if args.dry_run else 'COMMITTED'}: added {added}, skipped {skipped}, removed demo products {removed}.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit", type=int, default=120, help="Số sản phẩm, 0 = tất cả")
+    parser.add_argument("--limit", type=int, default=120, help="Product count, 0 = all")
     parser.add_argument("--max-images", type=int, default=4)
-    parser.add_argument("--usd-vnd", type=Decimal, default=Decimal("25000"), help="Tỷ giá giả định cho demo")
+    parser.add_argument("--usd-vnd", type=Decimal, default=Decimal("25000"), help="Demo exchange rate")
     parser.add_argument("--cache", type=Path, default=ROOT / "real_data_cache")
     parser.add_argument("--webroot", type=Path, default=Path(os.getenv("MARKETPLACE_WEBROOT") or ROOT.parent / "Marketplace.WebAPI/wwwroot"))
-    parser.add_argument("--offline", action="store_true", help="Chỉ dùng catalog và ảnh cục bộ")
-    parser.add_argument("--refresh", action="store_true", help="Tải lại catalog nguồn")
+    parser.add_argument("--offline", action="store_true", help="Use cached catalog and images only")
+    parser.add_argument("--refresh", action="store_true", help="Refresh source catalog")
     parser.add_argument("--replace-demo", "--clean-demo", dest="replace_demo", action="store_true",
-                        help="Dọn sản phẩm chỉ có SKU DEMO- và chưa có đơn hàng")
-    parser.add_argument("--download-only", action="store_true", help="Chuẩn bị ảnh, kiểm tra vector, không kết nối DB")
-    parser.add_argument("--dry-run", action="store_true", help="Thử toàn bộ SQL rồi rollback; vẫn lưu cache/ảnh")
+                        help="Remove unsold demo products with only DEMO- SKUs")
+    parser.add_argument("--download-only", action="store_true", help="Prepare images and validate vectors without database access")
+    parser.add_argument("--dry-run", action="store_true", help="Test SQL and roll back while keeping cached images")
     args = parser.parse_args()
     if args.limit < 0 or args.max_images < 1 or not args.usd_vnd.is_finite() or args.usd_vnd <= 0:
-        parser.error("limit >= 0, max-images >= 1, usd-vnd phải hữu hạn và > 0")
+        parser.error("limit >= 0, max-images >= 1, usd-vnd must be finite and > 0")
     if args.offline and args.refresh:
-        parser.error("Không kết hợp --offline với --refresh")
+        parser.error("Cannot combine --offline with --refresh")
     catalog = prepare_catalog(args)
     if not args.download_only:
         import_catalog(args, catalog)
@@ -327,8 +347,8 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("Đã hủy; giao dịch database chưa commit được rollback.", file=sys.stderr)
+        print("Canceled. Uncommitted changes were rolled back.", file=sys.stderr)
         sys.exit(130)
     except Exception as exc:
-        print(f"Nạp thất bại ({type(exc).__name__}): {exc}", file=sys.stderr)
+        print(f"Import failed ({type(exc).__name__}): {exc}", file=sys.stderr)
         sys.exit(1)

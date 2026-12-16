@@ -60,16 +60,16 @@ class ImageBatcher:
 
     async def submit(self, raw):
         if self.stopped:
-            raise HTTPException(503, "AI đang dừng.")
+            raise HTTPException(503, "The AI service is shutting down.")
         future = asyncio.get_running_loop().create_future()
         try:
             self.queue.put_nowait((raw, future))
         except asyncio.QueueFull:
-            raise HTTPException(503, "Hàng đợi AI đã đầy.")
+            raise HTTPException(503, "The AI queue is full.")
         try:
             return await asyncio.wait_for(future, 3)
         except TimeoutError:
-            raise HTTPException(503, "Quá thời gian chờ AI.")
+            raise HTTPException(503, "The AI request timed out.")
 
     def infer(self, jobs):
         results = {}

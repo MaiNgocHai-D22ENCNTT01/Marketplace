@@ -5,9 +5,9 @@
     if (Api.SignedIn)
     {
         try { liked = (await Api.WishlistIds(Context.RequestAborted)).Contains(Model); }
-        catch (HttpRequestException) { <span class="wish-heart" title="Chưa tải được danh sách yêu thích">…</span> return; }
+        catch (HttpRequestException) { <span class="wish-heart" title="Could not load wishlist">…</span> return; }
     }
-    var label = liked ? "Bỏ yêu thích" : "Thêm vào yêu thích";
+    var label = liked ? "Remove from wishlist" : "Add to wishlist";
     var destination = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
     if (Context.Request.Method != "GET") destination = Url.Action("Detail", "Products", new { id = Model });
 }

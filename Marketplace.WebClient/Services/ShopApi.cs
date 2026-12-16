@@ -81,10 +81,10 @@ public sealed class ShopApi(IHttpClientFactory clients, IHttpContextAccessor acc
         var message = response.StatusCode switch
         {
             HttpStatusCode.Conflict => (await response.Content.ReadAsStringAsync(ct)).Trim('"'),
-            HttpStatusCode.Forbidden => "Tài khoản chưa có quyền thực hiện thao tác này.",
-            HttpStatusCode.Unauthorized => "Vui lòng kiểm tra thông tin đăng nhập.",
-            HttpStatusCode.BadRequest => "Vui lòng kiểm tra lại thông tin đã nhập.",
-            _ => "Không thể tải dữ liệu từ Marketplace."
+            HttpStatusCode.Forbidden => "You do not have permission to perform this action.",
+            HttpStatusCode.Unauthorized => "Check your sign-in details.",
+            HttpStatusCode.BadRequest => "Check your entries and try again.",
+            _ => "Could not load Marketplace data."
         };
         throw new HttpRequestException(message, null, response.StatusCode);
     }

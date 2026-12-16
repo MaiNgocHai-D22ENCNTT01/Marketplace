@@ -6,6 +6,7 @@
     <UserSecretsId>marketplace-api-local-development</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Seed/EnglishDemo.sql" />
     <Compile Include="../deploy/CloudHttp.cs" Link="CloudHttp.cs" />
     <ProjectReference Include="../Marketplace.Infrastructure/Marketplace.Infrastructure.csproj" />
     <ProjectReference Include="../Marketplace.Application/Marketplace.Application.csproj" />

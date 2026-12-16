@@ -7,9 +7,9 @@ buyer = login("buyer")["token"]
 seller = login("seller")["token"]
 suggest = lambda q: call("GET", "products/suggestions?q=" + quote(q))
 assert suggest("a") == []
-assert 0 < len(suggest("dien tu")) <= 6
-assert suggest("DIỆN TỬ") == suggest("dien tu")
-rows = suggest("AO THUN")
+assert 0 < len(suggest("electronics")) <= 6
+assert suggest("ELECTRONICS") == suggest("electronics")
+rows = suggest("CREW NECK")
 assert rows and all("imageUrl" in p and p["price"] > 0 for p in rows)
 pid = rows[0]["id"]
 toggle = "wishlists/toggle/" + pid

@@ -17,7 +17,7 @@ public sealed class AuthController(AppDbContext db, AuthTokens tokens) : Control
     {
         var email = input.Email.Trim().ToLowerInvariant();
         if (await db.Users.AnyAsync(u => u.Email.ToLower() == email, ct))
-            return Conflict("Email đã được đăng ký.");
+            return Conflict("This email is already registered.");
         var customer = new User { Email = email, FullName = input.FullName.Trim(), Cart = new Cart() };
         customer.PasswordHash = new PasswordHasher<User>().HashPassword(customer, input.Password);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -27,7 +27,7 @@ public sealed class AuthController(AppDbContext db, AuthTokens tokens) : Control
         db.Users.Add(customer);
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
         catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        { return Conflict("Email đã được đăng ký."); }
+        { return Conflict("This email is already registered."); }
         return StatusCode(201, new { userId = customer.Id });
     }
 
@@ -38,7 +38,7 @@ public sealed class AuthController(AppDbContext db, AuthTokens tokens) : Control
         var user = await db.Users.Include(u => u.UserRoles).ThenInclude(r => r.Role)
             .FirstOrDefaultAsync(u => u.Email.ToLower() == email && u.Status == UserStatus.ACTIVE, ct);
         if (user is null || new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, input.Password)
-            == PasswordVerificationResult.Failed) return Unauthorized("Email hoặc mật khẩu không đúng.");
+            == PasswordVerificationResult.Failed) return Unauthorized("Incorrect email or password.");
         return tokens.Issue(user.Id, user.UserRoles.Select(r => r.Role.Name.ToString()).ToArray());
     }
 }

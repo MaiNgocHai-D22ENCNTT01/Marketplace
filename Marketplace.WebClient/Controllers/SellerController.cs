@@ -17,7 +17,7 @@ public sealed class SellerController(ShopApi api) : ChannelController(api)
         try
         {
             await Api.Change(HttpMethod.Put, $"api/seller/reviews/{id}/reply", input, ct);
-            TempData["Notice"] = "Đã lưu phản hồi.";
+            TempData["Notice"] = "Reply saved.";
         }
         catch (HttpRequestException e) { TempData["Notice"] = e.Message; }
         return RedirectToAction(nameof(Reviews), new { page });
@@ -43,11 +43,11 @@ public sealed class SellerController(ShopApi api) : ChannelController(api)
             return await Page(async () => View("Edit",new ProductForm(id,product,
                 await Api.Get<List<ShopInfo>>("api/seller/categories",ct))));
         return await Submit(id.HasValue ? HttpMethod.Put : HttpMethod.Post,
-            id.HasValue ? $"api/seller/products/{id}" : "api/seller/products",product,"Đã lưu sản phẩm.",ct);
+            id.HasValue ? $"api/seller/products/{id}" : "api/seller/products",product,"Product saved.",ct);
     }
 
     [HttpPost] public Task<IActionResult> Remove(Guid id,CancellationToken ct) =>
-        Submit(HttpMethod.Delete,$"api/seller/products/{id}",null,"Đã ngừng hiển thị sản phẩm.",ct);
+        Submit(HttpMethod.Delete,$"api/seller/products/{id}",null,"Product removed from sale.",ct);
     [HttpPost] public Task<IActionResult> Advance(Guid id,string status,CancellationToken ct) =>
-        Submit(HttpMethod.Put,$"api/seller/orders/{id}/status",new StatusInput(status),"Đã cập nhật đơn.",ct);
+        Submit(HttpMethod.Put,$"api/seller/orders/{id}/status",new StatusInput(status),"Order updated.",ct);
 }

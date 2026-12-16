@@ -15,7 +15,7 @@ public sealed class ChatController(ShopApi api) : Controller
         if (!api.HasRole("CUSTOMER") && !api.HasRole("SELLER")) return StatusCode(403);
         if (shopId.HasValue && !api.HasRole("CUSTOMER"))
         {
-            TempData["Notice"] = "Mở cuộc hội thoại của khách hàng trong hộp thư bên dưới.";
+            TempData["Notice"] = "Open a customer conversation in the inbox below.";
             return RedirectToAction(nameof(Index));
         }
         if (productId.HasValue)

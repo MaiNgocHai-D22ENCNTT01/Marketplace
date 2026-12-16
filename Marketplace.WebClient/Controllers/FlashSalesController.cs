@@ -26,24 +26,24 @@ public sealed class FlashSalesController(ShopApi api) : ChannelController(api)
             new(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), TimeSpan.FromHours(7));
         if (startTime == default || endTime <= startTime)
         {
-            TempData["Notice"] = "Chọn thời gian bắt đầu và kết thúc hợp lệ.";
+            TempData["Notice"] = "Choose valid start and end times.";
             return Task.FromResult<IActionResult>(RedirectToAction(nameof(Admin)));
         }
         return Save(HttpMethod.Post, "api/admin/flash-sales", new CampaignInput(title,VietnamTime(startTime),VietnamTime(endTime)),
-            nameof(Admin),"Đã tạo khung giờ Flash Sale.",ct);
+            nameof(Admin),"Flash sale scheduled.",ct);
     }
 
     [HttpPost]
     public Task<IActionResult> Decide(Guid id, string status, CancellationToken ct) => Save(HttpMethod.Put,
-        $"api/admin/flash-sales/items/{id}/approve", new StatusInput(status), nameof(Admin), "Đã xử lý đăng ký.",ct);
+        $"api/admin/flash-sales/items/{id}/approve", new StatusInput(status), nameof(Admin), "Request processed.",ct);
 
     [HttpPost]
     public Task<IActionResult> Register(Guid campaignId, SaleRegistration input, CancellationToken ct) => Save(HttpMethod.Post,
-        $"api/seller/flash-sales/{campaignId}/register", input, nameof(Seller), "Đã gửi đăng ký chờ duyệt.",ct);
+        $"api/seller/flash-sales/{campaignId}/register", input, nameof(Seller), "Registration submitted for approval.",ct);
 
     private async Task<IActionResult> Save(HttpMethod method, string path, object data, string action, string notice, CancellationToken ct)
     {
-        if (!ModelState.IsValid) TempData["Notice"] = "Vui lòng kiểm tra thông tin đã nhập.";
+        if (!ModelState.IsValid) TempData["Notice"] = "Check your entries.";
         else
         {
             try { await Api.Change(method,path,data,ct); TempData["Notice"] = notice; }

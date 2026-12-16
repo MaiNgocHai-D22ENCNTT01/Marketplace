@@ -5,6 +5,6 @@
     <a asp-controller="Products" asp-action="Detail" asp-route-id="@p.Id" asp-route-clicked="true">
         @if (p.ImageUrl != null && Uri.TryCreate(new Uri(Configuration["ApiBaseUrl"]!), p.ImageUrl, out var img) && img.Scheme is "http" or "https")
         { <img src="@img" alt="" /> } else { <i class="bi bi-image"></i> }
-        <span><strong>@p.Name</strong><small>@p.Category · @p.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</small></span>
+        <span><strong>@p.Name</strong><small>@p.Category · @p.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("en-US")) ₫</small></span>
     </a>
 }

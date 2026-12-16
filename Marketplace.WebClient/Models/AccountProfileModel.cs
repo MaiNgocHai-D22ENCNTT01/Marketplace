@@ -6,6 +6,6 @@ public sealed class PasswordForm
 {
     [Required, StringLength(128)] public string CurrentPassword { get; set; } = "";
     [Required, StringLength(128, MinimumLength = 8)] public string NewPassword { get; set; } = "";
-    [Required, Compare(nameof(NewPassword), ErrorMessage = "Xác nhận mật khẩu mới không khớp.")]
+    [Required, Compare(nameof(NewPassword), ErrorMessage = "The new passwords do not match.")]
     public string ConfirmPassword { get; set; } = "";
 }

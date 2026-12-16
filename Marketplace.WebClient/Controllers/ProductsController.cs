@@ -20,7 +20,7 @@ public sealed class ProductsController(ShopApi api, IHttpClientFactory clients) 
     public async Task<IActionResult> Visual(IFormFile? file, CancellationToken ct)
     {
         if (file is null || file.Length == 0 || file.Length > 5 * 1024 * 1024)
-            ViewData["Error"] = "Chọn ảnh có dung lượng tối đa 5 MiB.";
+            ViewData["Error"] = "Choose an image up to 5 MiB.";
         else
         {
             try
@@ -37,13 +37,13 @@ public sealed class ProductsController(ShopApi api, IHttpClientFactory clients) 
                     return View(await response.Content.ReadFromJsonAsync<Marketplace.Application.Catalog.VisualResult>(ct));
                 if ((int)response.StatusCode == 429) Response.StatusCode = 429;
                 ViewData["Error"] = (int)response.StatusCode == 429
-                    ? "Bạn tìm kiếm quá nhanh. Vui lòng chờ một phút rồi thử lại."
+                    ? "Too many searches. Try again in a minute."
                     : response.StatusCode == HttpStatusCode.BadRequest
-                    ? "Ảnh không hợp lệ hoặc không đủ chi tiết. Hãy chọn ảnh JPG, PNG hoặc WEBP khác."
-                    : "Chưa thể tìm sản phẩm bằng ảnh này.";
+                    ? "Invalid image or insufficient detail. Choose another JPG, PNG or WEBP image."
+                    : "No results could be retrieved for this image.";
             }
-            catch (HttpRequestException) { ViewData["Error"] = "Chưa kết nối được WebAPI."; }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ViewData["Error"] = "Quá thời gian chờ."; }
+            catch (HttpRequestException) { ViewData["Error"] = "Could not connect to the API."; }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ViewData["Error"] = "The request timed out."; }
         }
         return View();
     }

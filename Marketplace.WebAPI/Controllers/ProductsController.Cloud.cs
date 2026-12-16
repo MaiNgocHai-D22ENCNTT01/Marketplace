@@ -46,10 +46,10 @@ public sealed partial class ProductsController
         {
             string[] terms = features.Label switch
             {
-                "dumbbell" => ["tạ tay", "tạ đơn"], "barbell" => ["tạ đòn"],
-                "backpack" => ["balo", "ba lô"], "mouse" => ["chuột"],
-                "water bottle" => ["bình nước"], "coffee mug" => ["ly", "cốc"],
-                "binder" => ["bìa còng"], "jersey" => ["áo thể thao", "áo thun"], _ => []
+                "dumbbell" => ["dumbbell", "tạ tay", "tạ đơn"], "barbell" => ["barbell", "tạ đòn"],
+                "backpack" => ["backpack", "balo", "ba lô"], "mouse" => ["mouse", "chuột"],
+                "water bottle" => ["water bottle", "bình nước"], "coffee mug" => ["mug", "ly", "cốc"],
+                "binder" => ["binder", "bìa còng"], "jersey" => ["t-shirt", "áo thể thao", "áo thun"], _ => []
             };
             var sameType = features.Probability >= .25
                 ? rows.Where(r => terms.Any(t => (" " + r.Name.ToLowerInvariant() + " ").Contains(" " + t + " "))).ToList()

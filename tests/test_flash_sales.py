@@ -77,7 +77,7 @@ def buy(token):
     try:
         with urlopen(request,timeout=20) as response: return response.status,json.load(response)
     except HTTPError as e:
-        assert e.code == 409 and "suất" in e.read().decode()
+        assert e.code == 409 and "units" in e.read().decode()
         return e.code,None
 
 with ThreadPoolExecutor(6) as pool:
@@ -106,17 +106,17 @@ def csrf(markup):
 
 admin_page, seller_page = session("admin"), session("seller")
 admin_form = admin_page("/FlashSales/Admin")
-assert "Tạo khung giờ" in admin_form
+assert "Create a time slot" in admin_form
 schedule = today + timedelta(days=4)
 saved = admin_page("/FlashSales/Create", dict(title="MVC flash sale",startTime=schedule.strftime("%Y-%m-%dT12:00"),
                     endTime=schedule.strftime("%Y-%m-%dT14:00"),__RequestVerificationToken=csrf(admin_form)))
-assert "Đã tạo khung giờ Flash Sale" in saved
+assert "Flash sale scheduled" in saved
 campaign = next(c for c in call("GET","seller/flash-sales/available",seller) if c["title"]=="MVC flash sale")
 seller_form = seller_page("/FlashSales/Seller")
 saved = seller_page("/FlashSales/Register", dict(**data,campaignId=campaign["id"],__RequestVerificationToken=csrf(seller_form)))
-assert "Đã gửi đăng ký chờ duyệt" in saved
+assert "Registration submitted for approval" in saved
 pending = next(i for i in call("GET","admin/flash-sales/items",admin) if i["campaignId"]==campaign["id"])
 saved = admin_page("/FlashSales/Decide/"+pending["id"], dict(status="APPROVED",
                    __RequestVerificationToken=csrf(admin_page("/FlashSales/Admin"))))
-assert "Đã xử lý đăng ký" in saved
+assert "Request processed" in saved
 print("PASS: flash sale roles, registration, moderation, discounted cart and checkout, per-user limit, concurrent quota, cancellation and home banner.")

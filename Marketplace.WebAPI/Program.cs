@@ -46,7 +46,7 @@ builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>
             if (!Guid.TryParse(context.Principal?.Identity?.Name, out var id) ||
                 !await db.Users.AnyAsync(x => x.Id == id && x.Status == Marketplace.Domain.Enums.UserStatus.ACTIVE,
                     context.HttpContext.RequestAborted))
-                context.Fail("TÃ i khoáº£n Ä‘Ã£ bá»‹ khÃ³a.");
+                context.Fail("This account is locked.");
         }
     };
     options.MapInboundClaims = false;
@@ -87,6 +87,13 @@ if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("SeedDemoD
         throw new InvalidOperationException("Apply the included migration with Update-Database before starting the API.");
     await DataSeeder.RunAsync(db, app.Environment.WebRootPath);
 }
+else if (app.Environment.IsProduction() && builder.Configuration["RENDER"] == "true"
+    && builder.Configuration.GetValue("TranslateDemoData", true))
+{
+    // Translate existing fixtures only. Never create demo accounts on Render.
+    await using var scope = app.Services.CreateAsyncScope();
+    await DataSeeder.UpdateFixturesAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), createDemoData: false);
+}
 app.Use(async (context, next) =>
 {
     try { await next(); }
@@ -98,7 +105,7 @@ app.Use(async (context, next) =>
     catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
     {
         context.Response.StatusCode = 409;
-        await context.Response.WriteAsync("Dữ liệu đã tồn tại. Kiểm tra gian hàng, mã SKU hoặc đánh giá.");
+        await context.Response.WriteAsync("Duplicate entry. Check the shop, SKU or review.");
     }
 });
 app.UseForwardedHeaders();

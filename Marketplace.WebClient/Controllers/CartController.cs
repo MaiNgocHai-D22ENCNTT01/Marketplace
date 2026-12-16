@@ -15,7 +15,7 @@ public sealed class CartController(ShopApi api) : Controller
         {
             var cart = await api.Get<CartResult>("api/cart", ct);
             try { ViewData["Addresses"] = await api.Get<List<Marketplace.Application.Accounts.AddressResult>>("api/account/addresses", ct); }
-            catch (HttpRequestException) { ViewData["AddressWarning"] = "Chưa tải được sổ địa chỉ. Bạn vẫn có thể nhập địa chỉ giao hàng bên dưới."; }
+            catch (HttpRequestException) { ViewData["AddressWarning"] = "Your saved addresses could not be loaded. Enter a shipping address below."; }
             return View(cart);
         }
         catch (HttpRequestException e)
@@ -34,7 +34,7 @@ public sealed class CartController(ShopApi api) : Controller
             try { await api.Post("api/cart/items", input, ct); return RedirectToAction("Index"); }
             catch (HttpRequestException e) { TempData["Notice"] = e.Message; }
         }
-        else TempData["Notice"] = "Số lượng không hợp lệ.";
+        else TempData["Notice"] = "Invalid quantity.";
         return RedirectToAction("Detail", "Products", new { id = productId });
     }
 
@@ -56,12 +56,12 @@ public sealed class CartController(ShopApi api) : Controller
             try
             {
                 await api.Post("api/orders/checkout", input, ct);
-                TempData["Notice"] = "Đặt hàng thành công.";
+                TempData["Notice"] = "Order placed.";
                 return RedirectToAction("Index", "Orders");
             }
             catch (HttpRequestException e) { TempData["Notice"] = e.Message; }
         }
-        else TempData["Notice"] = "Vui lòng nhập đầy đủ địa chỉ và số điện thoại hợp lệ.";
+        else TempData["Notice"] = "Enter a complete address and a valid phone number.";
         return RedirectToAction("Index");
     }
 }

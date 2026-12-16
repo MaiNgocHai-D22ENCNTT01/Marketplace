@@ -13,12 +13,12 @@ def visit(path):
 home = visit("/?keyword=polo")
 shop_link = re.search(r'href="(/Shops/Detail/[0-9a-f-]+)"', home)[1]
 store = visit(shop_link + "?sort=price_desc")
-assert "Studio Vải" in store and "Đang hoạt động" in store and "Ngày tham gia" in store
-next_page = re.search(r'href="([^"]+)"[^>]*>Trang sau', store)[1]
-assert "sort=price_desc" in next_page and "Trang 2 /" in visit(next_page)
+assert "Fabric Studio" in store and "Active" in store and "Member since" in store
+next_page = re.search(r'href="([^"]+)"[^>]*>Next', store)[1]
+assert "sort=price_desc" in next_page and "Page 2 /" in visit(next_page)
 assert 'class="product-card"' not in visit(shop_link + "?keyword=doesnotmatch")
-for account, path, marker in (("admin","Admin","Nhật ký quản trị"),("seller","Seller","Sản phẩm bán chạy"),
-                              ("buyer","Orders","Đăng ký mở gian hàng")):
+for account, path, marker in (("admin","Admin","Admin activity log"),("seller","Seller","Best sellers"),
+                              ("buyer","Orders","Open a shop")):
     browser = build_opener(HTTPCookieProcessor(CookieJar()))
     def page(path, data=None):
         with browser.open(base + "/" + path, None if data is None else urlencode(data).encode(), timeout=15) as response:
@@ -41,20 +41,20 @@ for account, path, marker in (("admin","Admin","Nhật ký quản trị"),("sell
         item = re.search(r'data-review-item="([^"]+)"', orders)[1]
         reviewed = page("Orders/Review", dict(orderItemId=item, rating=4, comment="á"*1000,
                         __RequestVerificationToken=token(orders)))
-        assert item not in re.findall(r'data-review-item="([^"]+)"', reviewed) and "Đã đánh giá" in reviewed
+        assert item not in re.findall(r'data-review-item="([^"]+)"', reviewed) and "Reviewed" in reviewed
         from test_step3 import call
-        mint = next(p for p in call("GET","products") if p["name"] == "Áo thun cổ tròn – Xanh bạc hà")
+        mint = next(p for p in call("GET","products") if p["name"] == "Crew Neck T-Shirt – Mint")
         detail_path = "Products/Detail/" + mint["id"]
         preview = page(detail_path + "?withComment=true")
-        assert "Mình cao 1m65" in preview and "Phản hồi của Người bán" in preview and "review-avatar" in preview
-        assert "Có bình luận chữ" in preview and "Màu ngoài đời" not in page(detail_path + "?rating=5")
-        suggestions = page("Products/Suggestions?q=ao+thun")
+        assert "I am 165 cm" in preview and "Seller reply" in preview and "review-avatar" in preview
+        assert "With comments" in preview and "The color is slightly" not in page(detail_path + "?rating=5")
+        suggestions = page("Products/Suggestions?q=crew+neck")
         detail_url = re.search(r'href="([^"]*/Products/Detail/[^"]+)"', suggestions, re.I)[1]
         assert "<img" in suggestions and "₫" in suggestions
         detail = page(detail_url.lstrip("/"))
-        assert shop_link in detail and ">Xem Shop</a>" in detail
-        assert "Đánh giá của khách hàng" in detail and '<progress max="100"' in detail
-        chat_url = re.search(r'href="([^"]*/Chat[^"]*)"[^>]*>Chat với Shop', detail)[1]
+        assert shop_link in detail and ">View shop</a>" in detail
+        assert "Customer reviews" in detail and '<progress max="100"' in detail
+        chat_url = re.search(r'href="([^"]*/Chat[^"]*)"[^>]*>Message shop', detail)[1]
         chat = page(chat_url.lstrip("/"))
         assert 'id="attachment"' in chat and 'id="compose"' in chat
         assert 'signalr.min.js' in chat and 'data-product=""' not in chat
@@ -78,5 +78,5 @@ for account, path, marker in (("admin","Admin","Nhật ký quản trị"),("sell
             "Product.Description":"MVC test","Product.ImageUrl":"/images/demo/tee-mint.png",
             "Product.Variants[0].Sku":"MVC-SKU","Product.Variants[0].Price":"1100",
             "Product.Variants[0].StockQuantity":"3","__RequestVerificationToken":token(form)})
-        assert "MVC-created" in result and "Đã lưu sản phẩm." in result, result[-3000:]
+        assert "MVC-created" in result and "Product saved." in result, result[-3000:]
 print("PASS: MVC logins, role pages, JWT session and seller product form.")

@@ -50,10 +50,10 @@ public sealed class AccountController(ShopApi api) : Controller
     {
         if (!api.SignedIn) return RedirectToAction(nameof(Login), new { returnUrl = "/Account/Profile" });
         if (!ModelState.IsValid)
-            TempData["AccountError"] = "Vui lòng kiểm tra các trường bắt buộc, độ dài, số điện thoại và xác nhận mật khẩu.";
+            TempData["AccountError"] = "Check the required fields, field lengths, phone number and password confirmation.";
         else
         {
-            try { await change(); TempData["AccountSuccess"] = "Đã lưu thay đổi thành công."; }
+            try { await change(); TempData["AccountSuccess"] = "Changes saved."; }
             catch (HttpRequestException e) { TempData["AccountError"] = e.Message; }
         }
         return RedirectToAction(nameof(Profile), new { tab });
@@ -69,7 +69,7 @@ public sealed class AccountController(ShopApi api) : Controller
         try
         {
             await api.Post("api/auth/register", input, ct);
-            TempData["Notice"] = "Đăng ký thành công. Bạn có thể đăng nhập.";
+            TempData["Notice"] = "Account created. You can now sign in.";
             return RedirectToAction(nameof(Login));
         }
         catch (HttpRequestException e) { ModelState.AddModelError("", e.Message); return View(); }

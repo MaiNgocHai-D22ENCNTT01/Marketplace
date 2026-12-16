@@ -17,10 +17,10 @@ public sealed class OrderOperations(AppDbContext db)
             OrderStatus.CANCELLED or OrderStatus.CONFIRMED => orders.Where(o => o.OrderStatus == OrderStatus.PENDING),
             OrderStatus.SHIPPING => orders.Where(o => o.OrderStatus == OrderStatus.CONFIRMED || o.OrderStatus == OrderStatus.READY_FOR_PICKUP),
             OrderStatus.COMPLETED => orders.Where(o => o.OrderStatus == OrderStatus.SHIPPING || o.OrderStatus == OrderStatus.DELIVERED),
-            _ => throw new ShoppingConflict("Trạng thái không hợp lệ.")
+            _ => throw new ShoppingConflict("Invalid status.")
         };
         if (await eligible.ExecuteUpdateAsync(s => s.SetProperty(o => o.OrderStatus, target), ct) != 1)
-            throw new ShoppingConflict("Trạng thái hiện tại không cho phép thao tác này.");
+            throw new ShoppingConflict("This action is unavailable in the current state.");
         if (target == OrderStatus.CANCELLED)
         {
             var items = await db.OrderItems.Where(i => i.OrderId == id).OrderBy(i => i.VariantId).ToListAsync(ct);

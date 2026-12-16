@@ -15,7 +15,7 @@ public sealed class ShoppingService(AppDbContext db)
     {
         var carts = await db.Carts.FromSqlInterpolated($"SELECT * FROM carts WHERE user_id = {buyer} FOR UPDATE")
             .ToListAsync(ct);
-        return carts.SingleOrDefault() ?? throw new ShoppingConflict("Tài khoản chưa có giỏ hàng.");
+        return carts.SingleOrDefault() ?? throw new ShoppingConflict("No cart found for this account.");
     }
 
     private IQueryable<CartItem> Lines() => db.CartItems.Include(x => x.Variant).ThenInclude(v => v.Product)
@@ -47,10 +47,10 @@ public sealed class ShoppingService(AppDbContext db)
         var cart = await LockCart(buyer, ct);
         var v = await db.ProductVariants.Include(v => v.Product.Shop).Include(v => v.Product.Category)
             .SingleOrDefaultAsync(v => v.Id == input.VariantId, ct);
-        if (v is null || !Available(v)) throw new ShoppingConflict("Biến thể hiện không bán.");
+        if (v is null || !Available(v)) throw new ShoppingConflict("This variant is unavailable.");
         var line = await db.CartItems.SingleOrDefaultAsync(x => x.CartId == cart.Id && x.VariantId == input.VariantId, ct);
         var quantity = (long)(line?.Quantity ?? 0) + input.Quantity;
-        if (quantity > v.StockQuantity) throw new ShoppingConflict("Số lượng trong giỏ vượt tồn kho.");
+        if (quantity > v.StockQuantity) throw new ShoppingConflict("The quantity in your cart exceeds available stock.");
         if (line is null) db.CartItems.Add(new CartItem { CartId = cart.Id, VariantId = v.Id, Quantity = input.Quantity });
         else line.Quantity = (int)quantity;
         db.UserInteractionLogs.Add(new() { UserId = buyer, ProductId = v.ProductId, ActionType = ActionType.ADD_TO_CART });
@@ -76,7 +76,7 @@ public sealed class ShoppingService(AppDbContext db)
             WHERE id IN (SELECT variant_id FROM cart_items WHERE cart_id = {cart.Id})
             ORDER BY id FOR UPDATE", ct);
         var lines = await Lines().Where(x => x.CartId == cart.Id).OrderBy(x => x.VariantId).ToListAsync(ct);
-        if (lines.Count == 0) throw new ShoppingConflict("Giỏ hàng đang trống.");
+        if (lines.Count == 0) throw new ShoppingConflict("Your cart is empty.");
         var ids = lines.Select(l => l.VariantId).ToArray();
         // All checkouts and approvals take the variant lock before reading a sale allocation.
         var offers = await FlashSaleQueries.LiveItems(db, DateTime.UtcNow).Where(i => ids.Contains(i.VariantId))
@@ -98,15 +98,15 @@ public sealed class ShoppingService(AppDbContext db)
                 if (offers.TryGetValue(v.Id, out var offer))
                 {
                     if (line.Quantity > offer.TotalQuota - offer.SoldCount)
-                        throw new ShoppingConflict($"Không đủ suất Flash Sale cho {v.Product.Name}. Còn {offer.TotalQuota-offer.SoldCount} suất.");
+                        throw new ShoppingConflict($"Not enough flash sale units for {v.Product.Name}. Only {offer.TotalQuota-offer.SoldCount} left.");
                     if (line.Quantity + purchases.GetValueOrDefault(offer.Id) > offer.MaxPerUser)
-                        throw new ShoppingConflict($"Flash Sale giới hạn {offer.MaxPerUser} suất cho mỗi khách với {v.Product.Name}.");
+                        throw new ShoppingConflict($"Flash sale limit of {offer.MaxPerUser} units per customer for {v.Product.Name}.");
                     offer.SoldCount += line.Quantity;
                     item.FlashSaleItemId = offer.Id;
                     item.UnitPriceSnapshot = offer.FlashPrice;
                 }
                 if (!Available(v) || v.StockQuantity < line.Quantity)
-                    throw new ShoppingConflict($"Không đủ hàng hoặc đã ngừng bán: {v.Product.Name} ({v.Sku}).");
+                    throw new ShoppingConflict($"Out of stock or unavailable — {v.Product.Name} ({v.Sku}).");
                 v.StockQuantity -= line.Quantity;
                 order.OrderItems.Add(item);
                 order.TotalAmount += item.UnitPriceSnapshot * line.Quantity;
@@ -114,7 +114,7 @@ public sealed class ShoppingService(AppDbContext db)
             group.Orders.Add(order);
             group.TotalAmount += order.TotalAmount;
         }
-        if (group.TotalAmount > 9999999999.99m) throw new ShoppingConflict("Giá trị đơn vượt giới hạn lưu trữ.");
+        if (group.TotalAmount > 9999999999.99m) throw new ShoppingConflict("The order total exceeds the allowed limit.");
         foreach (var id in lines.Select(x => x.Variant.ProductId).Distinct())
             db.UserInteractionLogs.Add(new() { UserId = buyer, ProductId = id, ActionType = ActionType.PURCHASE });
         db.OrderGroups.Add(group);

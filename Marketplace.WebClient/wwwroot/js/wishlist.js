@@ -17,13 +17,13 @@ document.addEventListener('submit', async event => {
         for (const copy of copies) {
             const button = copy.querySelector('button');
             button.setAttribute('aria-pressed', String(isWishlisted));
-            button.title = isWishlisted ? 'Bỏ yêu thích' : 'Thêm vào yêu thích';
+            button.title = isWishlisted ? 'Remove from wishlist' : 'Add to wishlist';
             button.setAttribute('aria-label', button.title);
             button.firstElementChild.className = isWishlisted ? 'bi bi-heart-fill' : 'bi bi-heart';
         }
         if (!isWishlisted && form.closest('[data-wishlist-page]')) location.reload();
     } catch {
-        window.alert('Chưa xác nhận được trạng thái yêu thích. Vui lòng tải lại trang để kiểm tra.');
+        window.alert('Could not confirm wishlist status. Refresh the page to check.');
     } finally {
         busyHearts.delete(form.action);
         copies.forEach(f => f.querySelector('button').disabled = false);

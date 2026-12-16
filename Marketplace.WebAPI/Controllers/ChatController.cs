@@ -61,7 +61,7 @@ public sealed class ChatController(AppDbContext db, IHubContext<ChatHub> hub, IL
     public async Task<ActionResult<ChatEntry>> Send(SendChat input, CancellationToken ct)
     {
         var content = input.Content?.Trim() ?? "";
-        if (content.Length == 0 && input.ProductId is null) return BadRequest("Nhập tin nhắn hoặc chọn sản phẩm.");
+        if (content.Length == 0 && input.ProductId is null) return BadRequest("Enter a message or select a product.");
         var me = Me;
         Guid customer, shopId;
         if (input.ConversationId is Guid threadId)
@@ -75,14 +75,14 @@ public sealed class ChatController(AppDbContext db, IHubContext<ChatHub> hub, IL
         else
         {
             if (!User.IsInRole("CUSTOMER")) return Forbid();
-            if (input.ShopId is not Guid target) return BadRequest("Thiếu gian hàng.");
+            if (input.ShopId is not Guid target) return BadRequest("Select a shop.");
             customer = me;
             shopId = target;
         }
         var shop = await db.Shops.Where(s => s.Id == shopId && s.Status == ShopStatus.ACTIVE)
             .Select(s => new { s.UserId }).SingleOrDefaultAsync(ct);
         if (shop is null) return NotFound();
-        if (shop.UserId == customer) return BadRequest("Không thể nhắn cho chính mình.");
+        if (shop.UserId == customer) return BadRequest("You cannot message yourself.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var pairKey = $"chat/{customer:N}/{shopId:N}";
@@ -100,7 +100,7 @@ public sealed class ChatController(AppDbContext db, IHubContext<ChatHub> hub, IL
             }
         }
         if (input.ProductId is Guid pid && !await db.AvailableProducts().AnyAsync(p => p.Id == pid && p.ShopId == shopId, ct))
-            return BadRequest("Sản phẩm không thuộc gian hàng hoặc đã ngừng bán.");
+            return BadRequest("This product is unavailable or belongs to another shop.");
         if (thread is null)
         {
             thread = new Conversation { Id = Guid.NewGuid(), CustomerId = customer, ShopId = shopId };

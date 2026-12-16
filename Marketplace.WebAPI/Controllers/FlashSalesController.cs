@@ -31,7 +31,7 @@ public sealed class FlashSalesController(AppDbContext db) : ControllerBase
         var now = DateTime.UtcNow;
         var start = input.StartTime.UtcDateTime;
         var end = input.EndTime.UtcDateTime;
-        if (input.StartTime == default || end <= start || end <= now) return BadRequest("Khung giờ không hợp lệ.");
+        if (input.StartTime == default || end <= start || end <= now) return BadRequest("Invalid time slot.");
         var campaign = new FlashSaleCampaign { Title = input.Title.Trim(), StartTime = start, EndTime = end,
             Status = start > now ? CampaignStatus.UPCOMING : CampaignStatus.ACTIVE };
         db.FlashSaleCampaigns.Add(campaign);
@@ -67,18 +67,18 @@ public sealed class FlashSalesController(AppDbContext db) : ControllerBase
         await LockVariant(input.VariantId, ct);
         var window = await db.FlashSaleCampaigns.FindAsync([campaignId], ct);
         if (window is null) return NotFound();
-        if (window.StartTime <= DateTime.UtcNow) return Conflict("Khung giờ đã đóng đăng ký.");
+        if (window.StartTime <= DateTime.UtcNow) return Conflict("Registration has closed for this time slot.");
         var variant = await db.ProductVariants.Where(v => v.Id == input.VariantId && v.Product.Shop.UserId == Actor &&
             v.Status == ProductVariantStatus.ACTIVE && v.Product.Status == ProductStatus.ACTIVE &&
             v.Product.Category.Status == CategoryStatus.ACTIVE && v.Product.Shop.Status == ShopStatus.ACTIVE)
             .Select(v => new { v.Price, v.StockQuantity, v.Product.ShopId }).SingleOrDefaultAsync(ct);
         if (variant is null) return NotFound();
         if (input.TotalQuota > variant.StockQuantity || input.MaxPerUser > input.TotalQuota)
-            return Conflict("Số suất phải nằm trong tồn kho và đủ cho giới hạn mỗi khách.");
+            return Conflict("The allocation must cover the per-customer limit and cannot exceed stock.");
         if (input.FlashPrice >= variant.Price || decimal.Round(input.FlashPrice,2) != input.FlashPrice)
-            return Conflict("Giá sale phải thấp hơn giá bán và có tối đa hai chữ số thập phân.");
+            return Conflict("The sale price must be below the regular price and have at most two decimal places.");
         if (await db.FlashSaleItems.AnyAsync(i => i.CampaignId == campaignId && i.VariantId == input.VariantId, ct))
-            return Conflict("Biến thể đã đăng ký trong khung giờ này.");
+            return Conflict("This variant is already registered for this time slot.");
         var item = new FlashSaleItem { CampaignId = campaignId, VariantId = input.VariantId, ShopId = variant.ShopId,
             FlashPrice = input.FlashPrice, TotalQuota = input.TotalQuota, MaxPerUser = input.MaxPerUser };
         db.FlashSaleItems.Add(item);
@@ -90,20 +90,20 @@ public sealed class FlashSalesController(AppDbContext db) : ControllerBase
     [Authorize(Roles = Admin), HttpPut("api/admin/flash-sales/items/{itemId:guid}/approve")]
     public async Task<IActionResult> Decide(Guid itemId, StatusInput input, CancellationToken ct)
     {
-        if (input.Status is not ("APPROVED" or "REJECTED")) return BadRequest("Chọn APPROVED hoặc REJECTED.");
+        if (input.Status is not ("APPROVED" or "REJECTED")) return BadRequest("Choose APPROVED or REJECTED.");
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var variant = await db.FlashSaleItems.Where(i => i.Id == itemId).Select(i => (Guid?)i.VariantId).SingleOrDefaultAsync(ct);
         if (!variant.HasValue) return NotFound();
         await LockVariant(variant.Value, ct);
         var item = await db.FlashSaleItems.Include(i => i.Campaign).Include(i => i.Variant).SingleAsync(i => i.Id == itemId, ct);
-        if (item.Status != SaleItemStatus.PENDING) return Conflict("Đăng ký này đã được xử lý.");
+        if (item.Status != SaleItemStatus.PENDING) return Conflict("This request has already been processed.");
         if (input.Status == "APPROVED")
         {
             if (item.Campaign.EndTime < DateTime.UtcNow || item.TotalQuota > item.Variant.StockQuantity || item.FlashPrice >= item.Variant.Price)
-                return Conflict("Kiểm tra lại thời gian, giá bán hoặc tồn kho trước khi duyệt.");
+                return Conflict("Check the schedule, price and stock before approving.");
             if (await db.FlashSaleItems.AnyAsync(i => i.VariantId == variant && i.Status == SaleItemStatus.APPROVED &&
                 i.Campaign.StartTime <= item.Campaign.EndTime && i.Campaign.EndTime >= item.Campaign.StartTime, ct))
-                return Conflict("Biến thể đã có giá Flash Sale khác trong khung giờ này.");
+                return Conflict("This variant already has a flash sale price for this time slot.");
         }
         item.Status = input.Status == "APPROVED" ? SaleItemStatus.APPROVED : SaleItemStatus.REJECTED;
         db.AuditLogs.Add(new() { AdminId = Actor, TargetEntity = "flash_sale_items", TargetId = itemId, Action = "FLASH_SALE_DECISION",

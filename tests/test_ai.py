@@ -51,7 +51,7 @@ def run(online):
             Image.open(image).save(buf,fmt)
             result = json.load(upload(backend,buf.getvalue()))
             assert result["engine"] == ("python" if online else "csharp"), result["engine"]
-            assert result["category"] == "Thời trang" and 0 < result["confidence"] <= 1
+            assert result["category"] == "Fashion" and 0 < result["confidence"] <= 1
             first = result["products"][0]
             assert first["product"]["imageUrl"].endswith("tee-mint.png") and first["similarityScore"] > .97
         for invalid, status in ((b"broken",400),(b"x" * (5242880+1),413)):
@@ -71,9 +71,9 @@ def run(online):
             cur.execute("SELECT action_type FROM user_interaction_logs WHERE product_id=%s",(pid,))
             assert {x[0] for x in cur.fetchall()} >= {"VIEW","CLICK"}
             personal = call("GET","products/recommendations",token)
-            assert personal[0]["category"] == "Thời trang"
+            assert personal[0]["category"] == "Fashion"
             similar = call("GET","products/recommendations?productId="+pid)
-            assert all(p["id"] != pid for p in similar) and similar[0]["category"]=="Thời trang"
+            assert all(p["id"] != pid for p in similar) and similar[0]["category"]=="Fashion"
             assert call("GET","products/recommendations")[0]["id"]==pid
         for state in ("HIDDEN","DISCONTINUED"):
             cur.execute("UPDATE products SET status=%s WHERE id=%s",(state,pid))
@@ -84,11 +84,11 @@ def run(online):
         db.commit()
     browser=build_opener(HTTPCookieProcessor(CookieJar()))
     home=html.unescape(browser.open(WEB).read().decode())
-    assert "Gợi ý dành riêng cho bạn" in home and "visual-open" in home
+    assert "Recommended for you" in home and "visual-open" in home
     token=re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"',home)[1]
     page=html.unescape(upload(WEB+"/Products/Visual",raw,browser,token).read().decode())
-    assert "Thời trang" in page and "% Giống nhau" in page and "Độ tin cậy" in page
-    assert "Sản phẩm tương tự" in browser.open(WEB+"/Products/Detail/"+pid).read().decode()
+    assert "Fashion" in page and "% match" in page and "Confidence" in page
+    assert "Similar products" in browser.open(WEB+"/Products/Detail/"+pid).read().decode()
     print("PASS visual formats, rejection, visibility, recommendations and MVC;", "Python" if online else "C#")
 
 if __name__ == "__main__":

@@ -34,17 +34,17 @@ db_slots = threading.BoundedSemaphore(DB_CONNECTIONS)
 
 def decode(raw):
     if len(raw) > MAX_BYTES:
-        raise HTTPException(413, "Ảnh vượt quá 5 MiB.")
+        raise HTTPException(413, "The image exceeds 5 MiB.")
     try:
         with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as image:
             if image.width * image.height > 12_000_000 or getattr(image, "n_frames", 1) != 1:
-                raise HTTPException(400, "Chọn ảnh tĩnh tối đa 12 megapixel.")
+                raise HTTPException(400, "Choose a still image up to 12 megapixels.")
             rgba = ImageOps.exif_transpose(image).convert("RGBA")
             rgb = Image.new("RGB", rgba.size, "white")
             rgb.paste(rgba, mask=rgba.getchannel("A"))
             return rgb
     except (ValueError, OSError, Image.DecompressionBombError, SyntaxError):
-        raise HTTPException(400, "Cần ảnh JPG, PNG hoặc WEBP hợp lệ.")
+        raise HTTPException(400, "Choose a valid JPG, PNG or WEBP image.")
 
 
 def features(raw):
@@ -58,7 +58,7 @@ def embedding(raw):
 @contextmanager
 def database():
     if not db_slots.acquire(blocking=False):
-        raise HTTPException(503, "PostgreSQL đang bận. Vui lòng thử lại.")
+        raise HTTPException(503, "PostgreSQL is busy. Please try again.")
     try:
         if pool is None:
             standalone = psycopg2.connect(os.getenv("MARKETPLACE_AI_DSN") or
@@ -76,7 +76,7 @@ def database():
             finally:
                 pool.putconn(db)
     except psycopg2.Error as exc:
-        raise HTTPException(503, "Không truy cập được PostgreSQL của Marketplace.") from exc
+        raise HTTPException(503, "Cannot connect to the Marketplace database.") from exc
     finally:
         db_slots.release()
 
@@ -117,7 +117,7 @@ def index_images(force):
                     continue
                 if force or stored_vector(raw) is None:
                     if not path.is_file():
-                        raise HTTPException(409, f"Thiếu tệp ảnh {image_id}. Kiểm tra MARKETPLACE_WEBROOT.")
+                        raise HTTPException(409, f"Missing image file {image_id}. Check MARKETPLACE_WEBROOT.")
                     with path.open("rb") as f:
                         v = embedding(f.read(MAX_BYTES + 1))
                     cur.execute("UPDATE product_images SET feature_vector=%s WHERE id=%s",
@@ -238,12 +238,12 @@ def rank_images(query, rows):
     return sorted(best.values(), key=lambda x: (-x[0], x[1]))
 
 
-# ImageNet labels with a direct counterpart in the Vietnamese catalog.
+# ImageNet labels with a direct counterpart in the catalog.
 PRODUCT_TYPES = {
-    "dumbbell": ("tạ tay", "tạ đơn"), "barbell": ("tạ đòn",),
-    "backpack": ("balo", "ba lô"), "mouse": ("chuột",),
-    "water bottle": ("bình nước",), "coffee mug": ("ly", "cốc"),
-    "binder": ("bìa còng",), "jersey": ("áo thể thao", "áo thun"),
+    "dumbbell": ("dumbbell", "tạ tay", "tạ đơn"), "barbell": ("barbell", "tạ đòn",),
+    "backpack": ("backpack", "balo", "ba lô"), "mouse": ("mouse", "chuột",),
+    "water bottle": ("water bottle", "bình nước",), "coffee mug": ("mug", "ly", "cốc"),
+    "binder": ("binder", "bìa còng",), "jersey": ("t-shirt", "áo thể thao", "áo thun"),
 }
 
 
@@ -290,7 +290,7 @@ def search_catalog(query, limit):
             ranking = rank_images(query[0], rows) if rows else []
             names = {r[0]: r[4] for r in rows}
     if not ranking:
-        raise HTTPException(503, "Chưa có ảnh khả dụng. Hãy chạy /ai/reindex-all sau khi tạo dữ liệu.")
+        raise HTTPException(503, "No images available. Run /ai/reindex-all after adding products.")
     category, confidence, ranking = classify(ranking, names, query[1], query[2])
     return dict(category=category, confidence=confidence,
                 matches=[dict(id=pid, similarityScore=s) for s, pid, _ in ranking[:limit]])

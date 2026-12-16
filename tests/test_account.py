@@ -61,11 +61,11 @@ def page(path, data=None):
         return html.unescape(response.read().decode())
 def token(markup):
     return re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"', markup)[1]
-assert "Đăng nhập" in page("/Account/Profile")
+assert "Sign in" in page("/Account/Profile")
 page("/Account/Login", dict(email=p["email"],password="Changed123!",
     __RequestVerificationToken=token(page("/Account/Login"))))
 profile = page("/Account/Profile")
-assert "Nguyễn An" in profile and "Hồ sơ của tôi" in profile
+assert "Nguyễn An" in profile and "My profile" in profile
 try:
     page("/Account/UpdateProfile", {"FullName":"Forged"})
     raise AssertionError("Missing antiforgery accepted")
@@ -73,7 +73,7 @@ except HTTPError as e:
     assert e.code == 400
 updated = page("/Account/UpdateProfile", dict(FullName="An Updated", PhoneNumber="0987654321",
     __RequestVerificationToken=token(profile)))
-assert "An Updated" in updated and "Đã lưu thay đổi thành công" in updated
+assert "An Updated" in updated and "Changes saved" in updated
 page("/Account/AddAddress", dict(RecipientName="Web Receiver", Phone="0901234567", Province="Hà Nội",
     District="Cầu Giấy", Ward="Dịch Vọng", DetailAddress="99 Web Street", IsDefault="true",
     __RequestVerificationToken=token(page("/Account/Profile?tab=addresses"))))

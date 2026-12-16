@@ -16,7 +16,7 @@ public sealed class ShopsController(AppDbContext db) : ControllerBase
         string sort = "newest", [Range(1, 1000000)] int page = 1, [Range(1, 48)] int pageSize = 12,
         CancellationToken ct = default)
     {
-        if (sort is not ("newest" or "price_asc" or "price_desc")) return BadRequest("Kiểu sắp xếp không hợp lệ.");
+        if (sort is not ("newest" or "price_asc" or "price_desc")) return BadRequest("Invalid sort option.");
         var shop = await db.Shops.Where(s => s.Id == shopId && s.Status == ShopStatus.ACTIVE && s.User.Status == UserStatus.ACTIVE)
             .Select(s => new { s.Id, s.Name, s.Description, s.Logo, s.RatingAvg, s.ReviewCount, s.CreatedAt })
             .SingleOrDefaultAsync(ct);

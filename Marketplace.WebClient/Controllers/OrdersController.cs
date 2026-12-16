@@ -7,13 +7,13 @@ namespace Marketplace.WebClient.Controllers;
 public sealed class OrdersController(ShopApi api) : ChannelController(api)
 {
     [HttpPost] public Task<IActionResult> Cancel(Guid id,CancellationToken ct) =>
-        Submit(HttpMethod.Put,$"api/orders/{id}/cancel",null,"Đã hủy đơn và hoàn tồn kho.",ct);
+        Submit(HttpMethod.Put,$"api/orders/{id}/cancel",null,"Order canceled and stock restored.",ct);
     [HttpPost] public Task<IActionResult> Confirm(Guid id,CancellationToken ct) =>
-        Submit(HttpMethod.Put,$"api/orders/{id}/confirm-delivery",null,"Đã xác nhận nhận hàng.",ct);
+        Submit(HttpMethod.Put,$"api/orders/{id}/confirm-delivery",null,"Delivery confirmed.",ct);
     [HttpPost] public Task<IActionResult> Review(ReviewInput input,CancellationToken ct) =>
-        Submit(HttpMethod.Post,"api/reviews",input,"Đã gửi đánh giá.",ct);
+        Submit(HttpMethod.Post,"api/reviews",input,"Review submitted.",ct);
     [HttpPost] public Task<IActionResult> RegisterShop(ShopInput input,CancellationToken ct) =>
-        Submit(HttpMethod.Post,"api/seller/register-shop",input,"Đã gửi gian hàng chờ duyệt.",ct);
+        Submit(HttpMethod.Post,"api/seller/register-shop",input,"Shop submitted for approval.",ct);
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (Api.SignedIn)

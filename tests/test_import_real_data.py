@@ -89,7 +89,7 @@ def run():
             importer.import_catalog(args, catalog)
             assert scalar("SELECT count(*) FROM products") == original + 2
             assert scalar("SELECT count(*) FROM product_images WHERE image_url LIKE '/images/real/%'") == 6
-            assert scalar("SELECT count(*) FROM reviews WHERE comment LIKE '[Đánh giá mô phỏng]%'") == sum(
+            assert scalar("SELECT count(*) FROM reviews WHERE comment LIKE '[Demo review]%'") == sum(
                 2 + int(p["id"]) % 2 for p, _, _ in catalog)
             importer.import_catalog(args, catalog)
             assert scalar("SELECT count(*) FROM products") == original + 2

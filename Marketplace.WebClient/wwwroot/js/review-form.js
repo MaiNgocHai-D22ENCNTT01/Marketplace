@@ -27,7 +27,7 @@
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
             const image = canvas.toDataURL('image/jpeg', 0.65);
-            if (image.length > 275000) throw new Error('Ảnh quá lớn sau khi thu nhỏ. Hãy chọn ảnh nhỏ hơn.');
+            if (image.length > 275000) throw new Error('Image still too large after resizing. Choose a smaller image.');
             return image;
         } finally { bitmap.close(); }
     }
@@ -39,7 +39,7 @@
         error.textContent = '';
         try {
             const files = [...document.querySelector('#review-files').files];
-            if (files.length > 3 || files.some(f => f.size > 8*1024*1024)) throw new Error('Chọn tối đa 3 ảnh, mỗi ảnh tối đa 8 MB.');
+            if (files.length > 3 || files.some(f => f.size > 8*1024*1024)) throw new Error('Select up to 3 images, each up to 8 MB.');
             const images = [];
             for (const f of files) images.push(await jpeg(f));
             for (const image of images) {
@@ -50,6 +50,6 @@
             // Multipart avoids the URL-encoded form value-count and request-line limits.
             form.enctype = 'multipart/form-data';
             form.submit();
-        } catch (err) { error.textContent = err.name === 'Error' ? err.message : 'Không đọc được ảnh đã chọn.'; send.disabled = false; }
+        } catch (err) { error.textContent = err.name === 'Error' ? err.message : 'Could not read the selected image.'; send.disabled = false; }
     });
 })();

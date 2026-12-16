@@ -6,6 +6,7 @@ using Marketplace.Domain.Enums;
 using Marketplace.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Marketplace.WebAPI.Seed;
 
@@ -15,25 +16,25 @@ public static partial class DataSeeder
 
     private static readonly Collection[] Collections =
     [
-        new("thoi-trang", "Thời trang", "Studio Vải", "tee", "Áo thun cổ tròn", 159000),
-        new("thoi-trang", "Thời trang", "Studio Vải", "polo", "Áo polo cổ bẻ", 229000),
-        new("phu-kien", "Phụ kiện", "Tiệm Phố", "tote", "Túi tote canvas", 99000),
-        new("phu-kien", "Phụ kiện", "Tiệm Phố", "pack", "Balo đi học", 319000),
-        new("dien-tu", "Điện tử", "Góc Công Nghệ", "mouse", "Chuột không dây", 219000),
-        new("dien-tu", "Điện tử", "Góc Công Nghệ", "audio", "Tai nghe chụp tai", 459000),
-        new("gia-dung", "Gia dụng", "Nhà Mộc", "cup", "Ly gốm 350 ml", 89000),
-        new("gia-dung", "Gia dụng", "Nhà Mộc", "bottle", "Bình nước 600 ml", 139000),
-        new("van-phong-pham", "Văn phòng phẩm", "Góc Giấy", "book", "Sổ tay A5", 49000),
-        new("van-phong-pham", "Văn phòng phẩm", "Góc Giấy", "binder", "Bìa còng A4", 69000),
-        new("the-thao", "Thể thao", "Nhịp Sống", "weight", "Tạ tay 2 kg", 179000),
-        new("the-thao", "Thể thao", "Nhịp Sống", "mat", "Thảm yoga 6 mm", 269000)
+        new("thoi-trang", "Fashion", "Fabric Studio", "tee", "Crew Neck T-Shirt", 159000),
+        new("thoi-trang", "Fashion", "Fabric Studio", "polo", "Classic Polo Shirt", 229000),
+        new("phu-kien", "Accessories", "City Store", "tote", "Canvas Tote Bag", 99000),
+        new("phu-kien", "Accessories", "City Store", "pack", "School Backpack", 319000),
+        new("dien-tu", "Electronics", "Tech Corner", "mouse", "Wireless Mouse", 219000),
+        new("dien-tu", "Electronics", "Tech Corner", "audio", "Over-Ear Headphones", 459000),
+        new("gia-dung", "Home & Living", "Oak House", "cup", "350 ml Ceramic Mug", 89000),
+        new("gia-dung", "Home & Living", "Oak House", "bottle", "600 ml Water Bottle", 139000),
+        new("van-phong-pham", "Stationery", "Paper Corner", "book", "A5 Notebook", 49000),
+        new("van-phong-pham", "Stationery", "Paper Corner", "binder", "A4 Ring Binder", 69000),
+        new("the-thao", "Sports", "Active Life", "weight", "2 kg Dumbbell", 179000),
+        new("the-thao", "Sports", "Active Life", "mat", "6 mm Yoga Mat", 269000)
     ];
 
     private static readonly (string Code, string Name)[] Colors =
     [
-        ("mint", "Xanh bạc hà"), ("navy", "Xanh navy"), ("coral", "San hô"),
-        ("sand", "Be cát"), ("plum", "Tím mận"), ("olive", "Xanh ô liu"),
-        ("sky", "Xanh da trời"), ("ochre", "Vàng đất"), ("rose", "Hồng phấn"), ("slate", "Xám đá")
+        ("mint", "Mint"), ("navy", "Navy"), ("coral", "Coral"),
+        ("sand", "Sand"), ("plum", "Plum"), ("olive", "Olive"),
+        ("sky", "Sky Blue"), ("ochre", "Ochre"), ("rose", "Rose"), ("slate", "Slate")
     ];
 
     // Fixed identities let repeated startup preserve user edits and unrelated rows.
@@ -41,13 +42,29 @@ public static partial class DataSeeder
         new(SHA256.HashData(Encoding.UTF8.GetBytes("Marketplace/demo/v1/" + key)).AsSpan(0, 16));
 
     public static async Task RunAsync(AppDbContext db, string webRoot, CancellationToken ct = default)
+        => await UpdateFixturesAsync(db, true, ct);
+
+    internal static async Task UpdateFixturesAsync(AppDbContext db, bool createDemoData, CancellationToken ct = default)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         // Serialize simultaneous API startups until commit or rollback.
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(632810119)", ct);
-        await PopulateAsync(db, ct);
-        await SeedReviews(db, ct);
-        await SeedFlashSale(db, ct);
+        // Translate legacy fixtures before the seeder skips existing records.
+        await using (var sql = typeof(DataSeeder).Assembly.GetManifestResourceStream("Marketplace.WebAPI.Seed.EnglishDemo.sql")
+            ?? throw new InvalidOperationException("Missing demo translations."))
+        using (var reader = new StreamReader(sql))
+        await using (var command = db.Database.GetDbConnection().CreateCommand())
+        {
+            command.Transaction = transaction.GetDbTransaction();
+            command.CommandText = await reader.ReadToEndAsync(ct);
+            await command.ExecuteNonQueryAsync(ct);
+        }
+        if (createDemoData)
+        {
+            await PopulateAsync(db, ct);
+            await SeedReviews(db, ct);
+            await SeedFlashSale(db, ct);
+        }
         await transaction.CommitAsync(ct);
     }
 
@@ -65,7 +82,7 @@ public static partial class DataSeeder
         var buyerId = SeedId("customer/demo");
         if (!await db.Users.AnyAsync(u => u.Id == buyerId || u.Email == "buyer@example.invalid", ct))
         {
-            var buyer = new User { Id = buyerId, Email = "buyer@example.invalid", FullName = "Khách hàng mẫu", Cart = new Cart() };
+            var buyer = new User { Id = buyerId, Email = "buyer@example.invalid", FullName = "Demo Customer", Cart = new Cart() };
             buyer.PasswordHash = new PasswordHasher<User>().HashPassword(buyer, "Marketplace123!");
             buyer.UserRoles.Add(new UserRole { Role = roles[RoleName.CUSTOMER] });
             db.Users.Add(buyer);
@@ -74,7 +91,7 @@ public static partial class DataSeeder
         var adminId = SeedId("admin/demo");
         if (!await db.Users.AnyAsync(x => x.Id == adminId, ct))
         {
-            var admin = new User { Id = adminId, Email = "admin@example.invalid", FullName = "Quản trị viên mẫu" };
+            var admin = new User { Id = adminId, Email = "admin@example.invalid", FullName = "Demo Administrator" };
             admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, "Marketplace123!");
             foreach (var name in new[] { RoleName.ADMIN, RoleName.SUPER_ADMIN })
                 admin.UserRoles.Add(new UserRole { Role = roles[name] });
@@ -131,7 +148,7 @@ public static partial class DataSeeder
                 {
                     Id = id, Name = $"{collection.Name} – {color.Name}", Shop = shop,
                     Category = category, BasePrice = collection.Price,
-                    Description = $"{collection.Name}, màu {color.Name.ToLowerInvariant()}, thuộc bộ sưu tập của {line.Shop}."
+                    Description = $"{collection.Name} in {color.Name.ToLowerInvariant()} from {line.Shop}."
                 };
                 product.ProductVariants.Add(new ProductVariant
                 {

@@ -21,7 +21,7 @@ public sealed partial class ProductsController
     [HttpPost("visual-search"), RequestSizeLimit(VisualFeatures.MaxBytes + 65536)]
     public async Task<ActionResult<VisualResult>> VisualSearch(IFormFile file, CancellationToken ct)
     {
-        if (file.Length == 0) return BadRequest("Vui lòng chọn ảnh.");
+        if (file.Length == 0) return BadRequest("Choose an image.");
         if (file.Length > VisualFeatures.MaxBytes) return StatusCode(413);
         var cache = HttpContext.RequestServices.GetRequiredService<VisualCache>();
         using var stream = file.OpenReadStream();
@@ -36,7 +36,7 @@ public sealed partial class ProductsController
         Prediction? found;
         var stripe = cache.Stripes[hash[0] % cache.Stripes.Length];
         if (!await stripe.WaitAsync(TimeSpan.FromSeconds(4), ct))
-            return StatusCode(503, "Hệ thống đang bận. Vui lòng thử lại.");
+            return StatusCode(503, "The service is busy. Please try again.");
         string status = "HIT";
         try
         {
@@ -60,7 +60,7 @@ public sealed partial class ProductsController
         }
         catch (Exception e) when (Recoverable(e, ct))
         {
-            return StatusCode(503, "Dịch vụ tìm kiếm hình ảnh chưa sẵn sàng.");
+            return StatusCode(503, "Image search is temporarily unavailable.");
         }
         finally { stripe.Release(); }
     }

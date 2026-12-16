@@ -26,7 +26,7 @@ public sealed class AdminController(AppDbContext db) : ControllerBase
         if (shop == null) return NotFound();
         if (await db.Shops.Where(s => s.Id == shopId && s.Status == ShopStatus.PENDING)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, ShopStatus.ACTIVE), ct) == 0)
-            return Conflict("Gian hàng không còn chờ duyệt.");
+            return Conflict("This shop is no longer awaiting approval.");
         await db.Database.ExecuteSqlRawAsync("INSERT INTO roles (name) VALUES ('SELLER') ON CONFLICT (name) DO NOTHING", ct);
         var role = await db.Roles.SingleAsync(r => r.Name == RoleName.SELLER,ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO user_roles (user_id,role_id) VALUES ({shop.UserId},{role.Id}) ON CONFLICT DO NOTHING",ct);
@@ -67,7 +67,7 @@ public sealed class AdminController(AppDbContext db) : ControllerBase
         var product = (await db.Products.FromSqlInterpolated($"SELECT * FROM products WHERE id={productId} FOR UPDATE").ToListAsync(ct)).SingleOrDefault();
         if (product == null) return NotFound();
         if (product.Status == ProductStatus.HIDDEN) return NoContent();
-        if (product.Status == ProductStatus.DISCONTINUED) return Conflict("Sản phẩm đã ngừng kinh doanh.");
+        if (product.Status == ProductStatus.DISCONTINUED) return Conflict("This product has been discontinued.");
         Log("PRODUCT_STATUS","products",productId,product.Status.ToString(),input.Status);
         product.Status = ProductStatus.HIDDEN;
         await db.SaveChangesAsync(ct);

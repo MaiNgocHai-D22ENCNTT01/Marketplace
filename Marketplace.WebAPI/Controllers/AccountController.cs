@@ -39,9 +39,9 @@ public sealed class AccountController(AppDbContext db) : ControllerBase
         var user = await LockedUser(ct);
         var hasher = new PasswordHasher<User>();
         if (hasher.VerifyHashedPassword(user, user.PasswordHash, input.CurrentPassword) == PasswordVerificationResult.Failed)
-            return Conflict("Mật khẩu hiện tại không đúng.");
+            return Conflict("Your current password is incorrect.");
         if (input.CurrentPassword == input.NewPassword)
-            return Conflict("Mật khẩu mới phải khác mật khẩu hiện tại.");
+            return Conflict("Choose a different password.");
         user.PasswordHash = hasher.HashPassword(user, input.NewPassword);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);

@@ -19,7 +19,7 @@ public sealed partial class ProductsController(AppDbContext db, IHttpClientFacto
             query = query.Where(p => p.Name.ToLower().Contains(keyword.Trim().ToLower()));
         if (categoryId.HasValue) query = query.Where(p => p.CategoryId == categoryId);
         if (sort is not (null or "" or "price_asc" or "price_desc"))
-            return BadRequest("sort phải là price_asc hoặc price_desc.");
+            return BadRequest("Use price_asc or price_desc for sorting.");
         query = sort switch
         {
             "price_asc" => query.OrderBy(p => p.BasePrice).ThenBy(p => p.Id),

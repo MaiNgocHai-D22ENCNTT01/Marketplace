@@ -15,7 +15,7 @@ public static partial class DataSeeder
         var variants = await db.ProductVariants.Include(v => v.Product)
             .Where(v => ids.Contains(v.Id) && v.StockQuantity > 0 && v.Price >= 1).ToListAsync(ct);
         if (variants.Count == 0) return;
-        var campaign = new FlashSaleCampaign { Title = "Flash Sale trong 3 giờ", StartTime = start, EndTime = end,
+        var campaign = new FlashSaleCampaign { Title = "Three-hour flash sale", StartTime = start, EndTime = end,
             Status = CampaignStatus.ACTIVE };
         foreach (var v in variants)
         {

@@ -22,8 +22,8 @@ async function showPreview() {
     fileInput.setCustomValidity('');
     if (!file) return;
     try {
-        if (!file.size || file.size > 10 * 1024 * 1024) throw Error('Vui lòng chọn ảnh tối đa 10 MiB.');
-        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw Error('Vui lòng chọn ảnh JPG, PNG hoặc WEBP.');
+        if (!file.size || file.size > 10 * 1024 * 1024) throw Error('Choose an image up to 10 MiB.');
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw Error('Choose a JPG, PNG or WEBP image.');
         const image = await createImageBitmap(file);
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 224;
@@ -42,7 +42,7 @@ async function showPreview() {
             if (blob?.type !== 'image/webp') blob = await encode('image/jpeg');
             if (blob && blob.size <= 30 * 1024) break;
         }
-        if (!blob || blob.size > 30 * 1024) throw Error('Không thể nén ảnh. Vui lòng chọn ảnh khác.');
+        if (!blob || blob.size > 30 * 1024) throw Error('Could not compress this image. Choose another one.');
         if (selection !== version) return;
         prepared = new File([blob], blob.type === 'image/webp' ? 'search.webp' : 'search.jpg', {type: blob.type});
         const transfer = new DataTransfer();
@@ -54,7 +54,7 @@ async function showPreview() {
         submit.disabled = false;
     } catch (error) {
         if (selection !== version) return;
-        message.textContent = error instanceof DOMException ? 'Không thể đọc ảnh.' : error.message;
+        message.textContent = error instanceof DOMException ? 'Could not read the image.' : error.message;
         fileInput.setCustomValidity(message.textContent);
     }
 }
