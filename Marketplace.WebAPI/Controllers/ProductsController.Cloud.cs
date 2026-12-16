@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Marketplace.Application.Catalog;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -37,6 +38,8 @@ public sealed partial class ProductsController
         rows = rows.DistinctBy(r => r.Id).ToList();
         if (rows.Count == 0) throw new HttpRequestException("No indexed catalog images available.");
         double Score(CloudCandidate r) => Math.Clamp(1 - r.Distance, -1, 1);
+        rows = rows.Where(r => Score(r) >= SimilarProduct.MinimumSimilarity).ToList();
+        if (rows.Count == 0) return new Prediction(null, 0, []);
         var votes = rows.Take(5).GroupBy(r => r.Category)
             .Select(g => new { Category = g.Key, Weight = g.Sum(r => Math.Exp((Score(r) - Score(rows[0])) / .05)) })
             .OrderByDescending(g => g.Weight).ToList();

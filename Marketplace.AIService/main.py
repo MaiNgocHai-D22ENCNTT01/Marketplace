@@ -21,6 +21,7 @@ from PIL import Image, ImageOps
 from starlette.responses import JSONResponse
 
 DIM = 1024
+MIN_VISUAL_SIMILARITY = 0.50
 MAX_BYTES = 5 * 1024 * 1024
 ROOT = Path(os.getenv("MARKETPLACE_WEBROOT") or
             Path(__file__).resolve().parents[1] / "Marketplace.WebAPI/wwwroot").resolve()
@@ -253,6 +254,9 @@ def search_images(query_features, rows):
 
 
 def classify(ranking, names, label, probability):
+    ranking = [hit for hit in ranking if hit[0] >= MIN_VISUAL_SIMILARITY]
+    if not ranking:
+        return None, 0.0, []
     category, confidence = identify(ranking)
     if ranking[0][0] >= .75:
         return category, confidence, ranking

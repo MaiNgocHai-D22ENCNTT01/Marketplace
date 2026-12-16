@@ -3,9 +3,13 @@
 <div class="section-head"><h1>Image search results</h1><button class="btn btn-outline-primary" data-visual><i class="bi bi-camera"></i> Choose another image</button></div>
 @if (ViewData["Error"] is string error) { <p class="alert alert-warning">@error</p> }
 else if (Model != null) {
+    var matches = Model.Products.Where(hit => hit.SimilarityScore >= Marketplace.Application.Catalog.SimilarProduct.MinimumSimilarity).ToList();
+    if (matches.Count == 0) {
+        <p class="empty" role="status">No products found with at least 50% similarity. Try another image.</p>
+    }
+    else {
 <section class="recognition"><i class="bi bi-stars feature-icon"></i><div><small>Detected category</small><h2>@(Model.Category ?? "Unknown category")</h2></div><span class="ai-tag">Confidence @((Model.Confidence * 100).ToString("0"))%</span></section>
-@if (Model.Products.Count == 0) { <p class="empty">No similar products are currently available.</p> }
-else { <div class="product-grid">@foreach (var hit in Model.Products) {
+<div class="product-grid">@foreach (var hit in matches) {
 var cardData = new ViewDataDictionary(ViewData) { ["Similarity"] = (hit.SimilarityScore * 100).ToString("0") };
 <partial name="_ProductCard" model="hit.Product" view-data="cardData" />
 }</div> } }

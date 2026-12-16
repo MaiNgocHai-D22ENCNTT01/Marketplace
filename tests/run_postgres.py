@@ -89,10 +89,16 @@ def run():
             else:
                 log.seek(0)
                 raise RuntimeError(log.read()[-3000:])
+        if "--threshold" in sys.argv:
+            from test_visual_threshold import start_stub, check_threshold
+            stub = start_stub(stack, env)
         if not with_ai:
             env["MARKETPLACE_TEST_API"] = start("WebAPI", "/api/status")
         env["ApiBaseUrl"] = env["MARKETPLACE_TEST_API"] + "/"
         env["MARKETPLACE_TEST_WEB"] = start("WebClient", "/Account/Login")
+        if "--threshold" in sys.argv:
+            check_threshold(stub, env)
+            return
         if "--chat" in sys.argv:
             subprocess.run([sys.executable, str(ROOT / "tests/test_chat.py")], env=env, check=True)
         if with_ai:

@@ -27,7 +27,7 @@ public sealed partial class ProductsController
         using var stream = file.OpenReadStream();
         byte[] hash = await SHA256.HashDataAsync(stream, ct);
         bool cloudSearch = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("VisualSearch:SearchInApi");
-        string key = (cloudSearch ? "cloud-v1:" : "mobilenet-v1:") + Convert.ToHexString(hash);
+        string key = (cloudSearch ? "cloud-v2:" : "mobilenet-v2:") + Convert.ToHexString(hash);
         if (cache.Entries.TryGetValue("page:" + key, out CatalogPage? cached) && cached != null)
         {
             Response.Headers["X-Visual-Cache"] = "HIT";
@@ -52,6 +52,8 @@ public sealed partial class ProductsController
                     ? await SearchCloudCatalog(await response.Content.ReadFromJsonAsync<CloudFeatures>(ct), ct)
                     : await response.Content.ReadFromJsonAsync<Prediction>(ct);
                 if (found?.Matches is null) return StatusCode(502);
+                // Apply the raw score cutoff even if a previous AI service is still live.
+                found.Matches.RemoveAll(hit => hit.SimilarityScore < SimilarProduct.MinimumSimilarity);
                 cache.Entries.Set(key, found, new MemoryCacheEntryOptions()
                     .SetAbsoluteExpiration(TimeSpan.FromMinutes(10)).SetSize(512 + found.Matches.Count * 64));
                 status = "MISS";
@@ -77,7 +79,9 @@ public sealed partial class ProductsController
         var visible = await products.Where(p => ids.Contains(p.Id)).Summaries().ToDictionaryAsync(p => p.Id, ct);
         var matches = prediction.Matches.Where(h => visible.ContainsKey(h.Id))
             .Select(h => new SimilarProduct(visible[h.Id], h.SimilarityScore)).ToList();
-        var result = new VisualResult(prediction.Category, prediction.Confidence, matches, "python");
+        var result = matches.Count == 0
+            ? new VisualResult(null, 0, matches, "python")
+            : new VisualResult(prediction.Category, prediction.Confidence, matches, "python");
         var bytes = JsonSerializer.SerializeToUtf8Bytes(result, VisualJson);
         cache.Entries.Set(pageKey, new CatalogPage(bytes), new MemoryCacheEntryOptions()
             .SetAbsoluteExpiration(TimeSpan.FromMinutes(10)).SetSize(256 + bytes.Length));

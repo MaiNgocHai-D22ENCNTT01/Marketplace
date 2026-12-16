@@ -55,6 +55,7 @@ else { <a asp-controller="Account" asp-action="Login">Sign in</a><a asp-controll
 <input type="file" accept="image/jpeg,image/png,image/webp" name="file" required /></label>
 <img class="preview" hidden alt="Image preview" /><p class="upload-error text-danger" role="alert"></p>
 <div hidden class="analysis-state" role="status">Analyzing image…<progress aria-label="Analyzing"></progress></div>
+<p class="small text-muted">Only products with at least 50% image similarity are shown.</p>
 <button class="btn btn-primary w-100"><i class="bi bi-stars"></i> Find similar products</button>
 </form></dialog>
 <dialog id="quick-dialog" aria-labelledby="quick-title"><button class="close-dialog" data-close aria-label="Close">×</button><img hidden class="quick-image" alt=""/><small class="quick-category"></small><h2 id="quick-title"></h2><p class="price"></p><a class="btn btn-primary">View product &amp; shop</a></dialog>

@@ -52,6 +52,7 @@ def run(online):
             result = json.load(upload(backend,buf.getvalue()))
             assert result["engine"] == ("python" if online else "csharp"), result["engine"]
             assert result["category"] == "Fashion" and 0 < result["confidence"] <= 1
+            assert all(hit["similarityScore"] >= .50 for hit in result["products"])
             first = result["products"][0]
             assert first["product"]["imageUrl"].endswith("tee-mint.png") and first["similarityScore"] > .97
         for invalid, status in ((b"broken",400),(b"x" * (5242880+1),413)):
