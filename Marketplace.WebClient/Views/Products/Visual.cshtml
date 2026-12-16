@@ -1,15 +1,37 @@
-@model Marketplace.Application.Catalog.VisualResult
+@using Marketplace.Application.Catalog
+@model VisualItem[]
 @{ ViewData["Title"] = "Image search results"; }
 <div class="section-head"><h1>Image search results</h1><button class="btn btn-outline-primary" data-visual><i class="bi bi-camera"></i> Choose another image</button></div>
 @if (ViewData["Error"] is string error) { <p class="alert alert-warning">@error</p> }
-else if (Model != null) {
-    var matches = Model.Products.Where(hit => hit.SimilarityScore >= Marketplace.Application.Catalog.SimilarProduct.MinimumSimilarity).ToList();
-    if (matches.Count == 0) {
-        <p class="empty" role="status">No products found with at least 50% similarity. Try another image.</p>
+@if (Model.Length > 1) {
+    <nav class="result-jumps" aria-label="Items in your photo">
+    @for (var i = 0; i < Model.Length; i++) {
+        <a href="#item-@(i+1)">Item @(i+1) · @(Model[i].Result?.Products.Count(p => p.SimilarityScore > SimilarProduct.MinimumSimilarity) ?? 0) matches</a>
     }
-    else {
-<section class="recognition"><i class="bi bi-stars feature-icon"></i><div><small>Detected category</small><h2>@(Model.Category ?? "Unknown category")</h2></div><span class="ai-tag">Confidence @((Model.Confidence * 100).ToString("0"))%</span></section>
-<div class="product-grid">@foreach (var hit in matches) {
-var cardData = new ViewDataDictionary(ViewData) { ["Similarity"] = (hit.SimilarityScore * 100).ToString("0") };
-<partial name="_ProductCard" model="hit.Product" view-data="cardData" />
-}</div> } }
+    </nav>
+}
+@for (var i = 0; i < Model.Length; i++) {
+    var item = Model[i];
+    var matches = item.Result?.Products.Where(p => p.SimilarityScore > SimilarProduct.MinimumSimilarity)
+        .OrderByDescending(p => p.SimilarityScore).ToList() ?? [];
+    <section class="visual-group" id="item-@(i+1)">
+        <div class="recognition">
+            <span class="item-number">@(i+1)</span>
+            <div><small>Item @(i+1)</small>
+            <h2>@(item.Error != null ? "Search unavailable" : matches.Count == 0 ? "No matches" : item.Result?.Category ?? matches[0].Product.Category)</h2></div>
+            @if (matches.Count > 0) {
+                <span class="ai-tag">Best match @((matches[0].SimilarityScore * 100).ToString("0.##"))%</span>
+            }
+        </div>
+        @if (item.Error != null) { <p class="alert alert-warning">@item.Error</p> }
+        else if (matches.Count == 0) { <p class="empty" role="status">No products found above 50% similarity. Try a closer crop.</p> }
+        else {
+            <div class="product-grid">
+            @foreach (var hit in matches) {
+                var cardData = new ViewDataDictionary(ViewData) { ["Similarity"] = (hit.SimilarityScore * 100).ToString("0.##") };
+                <partial name="_ProductCard" model="hit.Product" view-data="cardData" />
+            }
+            </div>
+        }
+    </section>
+}

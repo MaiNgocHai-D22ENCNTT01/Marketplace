@@ -39,12 +39,12 @@ def check_threshold(server, env):
     token = re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"', home)[1]
 
     def upload(url, sample):
-        form = '--part\r\nContent-Disposition: form-data; name="file"; filename="test.png"\r\n\r\n'
-        form += sample + '\r\n--part\r\nContent-Disposition: form-data; name="__RequestVerificationToken"\r\n\r\n'
+        field = '--part\r\nContent-Disposition: form-data; name="file"; filename="test.png"\r\n\r\n'
+        form = ''.join(field + data + '\r\n' for data in sample.split('|')).removesuffix('\r\n') + '\r\n--part\r\nContent-Disposition: form-data; name="__RequestVerificationToken"\r\n\r\n'
         return browser.open(Request(url, (form + token + "\r\n--part--\r\n").encode(),
                                     headers={"Content-Type": "multipart/form-data; boundary=part"}))
 
-    for sample, expected in [("mixed", [.86, .50]), ("all-low", [])]:
+    for sample, expected in [("mixed", [.86]), ("all-low", [])]:
         url = api + "/api/products/visual-search"
         for cache in ("MISS", "HIT"):
             response = upload(url, sample)
@@ -56,7 +56,12 @@ def check_threshold(server, env):
         page = upload(web + "/Products/Visual", sample).read().decode()
         assert page.count('class="product-card"') == len(expected)
         if expected:
-            assert "86% match" in page and "50% match" in page
+            assert "86% match" in page and "50% match" not in page
         else:
             assert "No products found" in page and "Detected category" not in page
+    two = upload(web + "/Products/Visual", "mixed|all-low").read().decode()
+    assert two.count('class="visual-group"') == 2
+    assert two.count('class="product-card"') == 1 and "No products found" in two
+    both = upload(web + "/Products/Visual", "mixed|mixed2").read().decode()
+    assert both.count('class="product-grid"') == 2 and both.count('86% match') == 2
     print("PASS: 49.999%, 50%, 86%, empty results, cache and MVC")

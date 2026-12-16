@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="~/css/marketplace-modern.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/reviews.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/wishlist-search.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/visual-items.css" asp-append-version="true" />
 </head><body>
 <a class="visually-hidden-focusable" href="#main">Skip to main content</a>
 <header class="sticky-top mast"><nav class="container mast-inner" aria-label="Main navigation">
@@ -53,12 +54,23 @@ else { <a asp-controller="Account" asp-action="Login">Sign in</a><a asp-controll
 <form asp-controller="Products" asp-action="Visual" method="post" enctype="multipart/form-data">
 <label class="drop-zone"><i class="bi bi-cloud-arrow-up"></i><strong>Drag and drop or choose an image</strong><small>JPG, PNG, WEBP · Up to 10 MiB</small>
 <input type="file" accept="image/jpeg,image/png,image/webp" name="file" required /></label>
-<img class="preview" hidden alt="Image preview" /><p class="upload-error text-danger" role="alert"></p>
+<div id="item-editor" hidden>
+    <canvas id="item-preview" aria-label="Selected items. Drag to draw a search area."></canvas>
+    <div class="crop-actions">
+        <button type="button" id="auto-items">Auto</button>
+        <button type="button" id="whole-image">Whole image</button>
+        <button type="button" id="split-items">Split in two</button>
+        <button type="button" id="draw-items">Draw boxes</button>
+        <button type="button" id="undo-item">Undo</button>
+    </div>
+    <p id="item-help" role="status"></p>
+</div><p class="upload-error text-danger" role="alert"></p>
 <div hidden class="analysis-state" role="status">Analyzing image…<progress aria-label="Analyzing"></progress></div>
-<p class="small text-muted">Only products with at least 50% image similarity are shown.</p>
+<p class="small text-muted">Search up to 4 items separately. Only matches above 50% are shown.</p>
 <button class="btn btn-primary w-100"><i class="bi bi-stars"></i> Find similar products</button>
 </form></dialog>
 <dialog id="quick-dialog" aria-labelledby="quick-title"><button class="close-dialog" data-close aria-label="Close">×</button><img hidden class="quick-image" alt=""/><small class="quick-category"></small><h2 id="quick-title"></h2><p class="price"></p><a class="btn btn-primary">View product &amp; shop</a></dialog>
+<script defer src="~/js/item-regions.js" asp-append-version="true"></script>
 <script defer src="~/js/visual-search.js" asp-append-version="true"></script>
 <script defer src="~/js/wishlist.js" asp-append-version="true"></script>
 <script defer src="~/js/suggestions.js" asp-append-version="true"></script>

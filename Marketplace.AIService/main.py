@@ -254,7 +254,7 @@ def search_images(query_features, rows):
 
 
 def classify(ranking, names, label, probability):
-    ranking = [hit for hit in ranking if hit[0] >= MIN_VISUAL_SIMILARITY]
+    ranking = [hit for hit in ranking if hit[0] > MIN_VISUAL_SIMILARITY]
     if not ranking:
         return None, 0.0, []
     category, confidence = identify(ranking)

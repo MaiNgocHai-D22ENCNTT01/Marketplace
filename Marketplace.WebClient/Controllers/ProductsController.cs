@@ -1,3 +1,4 @@
+using Marketplace.WebClient.Models;
 using System.Net;
 using Marketplace.Application.Shopping;
 using Marketplace.WebClient.Services;
@@ -16,36 +17,56 @@ public sealed class ProductsController(ShopApi api, IHttpClientFactory clients) 
         return PartialView("_Suggestions", rows);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Visual(IFormFile? file, CancellationToken ct)
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<IActionResult> Visual(List<IFormFile> file, CancellationToken ct)
     {
-        if (file is null || file.Length == 0 || file.Length > 5 * 1024 * 1024)
-            ViewData["Error"] = "Choose an image up to 5 MiB.";
-        else
+        if (file.Count is < 1 or > 4 || file.Any(f => f.Length == 0) || file.Sum(f => f.Length) > 5 * 1024 * 1024)
         {
-            try
-            {
-                using var client = clients.CreateClient("Marketplace");
-                if (HttpContext.Connection.RemoteIpAddress is { } ip)
-                    client.DefaultRequestHeaders.Add("X-Forwarded-For", ip.ToString());
-                if (api.Session.GetString("jwt") is string jwt)
-                    client.DefaultRequestHeaders.Authorization = new("Bearer", jwt);
-                using var data = new MultipartFormDataContent();
-                data.Add(new StreamContent(file.OpenReadStream()), "file", "upload");
-                using var response = await client.PostAsync("api/products/visual-search", data, ct);
-                if (response.IsSuccessStatusCode)
-                    return View(await response.Content.ReadFromJsonAsync<Marketplace.Application.Catalog.VisualResult>(EnglishCatalog.Options, ct));
-                if ((int)response.StatusCode == 429) Response.StatusCode = 429;
-                ViewData["Error"] = (int)response.StatusCode == 429
-                    ? "Too many searches. Try again in a minute."
-                    : response.StatusCode == HttpStatusCode.BadRequest
-                    ? "Invalid image or insufficient detail. Choose another JPG, PNG or WEBP image."
-                    : "No results could be retrieved for this image.";
-            }
-            catch (HttpRequestException) { ViewData["Error"] = "Could not connect to the API."; }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { ViewData["Error"] = "The request timed out."; }
+            ViewData["Error"] = "Choose one to four items totaling up to 5 MiB.";
+            return View(Array.Empty<VisualItem>());
         }
-        return View();
+        using var client = clients.CreateClient("Marketplace");
+        if (HttpContext.Connection.RemoteIpAddress is { } ip)
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", ip.ToString());
+        if (api.Session.GetString("jwt") is string jwt)
+            client.DefaultRequestHeaders.Authorization = new("Bearer", jwt);
+
+        // Read shared multipart streams sequentially, then search independently in selection order.
+        var crops = new List<byte[]>();
+        foreach (var part in file)
+        {
+            using var buffer = new MemoryStream((int)part.Length);
+            await part.CopyToAsync(buffer, ct);
+            crops.Add(buffer.ToArray());
+        }
+        var items = await Task.WhenAll(crops.Select(bytes => SearchItem(client, bytes, ct)));
+        if (items.All(item => item.RateLimited)) Response.StatusCode = 429;
+        return View(items);
+    }
+
+    private static async Task<VisualItem> SearchItem(HttpClient client, byte[] bytes, CancellationToken ct)
+    {
+        try
+        {
+            using var data = new MultipartFormDataContent();
+            data.Add(new ByteArrayContent(bytes), "file", "upload");
+            using var response = await client.PostAsync("api/products/visual-search", data, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<Marketplace.Application.Catalog.VisualResult>(
+                    EnglishCatalog.Options, ct);
+                if (result?.Products != null) return new(result, null);
+            }
+            return response.StatusCode switch
+            {
+                HttpStatusCode.TooManyRequests => new(null, "Too many searches. Try again in a minute.", true),
+                HttpStatusCode.BadRequest => new(null, "Not enough image detail. Try a clearer crop."),
+                _ => new(null, "Search unavailable for this item. Please try again.")
+            };
+        }
+        catch (HttpRequestException) { return new(null, "Could not connect to the API."); }
+        catch (System.Text.Json.JsonException) { return new(null, "Could not read the search results."); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return new(null, "The request timed out."); }
     }
 
     public async Task<IActionResult> Detail(Guid id, bool clicked, int? rating, bool withImages, bool withComment, CancellationToken ct, int page = 1)

@@ -52,7 +52,7 @@ def run(online):
             result = json.load(upload(backend,buf.getvalue()))
             assert result["engine"] == ("python" if online else "csharp"), result["engine"]
             assert result["category"] == "Fashion" and 0 < result["confidence"] <= 1
-            assert all(hit["similarityScore"] >= .50 for hit in result["products"])
+            assert all(hit["similarityScore"] > .50 for hit in result["products"])
             first = result["products"][0]
             assert first["product"]["imageUrl"].endswith("tee-mint.png") and first["similarityScore"] > .97
         for invalid, status in ((b"broken",400),(b"x" * (5242880+1),413)):
@@ -88,7 +88,7 @@ def run(online):
     assert "Recommended for you" in home and "visual-open" in home
     token=re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"',home)[1]
     page=html.unescape(upload(WEB+"/Products/Visual",raw,browser,token).read().decode())
-    assert "Fashion" in page and "% match" in page and "Confidence" in page
+    assert "Fashion" in page and "% match" in page and "Best match" in page
     assert "Similar products" in browser.open(WEB+"/Products/Detail/"+pid).read().decode()
     print("PASS visual formats, rejection, visibility, recommendations and MVC;", "Python" if online else "C#")
 
