@@ -52,8 +52,14 @@ CREATE TEMP TABLE demo_categories ON COMMIT DROP AS SELECT * FROM (VALUES
     ('3875945c-c54d-5253-9100-502653bcb4c1', 'Ô tô', 'Cars')
 ) AS t(id, original, english);
 UPDATE users u SET full_name=t.english FROM demo_names t WHERE u.id=t.id::uuid AND u.full_name=t.original;
-UPDATE shops s SET name=t.english FROM demo_shops t WHERE s.id=t.id::uuid AND s.name=t.original;
-UPDATE categories c SET name=t.english FROM demo_categories t WHERE c.id=t.id::uuid AND c.name=t.original;
+-- Imports can reuse existing IDs. Only match alternate IDs with a fixture SKU.
+CREATE TEMP TABLE imported_catalog ON COMMIT DROP AS
+SELECT DISTINCT p.shop_id, p.category_id FROM products p
+JOIN product_variants v ON v.product_id=p.id WHERE v.sku LIKE 'REAL-DJ-%';
+UPDATE shops s SET name=t.english FROM demo_shops t WHERE s.name=t.original
+AND (s.id=t.id::uuid OR EXISTS (SELECT 1 FROM imported_catalog i WHERE i.shop_id=s.id));
+UPDATE categories c SET name=t.english FROM demo_categories t WHERE c.name=t.original
+AND (c.id=t.id::uuid OR EXISTS (SELECT 1 FROM imported_catalog i WHERE i.category_id=c.id));
 
 CREATE TEMP TABLE demo_products ON COMMIT DROP AS
 SELECT v.product_id, v.id AS variant_id, v.sku, c.original AS old_color, c.english AS new_color,
@@ -145,7 +151,7 @@ AND i.variant_snapshot::jsonb=jsonb_build_object('sku',t.sku,'attributes',jsonb_
 UPDATE products p SET description=t.english || substr(p.description,length(t.original)+1,
     length(p.description)-length(t.original)-length('[DỮ LIỆU MÔ PHỎNG] Nguồn: DummyJSON. Giá quy đổi tham khảo; màu/cỡ, tồn kho và đánh giá là dữ liệu demo.')) ||
     '[DEMO DATA] Source — DummyJSON. Prices are estimates. Options, stock and reviews are simulated.'
-FROM demo_categories t WHERE p.category_id=t.id::uuid AND starts_with(p.description,t.original || ' — ')
+FROM demo_categories t WHERE starts_with(p.description,t.original || ' — ')
 AND right(p.description,length('[DỮ LIỆU MÔ PHỎNG] Nguồn: DummyJSON. Giá quy đổi tham khảo; màu/cỡ, tồn kho và đánh giá là dữ liệu demo.'))='[DỮ LIỆU MÔ PHỎNG] Nguồn: DummyJSON. Giá quy đổi tham khảo; màu/cỡ, tồn kho và đánh giá là dữ liệu demo.' AND EXISTS
 (SELECT 1 FROM product_variants v WHERE v.product_id=p.id AND v.sku LIKE 'REAL-DJ-%');
 UPDATE reviews r SET comment=t.english FROM (VALUES

@@ -34,7 +34,7 @@ public sealed class ProductsController(ShopApi api, IHttpClientFactory clients) 
                 data.Add(new StreamContent(file.OpenReadStream()), "file", "upload");
                 using var response = await client.PostAsync("api/products/visual-search", data, ct);
                 if (response.IsSuccessStatusCode)
-                    return View(await response.Content.ReadFromJsonAsync<Marketplace.Application.Catalog.VisualResult>(ct));
+                    return View(await response.Content.ReadFromJsonAsync<Marketplace.Application.Catalog.VisualResult>(EnglishCatalog.Options, ct));
                 if ((int)response.StatusCode == 429) Response.StatusCode = 429;
                 ViewData["Error"] = (int)response.StatusCode == 429
                     ? "Too many searches. Try again in a minute."

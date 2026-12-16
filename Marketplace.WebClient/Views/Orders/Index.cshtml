@@ -21,7 +21,7 @@
                 <ul>@foreach (var item in order.Items)
                 {
                     <li>@item.ProductName · @item.Variant.GetProperty("sku").GetString() ·
-                        @string.Join(" · ", item.Variant.GetProperty("attributes").EnumerateObject().Select(p => p.Value.ToString()))
+                        @string.Join(" · ", item.Variant.GetProperty("attributes").EnumerateObject().Select(p => EnglishCatalog.Display(p.Value.ToString())))
                         · @item.UnitPrice.ToString("N0") ₫ × @item.Quantity
                         @if (order.Status == "COMPLETED" && !item.Reviewed)
                         {

@@ -14,7 +14,7 @@ public sealed class FlashSaleViewComponent(IHttpClientFactory clients) : ViewCom
         {
             using var response = await client.GetAsync("api/flash-sales/current",ct);
             if (!response.IsSuccessStatusCode || response.StatusCode == HttpStatusCode.NoContent) return Content("");
-            return View(await response.Content.ReadFromJsonAsync<SaleWindow>(ct));
+            return View(await response.Content.ReadFromJsonAsync<SaleWindow>(EnglishCatalog.Options, ct));
         }
         catch (HttpRequestException) { return Content(""); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Content(""); }

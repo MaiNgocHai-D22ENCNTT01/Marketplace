@@ -12,7 +12,7 @@ else { <i class="bi bi-image"></i> }</div>
 <fieldset class="variants"><legend>Choose a variant</legend>
 @foreach (var v in Model.ProductVariants) {
 <label><input type="radio" name="VariantId" value="@v.Id" required checked="@(first?.Id == v.Id)" disabled="@(v.StockQuantity <= 0)" data-price="@v.Price.ToString("N0") ₫" data-stock="@v.StockQuantity"/>
-<span>@(string.IsNullOrWhiteSpace(v.Label) ? v.Sku : v.Label)<small>@v.Price.ToString("N0") ₫ · @(v.StockQuantity > 0 ? $"{v.StockQuantity} in stock" : "Out of stock")</small></span></label> }</fieldset>
+<span>@(string.IsNullOrWhiteSpace(v.Label) ? v.Sku : EnglishCatalog.Variant(v.Label))<small>@v.Price.ToString("N0") ₫ · @(v.StockQuantity > 0 ? $"{v.StockQuantity} in stock" : "Out of stock")</small></span></label> }</fieldset>
 <div class="purchase"><label>Quantity<input class="form-control" type="number" name="Quantity" min="1" max="@first?.StockQuantity" value="1" required /></label>
 <button class="btn btn-primary" disabled="@(first == null)"><i class="bi bi-bag-plus"></i> Add to cart</button></div></form></section></div>
 <partial name="_ProductReviews" model="@((ProductReviews)ViewData["Reviews"]!)" />

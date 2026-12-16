@@ -14,7 +14,7 @@ public class HomeController(IHttpClientFactory clients) : Controller
             using var client = clients.CreateClient("Marketplace");
             var path = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString("api/products",
                 new Dictionary<string, string?> { ["keyword"] = keyword, ["categoryId"] = categoryId?.ToString(), ["sort"] = sort });
-            var items = await client.GetFromJsonAsync<List<ProductSummary>>(path, cancellationToken) ?? [];
+            var items = await client.GetFromJsonAsync<List<ProductSummary>>(path, EnglishCatalog.Options, cancellationToken) ?? [];
             ViewBag.ApiBaseUrl = client.BaseAddress;
             return View(items);
         }

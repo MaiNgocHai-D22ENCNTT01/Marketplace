@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Browse products";
     var q = Context.Request.Query;
-    var department = q["industry"].ToString();
+    var department = EnglishCatalog.Display(q["industry"].ToString());
     var categories = Model.Select(p => p.Category).Distinct().OrderBy(c => c).ToList();
     var items = Model.Where(p => department.Length == 0 || p.Category == department).ToList();
     var icons = new Dictionary<string,string> { ["Fashion"]="handbag", ["Electronics"]="headphones", ["Home & Living"]="cup-hot", ["Accessories"]="backpack", ["Sports"]="bicycle", ["Stationery"]="journal-bookmark" };

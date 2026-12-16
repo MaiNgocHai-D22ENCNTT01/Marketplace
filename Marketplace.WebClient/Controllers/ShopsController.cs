@@ -21,6 +21,6 @@ public sealed class ShopsController(IHttpClientFactory clients) : Controller
         if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
         if (response.StatusCode == HttpStatusCode.BadRequest) return BadRequest();
         response.EnsureSuccessStatusCode();
-        return View(await response.Content.ReadFromJsonAsync<PublicShop>(ct));
+        return View(await response.Content.ReadFromJsonAsync<PublicShop>(EnglishCatalog.Options, ct));
     }
 }

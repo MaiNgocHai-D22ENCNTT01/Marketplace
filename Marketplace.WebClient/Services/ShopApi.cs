@@ -49,7 +49,7 @@ public sealed class ShopApi(IHttpClientFactory clients, IHttpContextAccessor acc
         using var client = Client();
         using var response = await client.GetAsync(path, ct);
         await Check(response, ct);
-        return (await response.Content.ReadFromJsonAsync<T>(ct))!;
+        return (await response.Content.ReadFromJsonAsync<T>(EnglishCatalog.Options, ct))!;
     }
 
     public async Task<LoginResult> Login(LoginRequest input, CancellationToken ct)

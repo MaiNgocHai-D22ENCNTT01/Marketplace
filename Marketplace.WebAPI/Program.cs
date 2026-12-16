@@ -87,12 +87,13 @@ if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("SeedDemoD
         throw new InvalidOperationException("Apply the included migration with Update-Database before starting the API.");
     await DataSeeder.RunAsync(db, app.Environment.WebRootPath);
 }
-else if (app.Environment.IsProduction() && builder.Configuration["RENDER"] == "true"
-    && builder.Configuration.GetValue("TranslateDemoData", true))
+else if (!app.Environment.IsDevelopment()
+    && builder.Configuration.GetValue("TranslateDemoData", builder.Configuration["RENDER"] == "true"))
 {
     // Translate existing fixtures only. Never create demo accounts on Render.
     await using var scope = app.Services.CreateAsyncScope();
     await DataSeeder.UpdateFixturesAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), createDemoData: false);
+    app.Logger.LogInformation("English catalog update completed without creating demo accounts.");
 }
 app.Use(async (context, next) =>
 {

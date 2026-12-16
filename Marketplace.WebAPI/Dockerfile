@@ -14,7 +14,7 @@ RUN dotnet publish Marketplace.WebAPI/Marketplace.WebAPI.csproj -c Release --no-
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim
 WORKDIR /app
-ENV ASPNETCORE_ENVIRONMENT=Production PORT=10000
+ENV ASPNETCORE_ENVIRONMENT=Production PORT=10000 TranslateDemoData=true
 COPY --from=build --chown=app:app /out/ ./
 USER app
 EXPOSE 10000
