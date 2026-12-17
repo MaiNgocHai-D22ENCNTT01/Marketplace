@@ -3,15 +3,18 @@
 <link rel="stylesheet" href="~/css/label.css"/><h1>Seller dashboard</h1>
 <nav class="nav nav-tabs"><a class="nav-link active" asp-action="Index">Overview</a><a class="nav-link" asp-action="Reviews">Manage reviews</a><a class="nav-link" asp-controller="FlashSales" asp-action="Seller">Flash Sale</a><a class="nav-link" asp-controller="Operations" asp-action="Index" asp-route-scope="seller">Profile &amp; vouchers</a>
 <a class="nav-link" asp-controller="Operations" asp-action="Returns" asp-route-scope="seller">Returns</a>
-<a class="nav-link" asp-controller="Operations" asp-action="Report" asp-route-scope="seller">Sales report</a></nav>
-<p class="mt-3"><a class="btn btn-primary" asp-controller="Chat" asp-action="Index"><i class="bi bi-chat-dots"></i> Customer inbox</a></p>
+<a class="nav-link" asp-controller="Operations" asp-action="Report" asp-route-scope="seller">Sales report</a>
+<a class="nav-link" asp-controller="Chat" asp-action="Index"><i class="bi bi-chat-dots"></i> Customer inbox</a></nav>
 <div class="kpis"><div class="kpi"><i class="bi bi-wallet2"></i><strong>@Model.Sales.Revenue.ToString("N0") ₫</strong><small>Revenue from completed orders</small></div>
 <div class="kpi"><i class="bi bi-bag"></i><strong>@Model.Sales.Orders</strong><small>Total orders</small></div>
 <div class="kpi"><i class="bi bi-box"></i><strong>@Model.Products.Count</strong><small>Products</small></div></div>
 <section class="panel"><h2>Best sellers</h2>
 @if (Model.Sales.BestSellers.Count == 0) { <p>No completed orders yet.</p> }
 <ol>@foreach (var row in Model.Sales.BestSellers) { <li>@row.Name · @row.Quantity sold</li> }</ol>
-</section><section class="panel"><h2>Shop orders</h2>
+</section><section class="panel"><div class="section-head"><h2>Shop orders</h2>
+<label class="order-filter" hidden>Order status <select class="form-select"><option value="">All orders (@Model.Orders.Count)</option>
+@foreach(var g in Model.Orders.GroupBy(x=>x.Status)){<option value="@g.Key">@g.Key.Replace("_"," ") (@g.Count())</option>}
+</select></label></div>
 @if (Model.Orders.Count == 0) { <p>No orders yet.</p> }
 @foreach (var order in Model.Orders)
 {
@@ -23,7 +26,7 @@
     @if(order.Status is "CONFIRMED" or "READY_FOR_PICKUP" or "SHIPPING") {
     <form asp-controller="Operations" asp-action="Tracking" asp-route-id="@order.Id" method="post"><input name="code" value="@order.Tracking" maxlength="100" required placeholder="Carrier tracking number"/><button class="btn btn-outline-primary">Save tracking</button></form> }
     @if(order.Status=="PENDING"){<form method="post" asp-action="Advance" asp-route-id="@order.Id"><button class="btn btn-outline-danger mb-2" name="status" value="CANCELLED">Cancel · out of stock</button></form>}
-    @if (next != null) { <form asp-action="Advance" asp-route-id="@order.Id" method="post"><button class="btn btn-primary" name="status" value="@next">Change to @next</button></form> }
+    @if (next != null) { <form asp-action="Advance" asp-route-id="@order.Id" method="post"><button class="btn btn-primary" name="status" value="@next">Change to @next.Replace("_"," ")</button></form> }
     </article>
 }
 </section><section class="panel"><h2>Products</h2><a asp-action="Edit" class="btn btn-primary mb-2">Add product</a>

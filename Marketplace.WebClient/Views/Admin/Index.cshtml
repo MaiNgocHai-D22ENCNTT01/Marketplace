@@ -7,8 +7,7 @@
 @if(grants.Contains("returns")){<a class="nav-link" asp-controller="Operations" asp-action="Returns" asp-route-scope="admin">Disputes</a>}
 @if(grants.Contains("reports")){<a class="nav-link" asp-controller="Operations" asp-action="Report" asp-route-scope="admin">Sales report</a>}
 @if(Api.HasRole("SUPER_ADMIN")){<a class="nav-link" asp-controller="Operations" asp-action="Index" asp-route-scope="settings">Settings &amp; permissions</a>}
-@if(grants.Contains("flash-sales")){<a class="nav-link" asp-controller="FlashSales" asp-action="Admin">Manage flash sales</a>}</nav>
-@if(grants.Contains("reviews")){<p><a asp-action="Reviews">Moderate reviews</a></p>}
+@if(grants.Contains("flash-sales")){<a class="nav-link" asp-controller="FlashSales" asp-action="Admin">Manage flash sales</a>}@if(grants.Contains("reviews")){<a class="nav-link" asp-action="Reviews">Moderate reviews</a>}</nav>
 @if(grants.Contains("reports")){<div class="kpis"><div class="kpi"><i class="bi bi-people"></i><strong>@Model.Stats.Users</strong><small>Users</small></div>
 <div class="kpi"><i class="bi bi-shop"></i><strong>@Model.Stats.Shops</strong><small>Shops</small></div>
 <div class="kpi"><i class="bi bi-box"></i><strong>@Model.Stats.Products</strong><small>Products</small></div>
@@ -22,7 +21,7 @@
 </section>
 }
 @if(grants.Contains("users")){<details class="my-3" open="@(Context.Request.Query.ContainsKey("q"))"><summary>Manage users (@Model.Users.Count)</summary>
-<form method="get"><input name="q" value="@Context.Request.Query["q"]" placeholder="Email, phone, name"/><select name="status"><option value="">All users</option><option>ACTIVE</option><option>BANNED</option><option>INACTIVE</option></select><button class="btn btn-outline-primary">Find</button></form><div class="table-responsive"><table class="table"><tbody>
+<form method="get"><input name="q" value="@Context.Request.Query["q"]" placeholder="Email, phone, name"/><select name="status"><option value="">All users</option><option value="ACTIVE" selected="@(Context.Request.Query["status"]=="ACTIVE")">Active</option><option value="BANNED" selected="@(Context.Request.Query["status"]=="BANNED")">Banned</option><option value="INACTIVE" selected="@(Context.Request.Query["status"]=="INACTIVE")">Inactive</option></select><button class="btn btn-outline-primary">Find</button></form><div class="table-responsive"><table class="table"><tbody>
 @foreach (var u in Model.Users) { <tr><td><a asp-action="Member" asp-route-id="@u.Id">@u.Name</a></td><td><span class="status" data-status="@u.Status">@u.Status</span></td><td><form asp-action="UserStatus" asp-route-id="@u.Id" method="post">
 <input name="reason" required maxlength="500" placeholder="Reason"/><button name="status" value="@(u.Status == "ACTIVE" ? "BANNED" : "ACTIVE")" class="btn btn-outline-secondary">@(u.Status == "ACTIVE" ? "Lock" : "Unlock")</button></form></td></tr> }
 </tbody></table></div></details>

@@ -64,14 +64,15 @@ public sealed class AccountController(ShopApi api) : Controller
     }
 
     [HttpGet] public IActionResult Login() => View();
-    [HttpGet] public async Task<IActionResult> Register(CancellationToken ct)
+    private async Task<IActionResult> EmailForm(CancellationToken ct)
     {
         try { ViewBag.MailReady=await api.Get<bool>("api/auth/mail-ready",ct); }
         catch(HttpRequestException) { ViewBag.MailReady=false; }
         return View();
     }
 
-    [HttpGet] public IActionResult Reset() => View();
+    [HttpGet] public Task<IActionResult> Reset(CancellationToken ct) => EmailForm(ct);
+    [HttpGet] public Task<IActionResult> Register(CancellationToken ct) => EmailForm(ct);
     [HttpPost] public async Task<IActionResult> SendCode(string email,string purpose,CancellationToken ct)
     {
         try
@@ -87,20 +88,19 @@ public sealed class AccountController(ShopApi api) : Controller
     [HttpPost] public async Task<IActionResult> Reset(string email,string password,string code,CancellationToken ct)
     {
         try { await api.Post("api/auth/reset",new {email,password,code},ct); TempData["Notice"]="Password updated."; return RedirectToAction(nameof(Login)); }
-        catch(HttpRequestException e) { TempData["Notice"]=e.Message; return View(); }
+        catch(HttpRequestException e) { TempData["Notice"]=e.Message; return await EmailForm(ct); }
     }
 
     [HttpPost]
     public async Task<IActionResult> Register(RegisterRequest input, CancellationToken ct)
     {
-        ViewBag.MailReady=true;
-        if (!ModelState.IsValid) return View();
+        if (!ModelState.IsValid) return await EmailForm(ct);
         try
         {
             await api.Post("api/auth/register", input, ct);
             return await Login(new LoginRequest(input.Email,input.Password),null,ct);
         }
-        catch (HttpRequestException e) { ModelState.AddModelError("", e.Message); return View(); }
+        catch (HttpRequestException e) { ModelState.AddModelError("", e.Message); return await EmailForm(ct); }
     }
 
     [HttpPost]

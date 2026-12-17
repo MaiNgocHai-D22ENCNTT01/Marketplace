@@ -6,6 +6,20 @@
     var department = EnglishCatalog.Display(q["industry"].ToString());
     var categories = Model.Select(p => p.Category).Distinct().OrderBy(c => c).ToList();
     var items = Model.Where(p => department.Length == 0 || p.Category == department).ToList();
+    const int pageSize = 24;
+    var pages = Math.Max(1,(items.Count + pageSize - 1) / pageSize);
+    int.TryParse(q["page"],out var requested);
+    var current = Math.Clamp(requested,1,pages);
+    string CatalogLink(string category,int page=1,bool clear=false)
+    {
+        var args = new Dictionary<string,string?>();
+        foreach(var key in new[]{"keyword","categoryId","sort","brand","minPrice","maxPrice","rating"})
+            if(!string.IsNullOrWhiteSpace(q[key]) && (!clear || key is "keyword" or "categoryId"))
+                args[key]=q[key];
+        if(category.Length>0) args["industry"]=category;
+        if(page>1) args["page"]=page.ToString();
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action("Index","Home")!,args)+"#catalog";
+    }
     var icons = new Dictionary<string,string> { ["Fashion"]="handbag", ["Electronics"]="headphones", ["Home & Living"]="cup-hot", ["Accessories"]="backpack", ["Sports"]="bicycle", ["Stationery"]="journal-bookmark" };
 }
 @if (!q.Any()) {
@@ -20,22 +34,32 @@
 <script defer src="~/js/flash-sale.js" asp-append-version="true"></script>
 }
 @if (categories.Count > 0) {
-<nav class="category-bar" aria-label="Categories"><a class="@(department == "" ? "chosen" : "")" asp-action="Index" asp-route-keyword="@q["keyword"]" asp-route-categoryId="@q["categoryId"]" asp-route-sort="@q["sort"]" asp-fragment="catalog"><i class="bi bi-grid"></i> All</a>
-@foreach (var category in categories) { <a class="@(department == category ? "chosen" : "")" asp-action="Index" asp-route-keyword="@q["keyword"]" asp-route-categoryId="@q["categoryId"]" asp-route-sort="@q["sort"]" asp-route-industry="@category" asp-fragment="catalog"><i class="bi bi-@(icons.GetValueOrDefault(category,"tag"))"></i> @category</a> }</nav> }
+<nav class="category-bar" aria-label="Categories"><a class="@(department == "" ? "chosen" : "")" href="@CatalogLink(string.Empty)"><i class="bi bi-grid"></i> All</a>
+@foreach (var category in categories) { <a class="@(department == category ? "chosen" : "")" href="@CatalogLink(category)"><i class="bi bi-@(icons.GetValueOrDefault(category,"tag"))"></i> @category</a> }</nav> }
 @if (ViewBag.ApiReady != false && !q.Any()) {
 <section class="collection"><h2>Recommended for you <span class="ai-tag"><i class="bi bi-stars"></i> AI</span></h2>
 @await Component.InvokeAsync("Recommendations", new { productId = (Guid?)null })</section> }
 <section id="catalog" class="collection"><div class="section-head"><div>
 @if (q.Any()) { <h1>@(department.Length > 0 ? department : string.IsNullOrWhiteSpace(q["keyword"]) ? "All products" : $"Results for “{q["keyword"]}”")</h1> } else { <h2>Browse products</h2> }
 @if (ViewBag.ApiReady != false) { <small>@items.Count @(items.Count == 1 ? "product" : "products")</small> }</div>
-<form method="get" class="sort-form flex-wrap"><input type="hidden" name="keyword" value="@q["keyword"]"/>
+<a class="btn btn-light filter-clear" href="@CatalogLink(department, clear:true)"><i class="bi bi-arrow-counterclockwise"></i> Reset filters</a></div>
+<form method="get" action="@Url.Action("Index","Home")#catalog" class="catalog-tools" aria-label="Filter products">
+<input type="hidden" name="keyword" value="@q["keyword"]"/>
 @if (department.Length > 0) { <input type="hidden" name="industry" value="@department"/> }
 @if (q.ContainsKey("categoryId")) { <input type="hidden" name="categoryId" value="@q["categoryId"]"/> }
-<input type="number" min="0" name="minPrice" style="width:8rem" class="form-control" value="@q["minPrice"]" placeholder="Min ₫"/>
-<input type="number" min="0" name="maxPrice" style="width:8rem" class="form-control" value="@q["maxPrice"]" placeholder="Max ₫"/>
-<input name="brand" style="width:8rem" class="form-control" value="@q["brand"]" placeholder="Brand"/>
-<select name="rating" class="form-select" aria-label="Rating"><option value="">All ratings</option>@for(int n=5;n>=1;n--){<option value="@n" selected="@(q["rating"]==n.ToString())">@n ★ &amp; up</option>}</select>
-<select name="sort" aria-label="Sort products" class="form-select"><option value="">Product name</option><option value="sold" selected="@(q["sort"]=="sold")">Best selling</option><option value="price_asc" selected="@(q["sort"] == "price_asc")">Price low to high</option><option value="price_desc" selected="@(q["sort"] == "price_desc")">Price high to low</option></select><button class="btn btn-outline-primary">Apply</button></form></div>
+<label>Minimum (₫)<input type="number" min="0" name="minPrice" class="form-control" value="@q["minPrice"]" placeholder="Min ₫"/></label>
+<label>Maximum (₫)<input type="number" min="0" name="maxPrice" class="form-control" value="@q["maxPrice"]" placeholder="Max ₫"/></label>
+<label>Brand<input name="brand" class="form-control" value="@q["brand"]" placeholder="Brand"/></label>
+<label>Rating<select name="rating" class="form-select" aria-label="Rating"><option value="">All ratings</option>@for(int n=5;n>=1;n--){<option value="@n" selected="@(q["rating"]==n.ToString())">@n ★ &amp; up</option>}</select></label>
+<label>Sort by<select name="sort" aria-label="Sort products" class="form-select"><option value="">Product name</option><option value="sold" selected="@(q["sort"]=="sold")">Best selling</option><option value="price_asc" selected="@(q["sort"] == "price_asc")">Price low to high</option><option value="price_desc" selected="@(q["sort"] == "price_desc")">Price high to low</option></select></label><button class="btn btn-primary"><i class="bi bi-sliders"></i> Apply</button></form>
 @if (ViewBag.ApiReady == false) { <p class="empty">Could not load the catalog. Please try again later.</p> }
 else if (items.Count == 0) { <p class="empty">No products found. <a asp-action="Index">View all products</a></p> @await Component.InvokeAsync("Recommendations",new {productId=(Guid?)null}) }
-else { <div class="product-grid">@foreach (var item in items) { <partial name="_ProductCard" model="item" /> }</div> }</section>
+else { <div class="product-grid">@foreach (var item in items.Skip((current-1)*pageSize).Take(pageSize)) { <partial name="_ProductCard" model="item" /> }</div> }
+@if(pages>1) {
+<nav class="catalog-pages" aria-label="Product pages">
+@if(current>1){<a href="@CatalogLink(department,current-1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>}
+@for(var number=Math.Max(1,current-2);number<=Math.Min(pages,current+2);number++){
+<a href="@CatalogLink(department,number)" aria-current="@(number==current?"page":null)">@number</a>}
+@if(current<pages){<a href="@CatalogLink(department,current+1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>}
+</nav>}
+</section>

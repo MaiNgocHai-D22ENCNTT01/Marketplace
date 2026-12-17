@@ -1,5 +1,6 @@
 @model List<Ticket>
 @{string scope=ViewBag.Scope;}
+@{ViewData["Title"]="Returns and disputes";}
 <h1>Returns and disputes</h1>
 @if(scope=="admin"){<h2>Shop reports</h2>
 @foreach(var report in (List<NamedRow>)ViewBag.Complaints){<form class="panel" method="post" asp-action="Resolve" asp-route-id="@report.Id"><p>@report.Name · @report.Status</p><input name="reason" maxlength="500" required placeholder="Resolution"/><button class="btn btn-primary">Resolve</button></form>}}

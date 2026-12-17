@@ -1,7 +1,12 @@
 @model List<Daily>
+@{ViewData["Title"]="Sales report";}
 <h1>Sales report</h1>
-<form method="get" class="mb-3"><input type="hidden" name="scope" value="@ViewBag.Scope"/><input type="date" name="from" required value="@ViewBag.From"/> – <input type="date" name="to" required value="@ViewBag.To"/>
+<form method="get" class="report-tools panel"><input type="hidden" name="scope" value="@ViewBag.Scope"/><label>From<input type="date" name="from" required value="@ViewBag.From"/></label><label>To<input type="date" name="to" required value="@ViewBag.To"/></label>
 <button class="btn btn-primary">Apply</button> <button name="excel" value="true" class="btn btn-outline-primary">Export Excel</button> <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print / PDF</button></form>
+<div class="kpis">
+<div class="kpi"><i class="bi bi-wallet2"></i><strong>@Model.Sum(x=>x.Revenue).ToString("N0") ₫</strong><small>Completed sales</small></div>
+<div class="kpi"><i class="bi bi-bag"></i><strong>@Model.Sum(x=>x.Orders).ToString("N0")</strong><small>Orders placed</small></div>
+<div class="kpi"><i class="bi bi-eye"></i><strong>@Model.Sum(x=>x.Visits).ToString("N0")</strong><small>Product views</small></div></div>
 <p>Orders by creation date · Revenue includes completed orders only · Product views count signed-in visitors.</p>
 <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Orders</th><th>Revenue (₫)</th><th>Fees (₫)</th><th>Views</th><th>Orders / views</th>@if(ViewBag.Scope=="admin"){<th>New users</th>}</tr></thead><tbody>
 @foreach(var d in Model){<tr><td>@d.Day.ToString("yyyy-MM-dd")</td><td>@d.Orders</td><td><meter max="@Math.Max(1,Model.Max(x=>x.Revenue))" value="@d.Revenue"></meter> @d.Revenue.ToString("N0")</td><td>@d.Fees.ToString("N0")</td><td>@d.Visits</td><td>@(d.Visits==0?"—":((decimal)d.Orders/d.Visits).ToString("P1"))</td>@if(ViewBag.Scope=="admin"){<td>@d.NewUsers</td>}</tr>}

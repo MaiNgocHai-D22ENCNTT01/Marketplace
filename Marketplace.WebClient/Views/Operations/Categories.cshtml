@@ -1,4 +1,5 @@
 @model List<CategoryRow>
+@{ViewData["Title"]="Categories";}
 <h1>Categories</h1>
 @foreach(var c in Model.Prepend(new CategoryRow(Guid.Empty,"","",null,""))){
 <details class="panel mb-2" open="@(c.Id==Guid.Empty)"><summary>@(c.Id==Guid.Empty?"New category":c.Name) · @(Model.Find(x=>x.Id==c.ParentId)?.Name??"Root")</summary>

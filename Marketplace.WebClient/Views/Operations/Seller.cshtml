@@ -1,5 +1,6 @@
 @model (ShopProfile, List<Coupon>)
 @{var s=Model.Item1;}
+@{ViewData["Title"]="Shop settings";}
 <h1>Shop settings</h1>
 <form class="panel d-grid gap-2" asp-action="Profile" method="post">
 <label>Name · one change every 30 days<input class="form-control" name="Name" required value="@s.Name"/></label>

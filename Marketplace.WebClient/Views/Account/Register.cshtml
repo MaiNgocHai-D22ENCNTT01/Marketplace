@@ -1,5 +1,11 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Host
 @{ ViewData["Title"] = "Create account"; }
 <section class="panel auth"><i class="bi bi-person feature-icon"></i><h1>Create a customer account</h1>
+@if(ViewBag.MailReady!=true && !Host.IsDevelopment()){
+    <div class="alert alert-light" role="status">New account registration is temporarily unavailable because email verification is offline.</div>
+    <a class="btn btn-primary" asp-action="Login">Back to sign in</a>
+} else {
+
 @if(ViewBag.MailReady==true){<form asp-action="SendCode" method="post"><input name="purpose" value="register" type="hidden"/><label>Email for verification<input class="form-control" type="email" name="email" required/></label><button class="btn btn-outline-primary">Send code</button></form>}
 <form asp-action="Register" method="post">
     <div asp-validation-summary="All" class="text-danger"></div>
@@ -8,4 +14,6 @@
     <label class="form-label">Password (at least 8 characters)<input class="form-control" type="password" name="Password" autocomplete="new-password" required minlength="8" maxlength="128" /></label><br />
     @if(ViewBag.MailReady==true){<label>Verification code<input name="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code"/></label>}
     <button class="btn btn-primary">Create account</button>
-</form><p class="mt-3 mb-0">Already have an account? <a asp-action="Login">Sign in</a></p></section>
+</form><p class="mt-3 mb-0">Already have an account? <a asp-action="Login">Sign in</a></p>
+}
+</section>

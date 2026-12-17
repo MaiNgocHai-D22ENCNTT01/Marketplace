@@ -19,7 +19,9 @@
 <link rel="stylesheet" href="~/css/reviews.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/wishlist-search.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/visual-items.css" asp-append-version="true" />
-</head><body>
+<link rel="stylesheet" href="~/css/interface.css" asp-append-version="true" />
+<script defer src="~/js/interface.js" asp-append-version="true"></script>
+</head><body data-area="@ViewContext.RouteData.Values["controller"]">
 <a class="visually-hidden-focusable" href="#main">Skip to main content</a>
 <header class="sticky-top mast"><nav class="container mast-inner" aria-label="Main navigation">
 <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/brand.svg" alt="" width="35" height="35"/>Marketplace</a>
@@ -32,7 +34,7 @@
 @if (Api.HasRole("CUSTOMER") || Api.HasRole("SELLER")) {
 <a class="basket" asp-controller="Chat" asp-action="Index" aria-label="Open messages" title="Messages"><i class="bi bi-chat-dots"></i></a>
 }
-@if(Api.SignedIn){ <a asp-controller="Operations" asp-action="Index" asp-route-scope="inbox">Notifications</a> }
+@if(Api.SignedIn){ <a class="basket" asp-controller="Operations" asp-action="Index" asp-route-scope="inbox" aria-label="Notifications" title="Notifications"><i class="bi bi-bell"></i></a> }
 @if (!Api.SignedIn || Api.HasRole("CUSTOMER")) {
 <a class="basket" asp-controller="Cart" asp-action="Index" aria-label="Cart, @(count?.ToString() ?? "quantity unknown") items"><i class="bi bi-bag"></i><b>@(count?.ToString() ?? "–")</b></a>
 }
@@ -50,7 +52,25 @@ else { <a asp-controller="Account" asp-action="Login">Sign in</a><a asp-controll
 </div></details></div></nav></header>
 <main id="main" class="container page">
 @if (TempData["Notice"] is string notice) { <div class="alert alert-info" role="status">@notice</div> }
+@if (ViewContext.RouteData.Values["controller"]?.ToString()=="Operations") {
+    string scope = ViewBag.Scope ?? "";
+    var destination = scope switch {"admin" or "categories" or "settings"=>"Admin","seller"=>"Seller","buyer"=>"Orders",_=>"Home"};
+    <a class="workspace-back" asp-controller="@destination" asp-action="Index"><i class="bi bi-arrow-left"></i> @(destination switch {"Admin"=>"Admin dashboard","Seller"=>"Seller dashboard","Orders"=>"My orders",_=>"Browse products"})</a>
+}
 @RenderBody()</main>
+<nav class="mobile-dock" aria-label="Shopping shortcuts">
+<a asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Home</a>
+<a asp-controller="Wishlists" asp-action="Index"><i class="bi bi-heart"></i>Wishlist</a>
+<button type="button" data-visual><i class="bi bi-camera"></i>Image</button>
+@if (Api.HasRole("SUPER_ADMIN") || Api.HasRole("ADMIN")) {
+<a asp-controller="Admin" asp-action="Index"><i class="bi bi-grid"></i>Admin</a>
+} else if(Api.HasRole("SELLER")) {
+<a asp-controller="Seller" asp-action="Index"><i class="bi bi-shop"></i>Seller</a>
+} else {
+<a asp-controller="Orders" asp-action="Index"><i class="bi bi-box-seam"></i>Orders</a>
+}
+<a asp-controller="Account" asp-action="@(Api.SignedIn ? "Profile" : "Login")"><i class="bi bi-person"></i>@(Api.SignedIn ? "Profile" : "Sign in")</a>
+</nav>
 <footer><div class="container foot-grid"><div><a class="brand" asp-controller="Home" asp-action="Index"><img src="~/brand.svg" alt="" width="32" height="32"/>Marketplace</a><p>Shop from independent sellers.</p></div>
 <div><h2>Shopping help</h2><a asp-controller="Orders" asp-action="Index">Track orders</a><a asp-controller="Home" asp-action="Privacy">Policies &amp; shopping guide</a></div>
 <div><h2>AI tools</h2><button class="bare" data-visual>Search by image</button><p>Discover similar products and personalized recommendations.</p></div></div></footer>

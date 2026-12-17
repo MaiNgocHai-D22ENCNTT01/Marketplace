@@ -6,17 +6,18 @@
 @if (Model.Product.ImageUrl is string path && Uri.TryCreate(new Uri(Configuration["ApiBaseUrl"]!), path, out var image) && image.Scheme is "http" or "https") { <img src="@image" alt="@Model.Product.Name" /> }
 else { <i class="bi bi-image"></i> }</div>
 <section><small>@Model.Product.Category</small><h1>@Model.Product.Name</h1>
-<button type="button" class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent='Link copied').catch(()=>prompt('Copy link',location.href))">Copy link</button>
-<a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" rel="noopener noreferrer" target="_blank">Share on Facebook</a><p><a asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id"><i class="bi bi-shop"></i> @Model.Shop.Name</a></p><p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p><p>@Model.Description</p>
-<a class="btn btn-outline-primary mb-3" asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id">View shop</a>
-<a class="btn btn-primary mb-3" asp-controller="Chat" asp-action="Index" asp-route-shopId="@Model.Shop.Id" asp-route-productId="@Model.Product.Id" asp-route-shopName="@Model.Shop.Name"><i class="bi bi-chat-dots"></i> Chat with seller</a>
+<div class="detail-rating"><i class="bi bi-star-fill"></i> @(Model.Product.ReviewCount==0?"No reviews yet":$"{Model.Product.RatingAvg:0.0} · {Model.Product.ReviewCount} reviews")</div>
+<p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p><p>@Model.Description</p>
 <form asp-controller="Cart" asp-action="Add" method="post"><input type="hidden" name="productId" value="@Model.Product.Id" />
 <fieldset class="variants"><legend>Choose a variant</legend>
 @foreach (var v in Model.ProductVariants) {
 <label><input type="radio" name="VariantId" value="@v.Id" required checked="@(first?.Id == v.Id)" disabled="@(v.StockQuantity <= 0)" data-price="@v.Price.ToString("N0") ₫" data-stock="@v.StockQuantity"/>
 <span>@(string.IsNullOrWhiteSpace(v.Label) ? v.Sku : EnglishCatalog.Variant(v.Label))<small>@v.Price.ToString("N0") ₫ · @(v.StockQuantity > 0 ? $"{v.StockQuantity} in stock" : "Out of stock")</small></span></label> }</fieldset>
 <div class="purchase"><label>Quantity<input class="form-control" type="number" name="Quantity" min="1" max="@first?.StockQuantity" value="1" required /></label>
-<button class="btn btn-primary" disabled="@(first == null)"><i class="bi bi-bag-plus"></i> Add to cart</button></div></form></section></div>
+<button class="btn btn-primary" disabled="@(first == null)"><i class="bi bi-bag-plus"></i> Add to cart</button></div></form><div class="merchant"><p><a asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id"><i class="bi bi-shop"></i> @Model.Shop.Name</a></p><a class="btn btn-outline-primary mb-3" asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id">View shop</a>
+<a class="btn btn-outline-primary mb-3" asp-controller="Chat" asp-action="Index" asp-route-shopId="@Model.Shop.Id" asp-route-productId="@Model.Product.Id" asp-route-shopName="@Model.Shop.Name"><i class="bi bi-chat-dots"></i> Chat with seller</a>
+</div><div class="share-links"><button type="button" class="btn btn-link" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent='Link copied').catch(()=>prompt('Copy link',location.href))"><i class="bi bi-link-45deg"></i> Copy link</button>
+<a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" rel="noopener noreferrer" target="_blank">Share on Facebook</a></div></section></div>
 <partial name="_ProductReviews" model="@((ProductReviews)ViewData["Reviews"]!)" />
 <section class="collection"><h2>Similar products</h2>@await Component.InvokeAsync("Recommendations", new { productId = Model.Product.Id })</section>
 

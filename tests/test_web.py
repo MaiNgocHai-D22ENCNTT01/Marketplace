@@ -10,6 +10,16 @@ base = os.environ["MARKETPLACE_TEST_WEB"]
 guest = build_opener()
 def visit(path):
     return html.unescape(guest.open(base + path, timeout=20).read().decode())
+catalog = visit("/?minPrice=1&sort=price_asc")
+assert 'class="catalog-tools"' in catalog and 'class="mobile-dock"' in catalog
+assert 'name="minPrice" class="form-control" value="1"' in catalog
+assert 'minPrice=1&industry=' in catalog
+assert 'class="product-card"' in catalog
+next_catalog = re.search(r'href="([^"]+)" aria-label="Next page"', catalog)
+if next_catalog:
+    assert 'minPrice=1' in next_catalog[1] and 'page=2' in next_catalog[1]
+    assert 'aria-current="page">2</a>' in visit(next_catalog[1].split("#")[0])
+assert 'email verification is offline' in visit("/Account/Reset")
 home = visit("/?keyword=polo")
 shop_link = re.search(r'href="(/Shops/Detail/[0-9a-f-]+)"', home)[1]
 store = visit(shop_link + "?sort=price_desc")
