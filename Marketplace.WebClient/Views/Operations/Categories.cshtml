@@ -1,0 +1,14 @@
+@model List<CategoryRow>
+<h1>Categories</h1>
+@foreach(var c in Model.Prepend(new CategoryRow(Guid.Empty,"","",null,""))){
+<details class="panel mb-2" open="@(c.Id==Guid.Empty)"><summary>@(c.Id==Guid.Empty?"New category":c.Name) · @(Model.Find(x=>x.Id==c.ParentId)?.Name??"Root")</summary>
+<form asp-action="Category" method="post" class="d-grid gap-2">
+<input name="Id" value="@c.Id" type="hidden"/>
+<label>Name<input class="form-control" name="Name" value="@c.Name" required/></label>
+<label>Slug<input class="form-control" name="Slug" value="@c.Slug" required/></label>
+<label>Parent<select class="form-select" name="ParentId"><option value="">Root</option>
+@foreach(var p in Model.Where(x=>x.Id!=c.Id)){<option value="@p.Id" selected="@(c.ParentId==p.Id)">@p.Name</option>}</select></label>
+<label>Required variant keys, separated by commas<input class="form-control" name="Attributes" value="@c.Attributes" placeholder="Brand,Color"/></label>
+<button class="btn btn-primary">Save category</button></form>
+@if(c.Id!=Guid.Empty){<form method="post" asp-action="Delete" asp-route-id="@c.Id"><button class="btn btn-outline-danger mt-2">Delete empty category</button></form>}
+</details>}

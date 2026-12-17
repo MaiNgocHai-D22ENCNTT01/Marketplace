@@ -1,7 +1,9 @@
 @model SellerPage
 @{ ViewData["Title"] = "Seller dashboard"; }
-<h1>Seller dashboard</h1>
-<nav class="nav nav-tabs"><a class="nav-link active" asp-action="Index">Overview</a><a class="nav-link" asp-action="Reviews">Manage reviews</a><a class="nav-link" asp-controller="FlashSales" asp-action="Seller">Flash Sale</a></nav>
+<link rel="stylesheet" href="~/css/label.css"/><h1>Seller dashboard</h1>
+<nav class="nav nav-tabs"><a class="nav-link active" asp-action="Index">Overview</a><a class="nav-link" asp-action="Reviews">Manage reviews</a><a class="nav-link" asp-controller="FlashSales" asp-action="Seller">Flash Sale</a><a class="nav-link" asp-controller="Operations" asp-action="Index" asp-route-scope="seller">Profile &amp; vouchers</a>
+<a class="nav-link" asp-controller="Operations" asp-action="Returns" asp-route-scope="seller">Returns</a>
+<a class="nav-link" asp-controller="Operations" asp-action="Report" asp-route-scope="seller">Sales report</a></nav>
 <p class="mt-3"><a class="btn btn-primary" asp-controller="Chat" asp-action="Index"><i class="bi bi-chat-dots"></i> Customer inbox</a></p>
 <div class="kpis"><div class="kpi"><i class="bi bi-wallet2"></i><strong>@Model.Sales.Revenue.ToString("N0") ₫</strong><small>Revenue from completed orders</small></div>
 <div class="kpi"><i class="bi bi-bag"></i><strong>@Model.Sales.Orders</strong><small>Total orders</small></div>
@@ -13,9 +15,14 @@
 @if (Model.Orders.Count == 0) { <p>No orders yet.</p> }
 @foreach (var order in Model.Orders)
 {
-    var next = order.Status switch { "PENDING" => "CONFIRMED", "CONFIRMED" or "READY_FOR_PICKUP" => "SHIPPING", "SHIPPING" or "DELIVERED" => "COMPLETED", _ => null };
+    var next = order.Status switch { "PENDING" => "CONFIRMED", "CONFIRMED" => "READY_FOR_PICKUP", "READY_FOR_PICKUP" => "SHIPPING", "SHIPPING" => "DELIVERED", _ => null };
     <article class="order-card"><strong>@order.Id <span class="status" data-status="@order.Status">@order.Status</span></strong>
     <p>@order.Recipient<br/>@string.Join(", ",order.Items) · @order.Total.ToString("N0") ₫</p>
+    @if(order.Status != "PENDING" && order.Status != "CANCELLED") {
+    <p>Tracking · @(order.Tracking ?? "Awaiting carrier") <button class="btn btn-outline-secondary" onclick="document.body.classList.add('printing');this.closest('article').classList.add('label-print');window.print();this.closest('article').classList.remove('label-print');document.body.classList.remove('printing')">Print shipping label</button></p> }
+    @if(order.Status is "CONFIRMED" or "READY_FOR_PICKUP" or "SHIPPING") {
+    <form asp-controller="Operations" asp-action="Tracking" asp-route-id="@order.Id" method="post"><input name="code" value="@order.Tracking" maxlength="100" required placeholder="Carrier tracking number"/><button class="btn btn-outline-primary">Save tracking</button></form> }
+    @if(order.Status=="PENDING"){<form method="post" asp-action="Advance" asp-route-id="@order.Id"><button class="btn btn-outline-danger mb-2" name="status" value="CANCELLED">Cancel · out of stock</button></form>}
     @if (next != null) { <form asp-action="Advance" asp-route-id="@order.Id" method="post"><button class="btn btn-primary" name="status" value="@next">Change to @next</button></form> }
     </article>
 }

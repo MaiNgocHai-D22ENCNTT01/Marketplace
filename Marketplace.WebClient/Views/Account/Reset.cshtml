@@ -1,0 +1,7 @@
+<section class="panel auth"><h1>Reset password</h1>
+<form asp-action="SendCode" method="post"><input name="purpose" value="reset" type="hidden"/><label>Email<input type="email" name="email" class="form-control" required/></label><button class="btn btn-outline-primary">Send code</button></form>
+<form asp-action="Reset" method="post" class="d-grid gap-2">
+<label>Account email<input type="email" name="email" class="form-control" required value="@TempData["Email"]"/></label>
+<label>Verification code<input name="code" required class="form-control" autocomplete="one-time-code"/></label>
+<label>New password · 8+ characters with letters and numbers<input name="password" type="password" autocomplete="new-password" minlength="8" required class="form-control"/></label>
+<button class="btn btn-primary">Reset password</button></form></section>

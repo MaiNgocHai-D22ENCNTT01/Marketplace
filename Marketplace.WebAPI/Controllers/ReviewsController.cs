@@ -36,10 +36,37 @@ public sealed class ReviewsController(AppDbContext db) : ControllerBase
         return StatusCode(201, new { review.Id });
     }
 
+    [Authorize(Roles="CUSTOMER"), HttpPut("api/reviews")]
+    public async Task<IActionResult> Edit(ReviewInput input,CancellationToken ct)
+    {
+        var shop=await db.OrderItems.Where(i=>i.Id==input.OrderItemId && i.Order.OrderGroup.CustomerId==Actor &&
+            i.Order.OrderStatus==OrderStatus.COMPLETED).Select(i=>(Guid?)i.Order.ShopId).SingleOrDefaultAsync(ct);
+        if(!shop.HasValue) return NotFound();
+        await using var tx=await db.Database.BeginTransactionAsync(ct);
+        await ReviewTotals.LockShop(db,shop.Value,ct);
+        var review=await db.Reviews.SingleOrDefaultAsync(r=>r.CustomerId==Actor && r.OrderItemId==input.OrderItemId,ct);
+        if(review==null || review.Status!=ReviewStatus.ACTIVE || review.CreatedAt<DateTime.UtcNow.AddDays(-30)
+            || db.Entry(review).Property<bool>("edited").CurrentValue) return Conflict("Reviews can be edited once within 30 days.");
+        review.Comment=input.Comment?.Trim();
+        review.Rating=input.Rating;
+        db.Entry(review).Property<bool>("edited").CurrentValue=true;
+        await db.SaveChangesAsync(ct);
+        await ReviewTotals.Refresh(db,review.ProductId,shop.Value,ct);
+        await tx.CommitAsync(ct);
+        return NoContent();
+    }
+
     private static bool ValidImage(string? image)
     {
         if (string.IsNullOrWhiteSpace(image)) return false;
         if (image.Length <= 2048 && Uri.TryCreate(image, UriKind.Absolute, out var uri) && uri.Scheme == "https") return true;
+        const string video="data:video/mp4;base64,";
+        if(image.StartsWith(video,StringComparison.Ordinal) && image.Length<=2800000)
+        {
+            var bytes=new byte[2097152];
+            return Convert.TryFromBase64Chars(image.AsSpan(video.Length),bytes,out var length) && length>32 &&
+                bytes.AsSpan(4,4).SequenceEqual("ftyp"u8);
+        }
         const string prefix = "data:image/jpeg;base64,";
         if (image.Length > 275000 || !image.StartsWith(prefix, StringComparison.Ordinal)) return false;
         var buffer = new byte[image.Length * 3 / 4];
@@ -68,7 +95,7 @@ public sealed class ReviewsController(AppDbContext db) : ControllerBase
     public Task<ReviewPage> Seller([Range(1,1000000)] int page = 1, CancellationToken ct = default) =>
         ReadPage(db.Reviews.Where(r => r.Product.Shop.UserId == Actor && r.Status == ReviewStatus.ACTIVE), page, 12, ct);
 
-    [Authorize(Roles = "ADMIN"), HttpGet("api/admin/reviews")]
+    [Authorize(Roles = "ADMIN,SUPER_ADMIN"), HttpGet("api/admin/reviews")]
     public Task<ReviewPage> Admin(bool hidden = false, [Range(1,1000000)] int page = 1, CancellationToken ct = default) =>
         ReadPage(db.Reviews.Where(r => r.Status == (hidden ? ReviewStatus.HIDDEN : ReviewStatus.ACTIVE)), page, 12, ct);
 
@@ -84,12 +111,12 @@ public sealed class ReviewsController(AppDbContext db) : ControllerBase
     [Authorize(Roles = "SELLER"), HttpPut("api/seller/reviews/{reviewId:guid}/reply")]
     public async Task<IActionResult> Reply(Guid reviewId, ReviewReply input, CancellationToken ct)
     {
-        var changed = await db.Reviews.Where(r => r.Id == reviewId && r.Product.Shop.UserId == Actor && r.Status == ReviewStatus.ACTIVE)
+        var changed = await db.Reviews.Where(r => r.Id == reviewId && r.SellerReply == null && r.Product.Shop.UserId == Actor && r.Status == ReviewStatus.ACTIVE)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.SellerReply, input.Reply.Trim()), ct);
         return changed == 0 ? NotFound() : NoContent();
     }
 
-    [Authorize(Roles = "ADMIN"), HttpPut("api/admin/reviews/{reviewId:guid}/status")]
+    [Authorize(Roles = "ADMIN,SUPER_ADMIN"), HttpPut("api/admin/reviews/{reviewId:guid}/status")]
     public async Task<IActionResult> Moderate(Guid reviewId, StatusInput input, CancellationToken ct)
     {
         if (input.Status is not ("ACTIVE" or "HIDDEN")) return BadRequest("Choose ACTIVE or HIDDEN.");

@@ -39,6 +39,14 @@ public sealed class CartController(ShopApi api) : Controller
     }
 
     [HttpPost]
+    public async Task<IActionResult> Update(Guid id, AddItemRequest input, CancellationToken ct)
+    {
+        try { await api.Change(HttpMethod.Put,$"api/cart/items/{id}",input,ct); }
+        catch (HttpRequestException e) { TempData["Notice"] = e.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
     public async Task<IActionResult> Remove(Guid variantId, CancellationToken ct)
     {
         if (!api.SignedIn) return Login(Url.Action("Index"));
@@ -48,9 +56,22 @@ public sealed class CartController(ShopApi api) : Controller
     }
 
     [HttpPost]
+    public async Task<IActionResult> Quote(ShippingAddress input,CancellationToken ct)
+    {
+        if (!api.SignedIn || input.Selected is not {Length: >0}) return BadRequest("Select at least one item.");
+        try { return Json(await api.Quote(input with { RecipientName="Quote", Phone="0900000000", DetailAddress="Quote" },ct)); }
+        catch(HttpRequestException e) { return BadRequest(e.Message); }
+    }
+
+    [HttpPost]
     public async Task<IActionResult> Checkout(ShippingAddress input, CancellationToken ct)
     {
         if (!api.SignedIn) return Login(Url.Action("Index"));
+        if (input.Selected is not { Length: >0 })
+        {
+            TempData["Notice"]="Select at least one item.";
+            return RedirectToAction(nameof(Index));
+        }
         if (ModelState.IsValid)
         {
             try

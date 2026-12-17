@@ -40,6 +40,24 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(Translate))!).HasName("translate").IsBuiltIn();
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Order>().Property<bool>("policy_active");
+        modelBuilder.Entity<Order>().Property<int>("receipt_days").HasDefaultValue(3);
+        modelBuilder.Entity<Review>().Property<bool>("edited");
+        modelBuilder.Entity<Shop>().Property<int>("penalties");
+        modelBuilder.Entity<Order>().Property<decimal>("fee_rate").HasPrecision(5,2);
+        modelBuilder.Entity<Order>().Property<int>("return_days").HasDefaultValue(7);
+        modelBuilder.Entity<Order>().Property<int>("confirm_days").HasDefaultValue(3);
+        modelBuilder.Entity<Order>().Property<DateTime?>("delivered_at");
+        modelBuilder.Entity<Order>().Property<string?>("cancel_reason");
+        modelBuilder.Entity<Order>().Property<string?>("tracking");
+        modelBuilder.Entity<Shop>().Property<DateTime?>("renamed_at");
+        modelBuilder.Entity<Shop>().Property<string?>("banner");
+        modelBuilder.Entity<Category>().Property<string>("required_attributes").HasDefaultValue("");
+        modelBuilder.Entity<User>().Property<int>("failed_logins");
+        modelBuilder.Entity<User>().Property<DateOnly?>("birth_date");
+        modelBuilder.Entity<User>().Property<string?>("gender");
+        modelBuilder.Entity<User>().Property<string?>("avatar");
+        modelBuilder.Entity<User>().Property<DateTime?>("locked_until");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }

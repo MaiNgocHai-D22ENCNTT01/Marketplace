@@ -31,7 +31,7 @@ def run():
         pwfile.write_text(password, encoding="ascii")
         pg_port = free_port()
         subprocess.run([pg("initdb"), "-D", cluster, "-U", "postgres", "-A", "scram-sha-256",
-                        "--pwfile", pwfile, "--encoding=UTF8", "--locale=C"], check=True)
+                        "--no-sync", "--pwfile", pwfile, "--encoding=UTF8", "--locale=C"], check=True)
         pwfile.unlink()
         subprocess.run([pg("pg_ctl"), "-D", cluster, "-l", directory / "postgres.log",
                         "-o", f"-h 127.0.0.1 -p {pg_port}", "-w", "start"], check=True)
@@ -39,6 +39,7 @@ def run():
         env = dict(os.environ, WEBSITE_INSTANCE_ID="isolated", HOME=tmp, LOCALAPPDATA=tmp,
                    ASPNETCORE_ENVIRONMENT="Development", SeedDemoData="true",
                    ConnectionStrings__Marketplace=f"Host=127.0.0.1;Port={pg_port};Database=postgres;Username=postgres;Password={password}")
+        env.update(Smtp__Host="",Smtp__From="",OrderClock__IntervalSeconds="2")
         def app(name, *args):
             folder = ROOT / ("Marketplace." + name)
             dll = folder / "bin/Release/net8.0" / ("Marketplace." + name + ".dll")
@@ -115,8 +116,16 @@ def run():
                                 "--output", str(ROOT / "visual-load-windows.json")], env=env, check=True)
             stop_ai()
             subprocess.run(test, env=env, check=True)
-        for suite in ("test_wishlist.py","test_step3.py","test_web.py","test_flash_sales.py","test_account.py"):
+        if "--operations" in sys.argv:
+            subprocess.run([sys.executable, str(ROOT / "tests/test_operations.py")], env=env, check=True)
+            return
+        for suite in ("test_wishlist.py","test_step3.py","test_web.py","test_flash_sales.py","test_account.py","test_operations.py"):
             subprocess.run([sys.executable, str(ROOT / "tests" / suite)], env=env, check=True)
+        if "--deadlines" in sys.argv:
+            # Only the temporary cluster credentials are passed to this test.
+            subprocess.run([sys.executable,str(ROOT / "tests/test_deadlines.py")],
+                env=dict(env,PGPASSWORD=password,PGPORT=str(pg_port),PGHOST="127.0.0.1",PGUSER="postgres",
+                         PGDATABASE="postgres",TEST_PSQL=pg("psql")),check=True)
         subprocess.run([pg("psql"), "-h", "127.0.0.1", "-p", str(pg_port), "-U", "postgres", "-d", "postgres",
                         "-v", "ON_ERROR_STOP=1", "-f", "-"], input=(ROOT / "tests/review_totals.sql").read_bytes(),
                        env=dict(env, PGPASSWORD=password), check=True)

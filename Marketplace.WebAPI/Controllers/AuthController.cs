@@ -10,7 +10,7 @@ using Npgsql;
 namespace Marketplace.WebAPI.Controllers;
 
 [ApiController, Route("api/auth")]
-public sealed class AuthController(AppDbContext db, AuthTokens tokens) : ControllerBase
+public sealed partial class AuthController(AppDbContext db, AuthTokens tokens, IConfiguration config, IWebHostEnvironment env) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest input, CancellationToken ct)
@@ -18,6 +18,10 @@ public sealed class AuthController(AppDbContext db, AuthTokens tokens) : Control
         var email = input.Email.Trim().ToLowerInvariant();
         if (await db.Users.AnyAsync(u => u.Email.ToLower() == email, ct))
             return Conflict("This email is already registered.");
+        if (!input.Password.Any(char.IsLetter) || !input.Password.Any(char.IsDigit))
+            return BadRequest("Use at least eight characters including letters and numbers.");
+        if (MailReady && !await Consume(email,"register",input.Code,ct)) return Conflict("Enter a valid verification code.");
+        if (!MailReady && !env.IsDevelopment()) return StatusCode(503,"Configure email verification before opening registration.");
         var customer = new User { Email = email, FullName = input.FullName.Trim(), Cart = new Cart() };
         customer.PasswordHash = new PasswordHasher<User>().HashPassword(customer, input.Password);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -35,10 +39,30 @@ public sealed class AuthController(AppDbContext db, AuthTokens tokens) : Control
     public async Task<ActionResult<LoginResult>> Login(LoginRequest input, CancellationToken ct)
     {
         var email = input.Email.Trim().ToLowerInvariant();
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM users WHERE lower(email)={email} FOR UPDATE",ct);
         var user = await db.Users.Include(u => u.UserRoles).ThenInclude(r => r.Role)
             .FirstOrDefaultAsync(u => u.Email.ToLower() == email && u.Status == UserStatus.ACTIVE, ct);
-        if (user is null || new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, input.Password)
-            == PasswordVerificationResult.Failed) return Unauthorized("Incorrect email or password.");
+        if (user == null) return Unauthorized("Incorrect email or password.");
+        var attempts = db.Entry(user).Property<int>("failed_logins");
+        var locked = db.Entry(user).Property<DateTime?>("locked_until");
+        if (locked.CurrentValue > DateTime.UtcNow) return Unauthorized("Try again in 15 minutes.");
+        if (new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, input.Password) == PasswordVerificationResult.Failed)
+        {
+            if (++attempts.CurrentValue >= 5)
+            {
+                locked.CurrentValue = DateTime.UtcNow.AddMinutes(15);
+                attempts.CurrentValue = 0;
+            }
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Unauthorized("Incorrect email or password.");
+        }
+        attempts.CurrentValue = 0;
+        locked.CurrentValue = null;
+        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO login_events(user_id,device) VALUES ({user.Id},{Request.Headers.UserAgent.ToString()})",ct);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return tokens.Issue(user.Id, user.UserRoles.Select(r => r.Role.Name.ToString()).ToArray());
     }
 }

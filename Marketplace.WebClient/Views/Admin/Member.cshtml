@@ -1,0 +1,6 @@
+@model Member
+<h1>@Model.Name</h1><p>@Model.Email · @Model.Phone</p>
+<h2>Order history</h2>
+@foreach(var o in Model.Orders){<p>@o.Id · @o.Name · @o.Status</p>}
+<h2>Recent sign-ins</h2>
+@foreach(var d in Model.Devices){<p>@d.Date.ToString("u") · @d.Agent</p>}

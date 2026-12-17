@@ -5,7 +5,9 @@
 <div class="detail-panel"><div class="detail-photo"><partial name="_WishlistHeart" model="Model.Product.Id" />
 @if (Model.Product.ImageUrl is string path && Uri.TryCreate(new Uri(Configuration["ApiBaseUrl"]!), path, out var image) && image.Scheme is "http" or "https") { <img src="@image" alt="@Model.Product.Name" /> }
 else { <i class="bi bi-image"></i> }</div>
-<section><small>@Model.Product.Category</small><h1>@Model.Product.Name</h1><p><a asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id"><i class="bi bi-shop"></i> @Model.Shop.Name</a></p><p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p><p>@Model.Description</p>
+<section><small>@Model.Product.Category</small><h1>@Model.Product.Name</h1>
+<button type="button" class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent='Link copied').catch(()=>prompt('Copy link',location.href))">Copy link</button>
+<a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" rel="noopener noreferrer" target="_blank">Share on Facebook</a><p><a asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id"><i class="bi bi-shop"></i> @Model.Shop.Name</a></p><p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p><p>@Model.Description</p>
 <a class="btn btn-outline-primary mb-3" asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id">View shop</a>
 <a class="btn btn-primary mb-3" asp-controller="Chat" asp-action="Index" asp-route-shopId="@Model.Shop.Id" asp-route-productId="@Model.Product.Id" asp-route-shopName="@Model.Shop.Name"><i class="bi bi-chat-dots"></i> Chat with seller</a>
 <form asp-controller="Cart" asp-action="Add" method="post"><input type="hidden" name="productId" value="@Model.Product.Id" />
@@ -17,3 +19,5 @@ else { <i class="bi bi-image"></i> }</div>
 <button class="btn btn-primary" disabled="@(first == null)"><i class="bi bi-bag-plus"></i> Add to cart</button></div></form></section></div>
 <partial name="_ProductReviews" model="@((ProductReviews)ViewData["Reviews"]!)" />
 <section class="collection"><h2>Similar products</h2>@await Component.InvokeAsync("Recommendations", new { productId = Model.Product.Id })</section>
+
+@if(Model.AlsoBought is {Count:>0}){<section class="collection"><h2>Customers also bought</h2><div class="product-grid">@foreach(var item in Model.AlsoBought){<partial name="_ProductCard" model="item"/>}</div></section>}

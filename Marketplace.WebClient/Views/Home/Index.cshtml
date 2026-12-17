@@ -28,10 +28,14 @@
 <section id="catalog" class="collection"><div class="section-head"><div>
 @if (q.Any()) { <h1>@(department.Length > 0 ? department : string.IsNullOrWhiteSpace(q["keyword"]) ? "All products" : $"Results for “{q["keyword"]}”")</h1> } else { <h2>Browse products</h2> }
 @if (ViewBag.ApiReady != false) { <small>@items.Count @(items.Count == 1 ? "product" : "products")</small> }</div>
-<form method="get" class="sort-form"><input type="hidden" name="keyword" value="@q["keyword"]"/>
+<form method="get" class="sort-form flex-wrap"><input type="hidden" name="keyword" value="@q["keyword"]"/>
 @if (department.Length > 0) { <input type="hidden" name="industry" value="@department"/> }
 @if (q.ContainsKey("categoryId")) { <input type="hidden" name="categoryId" value="@q["categoryId"]"/> }
-<select name="sort" aria-label="Sort products" class="form-select"><option value="">Product name</option><option value="price_asc" selected="@(q["sort"] == "price_asc")">Price low to high</option><option value="price_desc" selected="@(q["sort"] == "price_desc")">Price high to low</option></select><button class="btn btn-outline-primary">Apply</button></form></div>
+<input type="number" min="0" name="minPrice" style="width:8rem" class="form-control" value="@q["minPrice"]" placeholder="Min ₫"/>
+<input type="number" min="0" name="maxPrice" style="width:8rem" class="form-control" value="@q["maxPrice"]" placeholder="Max ₫"/>
+<input name="brand" style="width:8rem" class="form-control" value="@q["brand"]" placeholder="Brand"/>
+<select name="rating" class="form-select" aria-label="Rating"><option value="">All ratings</option>@for(int n=5;n>=1;n--){<option value="@n" selected="@(q["rating"]==n.ToString())">@n ★ &amp; up</option>}</select>
+<select name="sort" aria-label="Sort products" class="form-select"><option value="">Product name</option><option value="sold" selected="@(q["sort"]=="sold")">Best selling</option><option value="price_asc" selected="@(q["sort"] == "price_asc")">Price low to high</option><option value="price_desc" selected="@(q["sort"] == "price_desc")">Price high to low</option></select><button class="btn btn-outline-primary">Apply</button></form></div>
 @if (ViewBag.ApiReady == false) { <p class="empty">Could not load the catalog. Please try again later.</p> }
-else if (items.Count == 0) { <p class="empty">No products found. <a asp-action="Index">View all products</a></p> }
+else if (items.Count == 0) { <p class="empty">No products found. <a asp-action="Index">View all products</a></p> @await Component.InvokeAsync("Recommendations",new {productId=(Guid?)null}) }
 else { <div class="product-grid">@foreach (var item in items) { <partial name="_ProductCard" model="item" /> }</div> }</section>

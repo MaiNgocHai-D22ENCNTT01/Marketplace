@@ -37,8 +37,14 @@ public sealed class SellerController(ShopApi api) : ChannelController(api)
     });
 
     [HttpPost]
-    public async Task<IActionResult> Save(Guid? id,ProductEdit product,CancellationToken ct)
+    public async Task<IActionResult> Save(Guid? id,ProductEdit product,IFormFile? photo,CancellationToken ct)
     {
+        if(photo!=null)
+        {
+            var raw=await Uploads.Photo(photo,ct);
+            if(raw==null) ModelState.AddModelError("photo","Select a JPEG or PNG up to 2 MB.");
+            else product=product with {ImageUrl=raw};
+        }
         if (!ModelState.IsValid)
             return await Page(async () => View("Edit",new ProductForm(id,product,
                 await Api.Get<List<ShopInfo>>("api/seller/categories",ct))));

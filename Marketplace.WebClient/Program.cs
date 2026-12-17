@@ -23,7 +23,25 @@ builder.Services.AddHttpClient("Marketplace", client =>
     builder.Configuration, builder.Configuration["ApiBaseUrl"]!));
 
 var app = builder.Build();
-app.MapGet("/health/live", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "ok", revision = builder.Configuration["RENDER_GIT_COMMIT"] }));
+
+app.MapGet("/health/ready", async (IHttpClientFactory clients, CancellationToken ct) =>
+{
+    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    timeout.CancelAfter(TimeSpan.FromSeconds(10));
+    try
+    {
+        var api = clients.CreateClient("Marketplace");
+        var health = await api.GetFromJsonAsync<System.Text.Json.JsonElement>("/health/live", timeout.Token);
+        if (health.TryGetProperty("revision", out var revision))
+            return Results.Ok(new { status = "ok", apiRevision = revision });
+    }
+    catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+    {
+        // Do not return connection details to public probes.
+    }
+    return Results.StatusCode(503);
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

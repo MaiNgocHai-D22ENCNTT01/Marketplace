@@ -39,9 +39,18 @@
         error.textContent = '';
         try {
             const files = [...document.querySelector('#review-files').files];
-            if (files.length > 3 || files.some(f => f.size > 8*1024*1024)) throw new Error('Select up to 3 images, each up to 8 MB.');
+            if (files.length > 3 || files.some(f => f.size > 8*1024*1024)) throw new Error('Select up to 3 files. Images may be up to 8 MB.');
             const images = [];
-            for (const f of files) images.push(await jpeg(f));
+            for (const f of files) {
+                if (f.type !== 'video/mp4') { images.push(await jpeg(f)); continue; }
+                if (f.size > 2097152) throw new Error('MP4 videos must be 2 MB or smaller.');
+                images.push(await new Promise((resolve,reject)=>{
+                    const reader=new FileReader();
+                    reader.onload=()=>resolve(reader.result);
+                    reader.onerror=()=>reject(new Error('Cannot read video.'));
+                    reader.readAsDataURL(f);
+                }));
+            }
             for (const image of images) {
                 const input = document.createElement('input');
                 input.type = 'hidden'; input.name = 'images'; input.value = image;

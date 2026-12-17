@@ -219,6 +219,11 @@ namespace Marketplace.Infrastructure.Migrations
                         .HasDefaultValue("ACTIVE")
                         .HasColumnName("status");
 
+                    b.Property<string>("required_attributes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ParentId");
@@ -575,6 +580,37 @@ namespace Marketplace.Infrastructure.Migrations
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(12,2)")
                         .HasColumnName("total_amount");
+
+                    b.Property<string>("cancel_reason")
+                        .HasColumnType("text");
+
+                    b.Property<int>("confirm_days")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
+
+                    b.Property<DateTime?>("delivered_at")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("fee_rate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("policy_active")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("receipt_days")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
+
+                    b.Property<int>("return_days")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(7);
+
+                    b.Property<string>("tracking")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -1053,6 +1089,9 @@ namespace Marketplace.Infrastructure.Migrations
                         .HasDefaultValue("ACTIVE")
                         .HasColumnName("status");
 
+                    b.Property<bool>("edited")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
@@ -1169,6 +1208,15 @@ namespace Marketplace.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<string>("banner")
+                        .HasColumnType("text");
+
+                    b.Property<int>("penalties")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("renamed_at")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
@@ -1229,6 +1277,21 @@ namespace Marketplace.Infrastructure.Migrations
                         .HasColumnType("varchar(50)")
                         .HasDefaultValue("ACTIVE")
                         .HasColumnName("status");
+
+                    b.Property<string>("avatar")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly?>("birth_date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("failed_logins")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("gender")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("locked_until")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 

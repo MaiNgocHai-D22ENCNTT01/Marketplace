@@ -12,7 +12,9 @@
 }
 <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
 <div class="storefront">
+<details><summary>Report shop</summary><form method="post" asp-controller="Operations" asp-action="Complaint" asp-route-id="@Model.Id"><textarea name="reason" maxlength="500" required class="form-control" placeholder="Describe the issue"></textarea><button class="btn btn-outline-danger">Send to moderation</button></form></details>
 <nav class="crumb" aria-label="Navigation"><a asp-controller="Home" asp-action="Index">Explore</a> / @Model.ShopName</nav>
+@if(Model.Banner!=null){<img src="@Model.Banner" alt="Shop banner" class="w-100 rounded" style="max-height:240px;object-fit:cover" referrerpolicy="no-referrer"/>}
 <header class="shop-banner">
     <div class="shop-logo">
         @if (logo is not null) { <img src="@logo" alt="Logo @Model.ShopName" /> }

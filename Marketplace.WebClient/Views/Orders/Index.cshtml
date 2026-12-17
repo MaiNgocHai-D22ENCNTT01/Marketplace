@@ -1,11 +1,18 @@
 @model List<PurchasedOrder>
 @{ ViewData["Title"] = "My orders"; }
-<h1>My orders</h1>
+<h1>My orders</h1><a asp-controller="Operations" asp-action="Returns" asp-route-scope="buyer">My returns</a>
+<select class="form-select my-3" aria-label="Order status" onchange="document.querySelectorAll('[data-order]').forEach(x=>x.hidden=!!this.value && x.dataset.order!==this.value)"><option value="">All statuses</option>@foreach(var status in Model.Select(o=>o.Status).Distinct()){<option>@status</option>}</select>
 @inject Marketplace.WebClient.Services.ShopApi Api
 @if (!Api.HasRole("SELLER")) {
 <details class="mb-3"><summary>Open a shop</summary>
-<form method="post" asp-action="RegisterShop" class="my-2"><label>Shop name <input class="form-control" name="name" maxlength="150" required /></label>
-<label>Description <input class="form-control" name="description" maxlength="2000"/></label><button class="btn btn-outline-primary">Submit request</button></form></details>
+<form method="post" asp-action="RegisterShop" enctype="multipart/form-data" class="my-2"><label>Shop name <input class="form-control" name="name" maxlength="150" required /></label>
+<label>Description <input class="form-control" name="description" maxlength="2000"/></label><label>Business type<select class="form-select" name="BusinessType"><option>Individual</option><option>Company</option></select></label>
+<label>Warehouse address<input name="Warehouse" class="form-control" maxlength="500" required/></label>
+<label>Identity or business registration number<input name="DocumentNumber" class="form-control" maxlength="50" required/></label>
+<label>Identity or license image · JPG/PNG up to 2 MB<input name="proof" class="form-control" type="file" accept="image/jpeg,image/png" required/></label>
+<label>Bank name and payout account<input name="Bank" class="form-control" required maxlength="300"/></label>
+<label><input type="checkbox" name="Accepted" value="true" required/> I accept the seller terms and confirm these details are accurate.</label>
+<button class="btn btn-outline-primary">Submit request</button></form></details>
 }
 @if (Model.Count == 0) { <p class="empty">You have no orders yet. <a asp-controller="Home" asp-action="Index">Browse products</a></p> }
 @foreach (var group in Model.GroupBy(o => o.OrderGroupId))
@@ -14,7 +21,7 @@
         <h2 class="h5">Order group @group.Key</h2>
         @foreach (var order in group)
         {
-            <article class="order-card">
+            <article class="order-card" data-order="@order.Status">
                 <h3 class="h5"><i class="bi bi-shop"></i> @order.Shop.Name</h3>
                 <a class="btn btn-outline-primary" asp-controller="Chat" asp-action="Index" asp-route-shopId="@order.Shop.Id" asp-route-shopName="@order.Shop.Name">Message shop</a>
                 <p>Order @order.Id · @order.CreatedAt.ToString("MMM d, yyyy HH:mm") · <span class="status" data-status="@order.Status">@order.Status</span></p>
@@ -28,12 +35,29 @@
                             <button type="button" class="btn btn-outline-primary" data-review-item="@item.OrderItemId" data-product-name="@item.ProductName">Review</button>
                         }
                         @if (item.Reviewed) { <span> · Reviewed</span> }
+                        @if (item.Editable && order.Status=="COMPLETED"){
+                        <details><summary>Edit once within 30 days</summary><form asp-action="EditReview" method="post">
+                        <input type="hidden" name="OrderItemId" value="@item.OrderItemId"/><input name="Rating" type="number" min="1" max="5" value="@item.Stars" required/>
+                        <textarea name="Comment" maxlength="1000">@item.Text</textarea><button class="btn btn-primary">Save final review</button></form></details>}
                     </li>
                 }</ul>
                 <p>@order.ShippingAddress.RecipientName · @order.ShippingAddress.Phone · @order.ShippingAddress.DetailAddress</p>
-                <strong>@order.Total.ToString("N0") ₫</strong>
-                @if (order.Status == "PENDING") { <form method="post" asp-action="Cancel" asp-route-id="@order.Id"><button class="btn btn-outline-danger">Cancel order</button></form> }
+                @if(order.Tracking != null){ <p>Tracking · @order.Tracking</p> }
+                <p>@order.ShippingAddress.Delivery · Shipping @order.ShippingFee.ToString("N0") ₫ · Discount @order.Discount.ToString("N0") ₫ · @order.ShippingAddress.Method / @order.Payment</p><strong>@order.Total.ToString("N0") ₫</strong>
+                @if (order.Status == "PENDING") { <form method="post" asp-action="Cancel" asp-route-id="@order.Id"><select name="reason" aria-label="Cancellation reason"><option>Changed my mind</option><option>Wrong address</option><option>Wrong variant</option><option>Other</option></select><button class="btn btn-outline-danger">Cancel order</button></form> }
                 @if (order.Status is "SHIPPING" or "DELIVERED") { <form method="post" asp-action="Confirm" asp-route-id="@order.Id"><button class="btn btn-primary">Confirm delivery</button></form> }
+                @if(order.Status is "COMPLETED" || (order.Status=="DELIVERED" && !order.CanReturn)){<p>For warranty issues, contact the shop.</p>}
+                @if(order.CanReturn){
+                <details><summary>Request a return</summary>
+                <form asp-controller="Operations" asp-action="Open" asp-route-id="@order.Id" enctype="multipart/form-data" method="post" class="d-grid gap-2">
+                <label>Reason<textarea name="reason" maxlength="500" required class="form-control"></textarea></label>
+                <label>Evidence · JPEG/PNG up to 200 KB<input type="file" name="image" accept="image/jpeg,image/png" required/></label><label>Business type<select class="form-select" name="BusinessType"><option>Individual</option><option>Company</option></select></label>
+<label>Warehouse address<input name="Warehouse" class="form-control" maxlength="500" required/></label>
+<label>Identity or business registration number<input name="DocumentNumber" class="form-control" maxlength="50" required/></label>
+<label>Identity or license image · JPG/PNG up to 2 MB<input name="proof" class="form-control" type="file" accept="image/jpeg,image/png" required/></label>
+<label>Bank name and payout account<input name="Bank" class="form-control" required maxlength="300"/></label>
+<label><input type="checkbox" name="Accepted" value="true" required/> I accept the seller terms and confirm these details are accurate.</label>
+<button class="btn btn-outline-primary">Submit request</button></form></details>}
             </article>
         }
     </section>

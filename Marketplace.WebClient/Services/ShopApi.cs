@@ -53,6 +53,14 @@ public sealed class ShopApi(IHttpClientFactory clients, IHttpContextAccessor acc
         return (await response.Content.ReadFromJsonAsync<T>(EnglishCatalog.Options, ct))!;
     }
 
+    public async Task<CheckoutResult> Quote(ShippingAddress input,CancellationToken ct)
+    {
+        using var client=Client();
+        using var response=await client.PostAsJsonAsync("api/orders/quote",input,ct);
+        await Check(response,ct);
+        return (await response.Content.ReadFromJsonAsync<CheckoutResult>(ct))!;
+    }
+
     public async Task<LoginResult> Login(LoginRequest input, CancellationToken ct)
     {
         using var client = Client();

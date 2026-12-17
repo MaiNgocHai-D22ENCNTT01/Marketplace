@@ -1,0 +1,19 @@
+@model List<Ticket>
+@{string scope=ViewBag.Scope;}
+<h1>Returns and disputes</h1>
+@if(scope=="admin"){<h2>Shop reports</h2>
+@foreach(var report in (List<NamedRow>)ViewBag.Complaints){<form class="panel" method="post" asp-action="Resolve" asp-route-id="@report.Id"><p>@report.Name · @report.Status</p><input name="reason" maxlength="500" required placeholder="Resolution"/><button class="btn btn-primary">Resolve</button></form>}}
+<p>Approved amounts are decisions only. Funds must be settled separately.</p>
+@if(Model.Count==0){<p>No requests yet.</p>}
+@foreach(var r in Model){
+<section class="panel mb-3"><h2>@r.Status · @r.Total.ToString("N0") ₫</h2>
+<p>Ticket @r.Id · Order @r.OrderId</p><p>@r.Reason</p>
+<img width="220" src="@r.Evidence" alt="Buyer evidence"/><p>@r.Note</p>
+@if(r.Refund>0){<p>Approved refund @r.Refund.ToString("N0") ₫</p>}
+@if((scope=="seller" && r.Status=="PENDING") || (scope=="admin" && r.Status=="DISPUTED")){
+<form asp-action="Decide" asp-route-id="@r.Id" asp-route-scope="@scope" method="post" class="d-grid gap-2">
+<label>Decision reason<textarea class="form-control" name="Note" required maxlength="1000"></textarea></label>
+@if(scope=="seller"){<button class="btn btn-primary" name="Amount" value="@r.Total">Approve full refund</button><button class="btn btn-outline-danger" name="Amount" value="0">Dispute and escalate</button>}
+else{<label>Refund in VND, zero to deny<input class="form-control" type="number" name="Amount" min="0" max="@r.Total" step="0.01" required/></label><button class="btn btn-primary">Save final decision</button>}
+</form>}
+</section>}

@@ -19,6 +19,13 @@ public sealed class CartController(ShoppingService shopping) : ControllerBase
         catch (ShoppingConflict e) { return Conflict(e.Message); }
     }
 
+    [HttpPut("items/{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, AddItemRequest input, CancellationToken ct)
+    {
+        await shopping.Update(Buyer,id,input,ct);
+        return NoContent();
+    }
+
     [HttpDelete("items/{variantId:guid}")]
     public async Task<IActionResult> Remove(Guid variantId, CancellationToken ct)
     {

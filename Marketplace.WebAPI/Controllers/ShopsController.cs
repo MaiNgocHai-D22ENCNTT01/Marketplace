@@ -18,7 +18,7 @@ public sealed class ShopsController(AppDbContext db) : ControllerBase
     {
         if (sort is not ("newest" or "price_asc" or "price_desc")) return BadRequest("Invalid sort option.");
         var shop = await db.Shops.Where(s => s.Id == shopId && s.Status == ShopStatus.ACTIVE && s.User.Status == UserStatus.ACTIVE)
-            .Select(s => new { s.Id, s.Name, s.Description, s.Logo, s.RatingAvg, s.ReviewCount, s.CreatedAt })
+            .Select(s => new { s.Id, s.Name, s.Description, s.Logo, Banner=EF.Property<string>(s,"banner"), s.RatingAvg, s.ReviewCount, s.CreatedAt })
             .SingleOrDefaultAsync(ct);
         if (shop is null) return NotFound();
 
@@ -41,6 +41,6 @@ public sealed class ShopsController(AppDbContext db) : ControllerBase
         };
         var items = await sorted.ThenBy(p => p.Id).Skip((page-1)*pageSize).Take(pageSize).Summaries().ToListAsync(ct);
         return new PublicShop(shop.Id, shop.Name, shop.Description, shop.Logo, shop.RatingAvg, shop.ReviewCount,
-            shop.CreatedAt, "ACTIVE", categories.Sum(c => c.ProductCount), categories, filteredTotal, page, pageSize, items);
+            shop.CreatedAt, "ACTIVE", categories.Sum(c => c.ProductCount), categories, filteredTotal, page, pageSize, items, shop.Banner);
     }
 }

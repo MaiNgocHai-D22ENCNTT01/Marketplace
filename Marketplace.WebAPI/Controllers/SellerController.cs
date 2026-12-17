@@ -28,7 +28,7 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
             .AsSplitQuery().OrderBy(p => p.Name).ToListAsync(ct);
         return rows.Select(p => new ManagedProduct(p.Id, p.Status.ToString(), new(p.Name, p.CategoryId, p.Description,
             p.ProductImages.OrderByDescending(i => i.IsPrimary).Select(i => i.ImageUrl).FirstOrDefault() ?? "/images/demo/tee-mint.png",
-            p.ProductVariants.OrderBy(v => v.Sku).Select(v => new VariantEdit(v.Id, v.Sku, v.Price, v.StockQuantity)).ToList()))).ToList();
+            p.ProductVariants.OrderBy(v => v.Sku).Select(v => new VariantEdit(v.Id, v.Sku, v.Price, v.StockQuantity, v.Attributes)).ToList()))).ToList();
     }
 
     [HttpPost("products")]
@@ -48,9 +48,10 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
 
     private async Task<IActionResult> Save(Guid? id, ProductEdit input, CancellationToken ct)
     {
-        if (!System.Text.RegularExpressions.Regex.IsMatch(input.ImageUrl, @"\A/images/demo/[a-z0-9-]+\.png\z") ||
-            !System.IO.File.Exists(Path.Combine(env.WebRootPath, input.ImageUrl.TrimStart('/'))))
-            return BadRequest("Select an existing demo image.");
+        bool uploaded=input.ImageUrl.StartsWith("data:",StringComparison.Ordinal);
+        bool demo=System.Text.RegularExpressions.Regex.IsMatch(input.ImageUrl, @"\A/images/demo/[a-z0-9-]+\.png\z") &&
+            System.IO.File.Exists(Path.Combine(env.WebRootPath, input.ImageUrl.TrimStart('/')));
+        if (uploaded && !Photo.Valid(input.ImageUrl)) return BadRequest("Invalid product image.");
         if (!await db.Categories.AnyAsync(c => c.Id == input.CategoryId && c.Status == CategoryStatus.ACTIVE, ct))
             return BadRequest("Invalid category.");
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -67,6 +68,9 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
             product = new Product { ShopId = shop.Id };
             db.Products.Add(product);
         }
+        if (product.Status == ProductStatus.BANNED) return Conflict("Product blocked by moderation.");
+        var required = await db.Categories.Where(c => c.Id == input.CategoryId)
+            .Select(c => EF.Property<string>(c,"required_attributes")).SingleAsync(ct);
         var existing = product.ProductVariants.ToDictionary(v => v.Id);
         var supplied = input.Variants.Where(v => v.Id.HasValue).Select(v => v.Id!.Value).ToList();
         if (supplied.Count != existing.Count || !existing.Keys.ToHashSet().SetEquals(supplied))
@@ -79,11 +83,30 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
         {
             var variant = edit.Id.HasValue ? existing[edit.Id.Value] : new ProductVariant { Attributes = "{}" };
             if (!edit.Id.HasValue) product.ProductVariants.Add(variant);
+            try
+            {
+                var attrs = JsonSerializer.Deserialize<JsonElement>(edit.Attributes ?? variant.Attributes);
+                if (attrs.ValueKind != JsonValueKind.Object || attrs.EnumerateObject().Any(a => a.Value.ValueKind is not (JsonValueKind.String or JsonValueKind.Number)) ||
+                    required.Split(',',StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                        .Any(key => !attrs.TryGetProperty(key,out var value) || string.IsNullOrWhiteSpace(value.ToString())))
+                    return BadRequest("Required variant attributes: " + required);
+                variant.Attributes = attrs.GetRawText();
+            }
+            catch (JsonException) { return BadRequest("Enter attributes as a JSON object."); }
             variant.Price = edit.Price;
             variant.StockQuantity = edit.StockQuantity;
             variant.Sku = edit.Sku.Trim();
         }
         var image = product.ProductImages.OrderByDescending(i => i.IsPrimary).FirstOrDefault();
+        if(uploaded)
+        {
+            var key=Guid.NewGuid();
+            var bytes=Convert.FromBase64String(input.ImageUrl[(input.ImageUrl.IndexOf(',')+1)..]);
+            var mime=input.ImageUrl.StartsWith("data:image/png;")?"image/png":"image/jpeg";
+            await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO product_media VALUES ({key},{product.ShopId},{bytes},{mime})",ct);
+            input=input with {ImageUrl=$"/api/products/media/{key}"};
+        }
+        else if(!demo && image?.ImageUrl!=input.ImageUrl) return BadRequest("Use your product image or an existing catalog image.");
         if (image == null) product.ProductImages.Add(new ProductImage { IsPrimary = true, ImageUrl = input.ImageUrl });
         else image.ImageUrl = input.ImageUrl;
         await db.SaveChangesAsync(ct);
@@ -98,7 +121,7 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
         if (!await LockProduct(id, ct)) return NotFound();
         var sold = await db.OrderItems.AnyAsync(i => i.Variant.ProductId == id, ct);
         var next = sold ? ProductStatus.DISCONTINUED : ProductStatus.HIDDEN;
-        await Products.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, next), ct);
+        await Products.Where(p => p.Id == id && p.Status != ProductStatus.BANNED).ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, next), ct);
         await tx.CommitAsync(ct);
         return NoContent();
     }
@@ -106,20 +129,21 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
     [HttpGet("orders")]
     public async Task<List<SellerOrder>> ListOrders(CancellationToken ct)
     {
-        var rows = await Orders.AsNoTracking().Include(o => o.OrderItems).OrderByDescending(o => o.CreatedAt).ToListAsync(ct);
+        var rows = await Orders.Include(o => o.OrderItems).OrderByDescending(o => o.CreatedAt).ToListAsync(ct);
         return rows.Select(o =>
         {
             var address = JsonSerializer.Deserialize<ShippingAddress>(o.ShippingAddressSnapshot)!;
             return new SellerOrder(o.Id, o.OrderStatus.ToString(), o.TotalAmount,
                 $"{address.RecipientName} · {address.Phone} · {address.DetailAddress}",
-                o.OrderItems.Select(i => $"{i.ProductNameSnapshot} × {i.Quantity}").ToList());
+                o.OrderItems.Select(i => $"{i.ProductNameSnapshot} × {i.Quantity}").ToList(), db.Entry(o).Property<string?>("tracking").CurrentValue);
         }).ToList();
     }
 
     [HttpPut("orders/{orderId:guid}/status")]
     public async Task<IActionResult> Change(Guid orderId, StatusInput input, CancellationToken ct)
     {
-        if (input.Status is not ("CONFIRMED" or "SHIPPING" or "COMPLETED")) return BadRequest();
+        if(input.Status=="CANCELLED") return await operations.Transition(Actor,orderId,OrderStatus.CANCELLED,true,ct,"Out of stock") ? NoContent():NotFound();
+        if (input.Status is not ("CONFIRMED" or "READY_FOR_PICKUP" or "DELIVERED" or "SHIPPING" or "COMPLETED")) return BadRequest();
         return await operations.Transition(Actor, orderId, Enum.Parse<OrderStatus>(input.Status), true, ct) ? NoContent() : NotFound();
     }
 

@@ -25,13 +25,14 @@
 <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/brand.svg" alt="" width="35" height="35"/>Marketplace</a>
 <form class="search" asp-controller="Home" asp-action="Index" method="get">
 <button aria-label="Search" class="bare"><i class="bi bi-search"></i></button>
-<input id="header-keyword" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-suggestions" type="search" name="keyword" aria-label="Search term" placeholder="Search for products…" value="@Context.Request.Query["keyword"]" />
+<datalist id="recent-terms"></datalist><input list="recent-terms" id="header-keyword" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-suggestions" type="search" name="keyword" aria-label="Search term" placeholder="Search for products…" value="@Context.Request.Query["keyword"]" />
 <button type="button" id="visual-open" data-visual class="camera" aria-label="Search by image"><i class="bi bi-camera"></i> AI</button>
 <div id="search-suggestions" role="dialog" aria-label="Product suggestions" data-url="@Url.Action("Suggestions", "Products")" hidden></div></form>
 <div class="account-nav">
 @if (Api.HasRole("CUSTOMER") || Api.HasRole("SELLER")) {
 <a class="basket" asp-controller="Chat" asp-action="Index" aria-label="Open messages" title="Messages"><i class="bi bi-chat-dots"></i></a>
 }
+@if(Api.SignedIn){ <a asp-controller="Operations" asp-action="Index" asp-route-scope="inbox">Notifications</a> }
 @if (!Api.SignedIn || Api.HasRole("CUSTOMER")) {
 <a class="basket" asp-controller="Cart" asp-action="Index" aria-label="Cart, @(count?.ToString() ?? "quantity unknown") items"><i class="bi bi-bag"></i><b>@(count?.ToString() ?? "–")</b></a>
 }
@@ -40,6 +41,7 @@
 <a asp-controller="Account" asp-action="Profile">My account</a>
 <a asp-controller="Wishlists" asp-action="Index">Wishlist</a>
 @if (Api.HasRole("CUSTOMER") || Api.HasRole("SELLER")) { <a asp-controller="Chat" asp-action="Index">Messages</a> }
+@if(Api.SignedIn){ <a asp-controller="Operations" asp-action="Index" asp-route-scope="inbox">Notifications</a> }
 @if (!Api.SignedIn || Api.HasRole("CUSTOMER")) { <a asp-controller="Orders" asp-action="Index">My orders</a> }
 @if (Api.HasRole("SELLER")) { <a asp-controller="Seller" asp-action="Index">Seller dashboard</a> }
 @if (Api.HasRole("ADMIN") || Api.HasRole("SUPER_ADMIN")) { <a asp-controller="Admin" asp-action="Index">Admin</a> }
@@ -76,6 +78,15 @@ else { <a asp-controller="Account" asp-action="Login">Sign in</a><a asp-controll
 <script defer src="~/js/item-regions.js" asp-append-version="true"></script>
 <script defer src="~/js/visual-search.js" asp-append-version="true"></script>
 <script defer src="~/js/wishlist.js" asp-append-version="true"></script>
+<script>
+try {
+ const terms=JSON.parse(localStorage.getItem('recentTerms')||'[]');
+ const term=new URLSearchParams(location.search).get('keyword')?.trim();
+ const recent=(term?[term,...terms.filter(t=>t!==term)]:terms).slice(0,10);
+ localStorage.setItem('recentTerms',JSON.stringify(recent));
+ for(const t of recent) document.querySelector('#recent-terms')?.append(new Option(t,t));
+} catch {}
+</script>
 <script defer src="~/js/suggestions.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body></html>

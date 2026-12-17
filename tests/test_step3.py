@@ -54,9 +54,17 @@ def main():
     other = register("second")
     call("GET", "admin/dashboard", seller, expect=403)
     call("GET", "seller/orders", buyer, expect=403)
-    call("POST", "seller/register-shop", other, {"name": "Test shop"}, 201)
+    import base64
+    from pathlib import Path
+    sample=Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.png"
+    proof="data:image/png;base64,"+base64.b64encode(sample.read_bytes()).decode()
+    call("POST", "seller/register-shop", other, {"name": "Test shop"}, 400)
+    call("POST", "seller/register-shop", other, dict(name="Test shop",businessType="Individual",warehouse="Test location",
+         documentNumber="TEST0001",bank="Bank 00001",accepted=True,document=proof), 201)
     call("POST", "seller/register-shop", other, {"name": "Another shop"}, 409)
     shop, = call("GET", "admin/shops/pending", admin)
+    call("GET","admin/shops/"+shop["id"]+"/application",other,expect=403)
+    assert call("GET","admin/shops/"+shop["id"]+"/application",admin)["document"]==proof
     new_shop = "shops/" + shop["id"]
     call("GET",new_shop,expect=404)
     call("GET","shops/00000000-0000-0000-0000-000000000001",expect=404)

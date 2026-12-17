@@ -1,0 +1,1 @@
+@media print { body.printing * {visibility:hidden} body.printing .label-print,body.printing .label-print * {visibility:visible} body.printing .label-print {position:absolute;top:0;left:0} body.printing .label-print button {display:none} }

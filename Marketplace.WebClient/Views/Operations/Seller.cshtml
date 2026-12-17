@@ -1,0 +1,21 @@
+@model (ShopProfile, List<Coupon>)
+@{var s=Model.Item1;}
+<h1>Shop settings</h1>
+<form class="panel d-grid gap-2" asp-action="Profile" method="post">
+<label>Name · one change every 30 days<input class="form-control" name="Name" required value="@s.Name"/></label>
+<label>Description<textarea class="form-control" name="Description">@s.Description</textarea></label>
+<label>Logo URL<input class="form-control" type="url" name="Logo" value="@s.Logo"/></label>
+<label>Banner URL<input class="form-control" type="url" name="Banner" value="@s.Banner"/></label>
+<button class="btn btn-primary">Save profile</button></form>
+<h2 class="mt-4">Shop vouchers</h2>
+<form asp-action="Voucher" method="post" class="panel row gy-2">
+<label class="col-md-4">Code<input class="form-control" name="Code" required maxlength="50"/></label>
+<label class="col-md-4">Discount type<select class="form-select" name="Percent"><option value="true">Percent</option><option value="false">VND</option></select></label>
+<label class="col-md-4">Value<input class="form-control" type="number" name="Value" min="1" required/></label>
+<label class="col-md-6">Minimum basket<input class="form-control" type="number" name="Minimum" min="0" value="0" required/></label>
+<label class="col-md-6">Uses<input class="form-control" type="number" name="Uses" min="1" required/></label>
+<label class="col-md-6">Starts (UTC)<input class="form-control" type="datetime-local" name="Start" required/></label>
+<label class="col-md-6">Ends (UTC)<input class="form-control" type="datetime-local" name="End" required/></label>
+<button class="btn btn-primary">Create voucher</button></form>
+@foreach(var c in Model.Item2){<p>@c.Code · @c.Value @(c.Percent?"%":"₫") · @c.Uses remaining · @c.Start – @c.End UTC</p>
+@if(c.Uses>0){<form asp-action="Stop" method="post"><button name="code" value="@c.Code" class="btn btn-outline-danger">End now</button></form>}}

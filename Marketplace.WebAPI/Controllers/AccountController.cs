@@ -1,5 +1,6 @@
 using Marketplace.Application.Accounts;
 using Marketplace.Domain.Entities;
+using Marketplace.Domain.Enums;
 using Marketplace.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -16,16 +17,24 @@ public sealed class AccountController(AppDbContext db) : ControllerBase
     [HttpGet("profile")]
     public async Task<ActionResult<ProfileResult>> Profile(CancellationToken ct)
     {
-        var user = await db.Users.AsNoTracking().Include(u => u.UserRoles).ThenInclude(r => r.Role)
+        var user = await db.Users.Include(u => u.UserRoles).ThenInclude(r => r.Role)
             .SingleAsync(u => u.Id == UserId, ct);
-        return new ProfileResult(user.Id, user.FullName, user.Email, user.Phone, null,
-            user.UserRoles.Select(r => r.Role.Name.ToString()).ToArray(), user.CreatedAt);
+        return new ProfileResult(user.Id, user.FullName, user.Email, user.Phone, db.Entry(user).Property<string?>("avatar").CurrentValue,
+            user.UserRoles.Select(r => r.Role.Name.ToString()).ToArray(), user.CreatedAt,db.Entry(user).Property<DateOnly?>("birth_date").CurrentValue,db.Entry(user).Property<string?>("gender").CurrentValue);
     }
 
     [HttpPut("profile")]
     public async Task<IActionResult> UpdateProfile(UpdateProfileRequest input, CancellationToken ct)
     {
         var user = await db.Users.SingleAsync(u => u.Id == UserId, ct);
+        if(input.BirthDate>DateOnly.FromDateTime(DateTime.UtcNow)) return BadRequest();
+        db.Entry(user).Property<DateOnly?>("birth_date").CurrentValue=input.BirthDate;
+        db.Entry(user).Property<string?>("gender").CurrentValue=input.Gender;
+        if(input.Avatar!=null)
+        {
+            if(!Photo.Valid(input.Avatar)) return BadRequest("Invalid avatar.");
+            db.Entry(user).Property<string?>("avatar").CurrentValue=input.Avatar;
+        }
         user.FullName = input.FullName.Trim();
         user.Phone = string.IsNullOrWhiteSpace(input.PhoneNumber) ? null : input.PhoneNumber.Trim();
         await db.SaveChangesAsync(ct);
@@ -40,6 +49,7 @@ public sealed class AccountController(AppDbContext db) : ControllerBase
         var hasher = new PasswordHasher<User>();
         if (hasher.VerifyHashedPassword(user, user.PasswordHash, input.CurrentPassword) == PasswordVerificationResult.Failed)
             return Conflict("Your current password is incorrect.");
+        if(!input.NewPassword.Any(char.IsLetter) || !input.NewPassword.Any(char.IsDigit)) return BadRequest();
         if (input.CurrentPassword == input.NewPassword)
             return Conflict("Choose a different password.");
         user.PasswordHash = hasher.HashPassword(user, input.NewPassword);
@@ -98,6 +108,10 @@ public sealed class AccountController(AppDbContext db) : ControllerBase
         var addresses = await db.Addresses.Where(a => a.UserId == UserId).OrderBy(a => a.Id).ToListAsync(ct);
         var address = addresses.FirstOrDefault(a => a.Id == id);
         if (address is null) return NotFound();
+        if (await db.Orders.FromSqlInterpolated($"SELECT * FROM orders WHERE shipping_address_snapshot->>'AddressId'={id.ToString()}")
+            .AnyAsync(o => o.OrderGroup.CustomerId == UserId && o.OrderStatus != OrderStatus.CANCELLED &&
+                o.OrderStatus != OrderStatus.COMPLETED && o.OrderStatus != OrderStatus.RETURNED,ct))
+            return Conflict("An open order uses this address.");
         db.Addresses.Remove(address);
         if (address.IsDefault && addresses.FirstOrDefault(a => a.Id != id) is { } next) next.IsDefault = true;
         await db.SaveChangesAsync(ct);

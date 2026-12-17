@@ -9,22 +9,55 @@ else {
 <div class="checkout"><div>
 @foreach (var group in Model.Shops) {
 <section class="panel"><h2><i class="bi bi-shop"></i> @group.Shop.Name</h2>
-@foreach (var item in group.Items) {
-<div class="cart-line"><div><strong>@item.ProductName</strong><small>@item.Variant · @item.Sku</small></div><span>@item.Price.ToString("N0") ₫ × @item.Quantity</span>
+@foreach (var item in group.Items.OrderBy(i=>i.Stock==0)) {
+@if(item.Stock==0){<small>Unavailable · remove or change the variant</small>}
+<div class="cart-line" style="opacity:@(item.Stock==0?"0.5":"1")"><div><input form="delivery" type="checkbox" name="Selected" disabled="@(item.Stock==0)" checked="@(item.Stock>0)" value="@item.VariantId" aria-label="Select @item.ProductName" /> <strong>@item.ProductName</strong><small>@item.Variant · @item.Sku</small></div><span>@item.Price.ToString("N0") ₫ × @item.Quantity</span>
 <form asp-action="Remove" method="post"><input type="hidden" name="variantId" value="@item.VariantId" /><button aria-label="Delete @item.ProductName" class="btn btn-outline-secondary btn-sm"><i class="bi bi-trash"></i></button></form></div>
+<form method="post" asp-action="Update" asp-route-id="@item.VariantId" class="d-flex gap-2 mb-3">
+<select class="form-select" name="VariantId" aria-label="Variant">
+@foreach(var choice in item.Options ?? new()) { <option selected="@(choice.Id==item.VariantId)" value="@choice.Id">@choice.Name</option> }
+</select><input type="number" aria-label="Quantity" class="form-control" min="1" name="Quantity" data-stock="@item.Stock" onchange="if(+this.dataset.stock>0 && +this.value>+this.dataset.stock){this.value=this.dataset.stock;alert('Quantity reduced to available stock.');}" value="@item.Quantity" required/><button class="btn btn-outline-primary">Update</button></form>
 }<p class="subtotal">Subtotal <strong>@group.Total.ToString("N0") ₫</strong></p></section> }
 <section class="panel"><h2>Shipping details</h2><form id="delivery" asp-action="Checkout" method="post" class="form-stack">
 @if (ViewData["AddressWarning"] is string warning) { <p role="status">@warning</p> }
 @if (addresses.Count > 0) {
-<label>Choose a saved address<select id="saved-address" class="form-select"><option value="">Enter a different address</option>
+<label>Choose a saved address<select name="AddressId" id="saved-address" class="form-select"><option value="">Enter a different address</option>
 @foreach (var address in addresses) { <option value="@address.Id" selected="@(address.Id == defaultAddress?.Id)" data-name="@address.RecipientName" data-phone="@address.Phone" data-address="@address.FullAddress">@address.RecipientName — @address.FullAddress @(address.IsDefault ? "(Default)" : "")</option> }
 </select></label>
 }
 <a asp-controller="Account" asp-action="Profile" asp-route-tab="addresses">Manage addresses</a>
 <label>Recipient<input class="form-control" name="RecipientName" value="@defaultAddress?.RecipientName" autocomplete="name" required maxlength="150" /></label>
 <label>Phone<input class="form-control" type="tel" name="Phone" value="@defaultAddress?.Phone" autocomplete="tel" required maxlength="20" /></label>
-<label>Full address<textarea class="form-control" name="DetailAddress" autocomplete="street-address" required maxlength="500">@defaultAddress?.FullAddress</textarea></label></form></section></div>
-<aside class="panel summary"><h2>Order summary</h2><p>@Model.Quantity @(Model.Quantity == 1 ? "item" : "items") · @Model.Shops.Count @(Model.Shops.Count == 1 ? "shop" : "shops")</p><div class="subtotal">Total <strong class="price">@Model.Total.ToString("N0") ₫</strong></div><button form="delivery" class="btn btn-primary w-100">Place order <i class="bi bi-arrow-right"></i></button></aside></div>
+<label>Full address<textarea class="form-control" name="DetailAddress" autocomplete="street-address" required maxlength="500">@defaultAddress?.FullAddress</textarea></label>
+<label>Delivery per shop<select class="form-select" name="Delivery"><option value="STANDARD">Standard · Free</option><option value="ECONOMY">Economy · 10,000 ₫</option><option value="EXPRESS">Express · 35,000 ₫</option></select></label>
+<label>Shop voucher<input class="form-control" name="Voucher" maxlength="50"/></label>
+<label>Payment<select class="form-select" name="Method"><option>COD</option></select></label></form></section></div>
+<aside class="panel summary"><h2>Order summary</h2><p>@Model.Quantity @(Model.Quantity == 1 ? "item" : "items") · @Model.Shops.Count @(Model.Shops.Count == 1 ? "shop" : "shops")</p><div class="subtotal">Selected total <strong id="quote" class="price">@Model.Total.ToString("N0") ₫</strong></div><p id="quote-message" role="status"></p><button id="place" form="delivery" class="btn btn-primary w-100">Place order <i class="bi bi-arrow-right"></i></button></aside></div>
 }
 
-@section Scripts { <script src="~/js/checkout-address.js" asp-append-version="true" defer></script> }
+<section class="collection"><h2>Recommended for you</h2>@await Component.InvokeAsync("Recommendations",new {productId=(Guid?)null})</section>
+@section Scripts {
+<script>
+const shippingForm=document.querySelector('#delivery');
+if(shippingForm){
+ let version=0;
+ const submitOrder=document.querySelector('#place'), message=document.querySelector('#quote-message');
+ async function updateQuote(){
+  const current=++version;
+  submitOrder.disabled=true;
+  message.textContent='Calculating…';
+  try{
+   const res=await fetch('@Url.Action("Quote","Cart")',{method:'POST',body:new FormData(shippingForm)});
+   if(!res.ok) throw new Error(await res.text() || 'Cannot calculate order total.');
+   const data=await res.json();
+   if(version!==current)return;
+   document.querySelector('#quote').textContent=data.total.toLocaleString('en-US')+' ₫';
+   message.textContent=data.orderCount+' shipment(s) including delivery and discounts';
+   submitOrder.disabled=false;
+  }catch(e){ if(version===current)message.textContent=e.message; }
+ }
+ document.addEventListener('change',e=>{if(e.target.form===shippingForm)updateQuote()});
+ updateQuote();
+}
+</script>
+ <script src="~/js/checkout-address.js" asp-append-version="true" defer></script> }

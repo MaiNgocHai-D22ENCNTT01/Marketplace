@@ -16,10 +16,14 @@
 @if (TempData["AccountSuccess"] is string success) { <div class="alert alert-success" role="status">@success</div> }
 @if (Model.Tab == "profile") {
 <h1>My profile</h1><p class="text-muted">Manage your personal information.</p>
-<form asp-action="UpdateProfile" method="post" class="form-stack account-form">
+<form asp-action="UpdateProfile" enctype="multipart/form-data" method="post" class="form-stack account-form">
 <label>Full name<input class="form-control" name="FullName" value="@Model.Profile.FullName" required maxlength="255" autocomplete="name" /></label>
 <label>Email<input class="form-control" value="@Model.Profile.Email" readonly type="email" /></label>
 <label>Phone number<input class="form-control" name="PhoneNumber" value="@Model.Profile.PhoneNumber" type="tel" maxlength="20" autocomplete="tel" /></label>
+@if(Model.Profile.AvatarUrl!=null){<img src="@Model.Profile.AvatarUrl" alt="Profile photo" style="width:96px;height:96px;object-fit:cover;border-radius:50%"/>}
+<label>Profile photo · JPEG or PNG, up to 2 MB<input class="form-control" type="file" accept="image/jpeg,image/png" name="photo"/></label>
+<label>Date of birth<input class="form-control" name="BirthDate" type="date" value="@Model.Profile.BirthDate?.ToString("yyyy-MM-dd")"/></label>
+<label>Gender<input class="form-control" name="Gender" value="@Model.Profile.Gender" maxlength="30"/></label>
 <div>Roles <div class="mt-2">@foreach (var role in Model.Profile.Roles) { <span class="badge text-bg-light me-1">@role</span> }</div></div>
 <p class="text-muted">Member since @Model.Profile.CreatedAt.ToString("MMM d, yyyy")</p>
 <button class="btn btn-primary">Save changes</button></form>

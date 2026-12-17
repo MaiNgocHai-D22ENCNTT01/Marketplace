@@ -25,14 +25,30 @@ public sealed class AdminController(ShopApi api) : ChannelController(api)
         return RedirectToAction(nameof(Reviews), new { hidden, page });
     }
 
-    public Task<IActionResult> Index(CancellationToken ct) => Page(async () => View(new AdminPage(
-        await Api.Get<Dashboard>("api/admin/dashboard",ct), await Api.Get<List<NamedRow>>("api/admin/shops/pending",ct),
-        await Api.Get<List<NamedRow>>("api/admin/users",ct), await Api.Get<List<NamedRow>>("api/admin/products",ct),
-        await Api.Get<List<AuditEntry>>("api/admin/audit-logs",ct))));
+    public Task<IActionResult> Member(Guid id,CancellationToken ct) => Page(async () =>
+        View(await Api.Get<Member>($"api/admin/users/{id}",ct)));
+
+    public Task<IActionResult> Index(CancellationToken ct,string? q,string? status,string? auditAction,Guid? adminId,
+        DateTime? from,DateTime? to,int logPage=1) => Page(async () =>
+    {
+        var grants = await Api.Get<string[]>("api/admin/permissions",ct);
+        ViewData["Grants"]=grants;
+        return View(new AdminPage(grants.Contains("reports") ? await Api.Get<Dashboard>("api/admin/dashboard",ct) : new(0,0,0,0,0),
+            grants.Contains("shops") ? await Api.Get<List<NamedRow>>("api/admin/shops/pending",ct) : new(),
+            grants.Contains("users") ? await Api.Get<List<NamedRow>>($"api/admin/users?q={Uri.EscapeDataString(q??"")}&status={Uri.EscapeDataString(status??"")}",ct) : new(),
+            grants.Contains("products") ? await Api.Get<List<NamedRow>>("api/admin/products",ct) : new(),
+            Api.HasRole("SUPER_ADMIN") ? await Api.Get<List<AuditEntry>>($"api/admin/audit-logs?action={Uri.EscapeDataString(auditAction??"")}&adminId={adminId}&from={from:yyyy-MM-dd}&to={to?.AddDays(1):yyyy-MM-dd}&page={logPage}",ct) : new()));
+    });
+    [ResponseCache(NoStore=true)]
+    public Task<IActionResult> Application(Guid id,CancellationToken ct) => Page(async()=> View(await Api.Get<ShopInput>($"api/admin/shops/{id}/application",ct)));
     [HttpPost] public Task<IActionResult> Approve(Guid id,CancellationToken ct) =>
         Submit(HttpMethod.Put,$"api/admin/shops/{id}/approve",null,"Shop approved.",ct);
-    [HttpPost] public Task<IActionResult> UserStatus(Guid id,string status,CancellationToken ct) =>
-        Submit(HttpMethod.Put,$"api/admin/users/{id}/status",new StatusInput(status),"Account updated.",ct);
+    [HttpPost] public Task<IActionResult> UserStatus(Guid id,string status,string reason,CancellationToken ct) =>
+        Submit(HttpMethod.Put,$"api/admin/users/{id}/status",new StatusInput(status,reason),"Account updated.",ct);
+    [HttpPost] public Task<IActionResult> Reject(Guid id,string reason,CancellationToken ct) =>
+        Submit(HttpMethod.Put,$"api/admin/shops/{id}/reject",new StatusInput("REJECTED",reason),"Application rejected.",ct);
+    [HttpPost] public Task<IActionResult> Moderate(Guid id,string status,string reason,CancellationToken ct) =>
+        Submit(HttpMethod.Put,$"api/admin/products/{id}/status",new StatusInput(status,reason),"Moderation saved.",ct);
     [HttpPost] public Task<IActionResult> Hide(Guid id,CancellationToken ct) =>
         Submit(HttpMethod.Put,$"api/admin/products/{id}/status",new StatusInput("HIDDEN"),"Product hidden.",ct);
 }

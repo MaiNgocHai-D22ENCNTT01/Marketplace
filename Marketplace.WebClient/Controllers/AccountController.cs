@@ -26,8 +26,12 @@ public sealed class AccountController(ShopApi api) : Controller
     }
 
     [HttpPost]
-    public Task<IActionResult> UpdateProfile(UpdateProfileRequest input, CancellationToken ct) =>
-        Save("profile", () => api.Change(HttpMethod.Put, "api/account/profile", input, ct));
+    public async Task<IActionResult> UpdateProfile(UpdateProfileRequest input,IFormFile? photo, CancellationToken ct)
+    {
+        var avatar=await Uploads.Photo(photo,ct);
+        if(photo!=null && avatar==null) ModelState.AddModelError("photo","Choose a JPG or PNG up to 2 MB.");
+        return await Save("profile", () => api.Change(HttpMethod.Put,"api/account/profile",input with {Avatar=avatar},ct));
+    }
 
     [HttpPost]
     public Task<IActionResult> ChangePassword(PasswordForm input, CancellationToken ct) =>
@@ -60,17 +64,41 @@ public sealed class AccountController(ShopApi api) : Controller
     }
 
     [HttpGet] public IActionResult Login() => View();
-    [HttpGet] public IActionResult Register() => View();
+    [HttpGet] public async Task<IActionResult> Register(CancellationToken ct)
+    {
+        try { ViewBag.MailReady=await api.Get<bool>("api/auth/mail-ready",ct); }
+        catch(HttpRequestException) { ViewBag.MailReady=false; }
+        return View();
+    }
+
+    [HttpGet] public IActionResult Reset() => View();
+    [HttpPost] public async Task<IActionResult> SendCode(string email,string purpose,CancellationToken ct)
+    {
+        try
+        {
+            await api.Post("api/auth/code",new { email,purpose },ct);
+            TempData["Notice"]="Check your inbox for a code. Wait 60 seconds before requesting another.";
+            TempData["Email"]=email;
+        }
+        catch(HttpRequestException) { TempData["Notice"]="Check the email address or contact support if email delivery is unavailable."; }
+        return RedirectToAction(purpose=="register"?nameof(Register):nameof(Reset));
+    }
+
+    [HttpPost] public async Task<IActionResult> Reset(string email,string password,string code,CancellationToken ct)
+    {
+        try { await api.Post("api/auth/reset",new {email,password,code},ct); TempData["Notice"]="Password updated."; return RedirectToAction(nameof(Login)); }
+        catch(HttpRequestException e) { TempData["Notice"]=e.Message; return View(); }
+    }
 
     [HttpPost]
     public async Task<IActionResult> Register(RegisterRequest input, CancellationToken ct)
     {
+        ViewBag.MailReady=true;
         if (!ModelState.IsValid) return View();
         try
         {
             await api.Post("api/auth/register", input, ct);
-            TempData["Notice"] = "Account created. You can now sign in.";
-            return RedirectToAction(nameof(Login));
+            return await Login(new LoginRequest(input.Email,input.Password),null,ct);
         }
         catch (HttpRequestException e) { ModelState.AddModelError("", e.Message); return View(); }
     }

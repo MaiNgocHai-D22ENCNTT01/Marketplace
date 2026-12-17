@@ -27,7 +27,20 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
         return re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"', html)[1]
     page("Account/Login", dict(email=account + "@example.invalid",password="Marketplace123!",
                                __RequestVerificationToken=token(page("Account/Login"))))
-    assert marker in page(path), (account, path)
+    rendered=page(path)
+    assert marker in rendered, (account,path,re.findall(r'role="status">([^<]+)',rendered),re.findall(r'<h1.*?>(.*?)</h1>',rendered))
+    for route,expected in {"admin":[("Index?scope=settings","Platform settings"),("Index?scope=categories","New category"),("Report?scope=admin","Sales report")],
+                           "buyer":[("Index?scope=inbox","Notifications"),("Returns?scope=buyer","Returns and disputes")],
+                           "seller":[("Index?scope=seller","Shop vouchers"),("Report?scope=seller","Sales report")]}[account]:
+        assert expected in page("Operations/"+route),route
+    if account in ("admin","seller"):
+        import io,zipfile,xml.etree.ElementTree as ET
+        with browser.open(base+"/Operations/Report?scope="+account+"&excel=true",timeout=20) as result:
+            with zipfile.ZipFile(io.BytesIO(result.read())) as book:
+                for part in book.namelist(): ET.fromstring(book.read(part))
+                sheet=ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
+                rows=sheet.findall(".//{*}row")
+                assert len(rows)==8 and len(rows[0])==(7 if account=="admin" else 6)
     if account == "admin":
         reviews = page("Admin/Reviews")
         action = re.search(r'action="([^"]*/Admin/ReviewStatus/[^"]+)"', reviews)[1].lstrip("/")
@@ -54,7 +67,7 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
         detail = page(detail_url.lstrip("/"))
         assert shop_link in detail and ">View shop</a>" in detail
         assert "Customer reviews" in detail and '<progress max="100"' in detail
-        chat_url = re.search(r'href="([^"]*/Chat[^"]*)"[^>]*>Message shop', detail)[1]
+        chat_url = re.search(r'href="([^"]*/Chat[^"]*)"[^>]*>\s*(?:<i[^>]*></i>\s*)?Chat with seller', detail)[1]
         chat = page(chat_url.lstrip("/"))
         assert 'id="attachment"' in chat and 'id="compose"' in chat
         assert 'signalr.min.js' in chat and 'data-product=""' not in chat

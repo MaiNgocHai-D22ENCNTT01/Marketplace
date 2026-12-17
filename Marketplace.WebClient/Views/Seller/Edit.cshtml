@@ -1,7 +1,7 @@
 @model ProductForm
 @{ ViewData["Title"] = Model.Id.HasValue ? "Edit product" : "Add product"; }
 <section class="panel edit-form"><h1>@ViewData["Title"]</h1>
-<form method="post" asp-action="Save" asp-route-id="@Model.Id" class="d-grid gap-3">
+<form method="post" asp-action="Save" enctype="multipart/form-data" asp-route-id="@Model.Id" class="d-grid gap-3">
 <div asp-validation-summary="All" class="text-danger"></div>
 <label>Product name<input asp-for="Product.Name" class="form-control" required /></label>
 <label>Category<select asp-for="Product.CategoryId" class="form-select">@foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }</select></label>
@@ -9,10 +9,17 @@
 <label>Product image<select asp-for="Product.ImageUrl" class="form-select">
 @foreach (var file in new[] { Model.Product.ImageUrl, "/images/demo/tee-mint.png","/images/demo/cup-sand.png","/images/demo/mouse-navy.png","/images/demo/book-sky.png","/images/demo/tote-rose.png","/images/demo/mat-olive.png" }.Distinct()) { <option value="@file">@System.IO.Path.GetFileNameWithoutExtension(file)</option> }
 </select></label>
-<h2>Variants</h2><div id="variants">
+<label>Upload replacement image · JPEG/PNG up to 2 MB<input class="form-control" type="file" name="photo" accept="image/jpeg,image/png"/></label>
+<h2>Variants</h2>
+<details><summary>Generate color and size combinations</summary>
+<label>SKU prefix<input id="prefix" class="form-control"/></label>
+<label>Colors<input id="colors" class="form-control" placeholder="Red, Blue"/></label>
+<label>Sizes<input id="sizes" class="form-control" placeholder="S, M, L"/></label>
+<button id="generate" type="button" class="btn btn-outline-primary">Generate rows</button></details><div id="variants">
 @for (int i = 0; i < Model.Product.Variants.Count; i++) {
 <div class="row mb-2"><input type="hidden" asp-for="Product.Variants[i].Id" />
 <label class="col">SKU<input asp-for="Product.Variants[i].Sku" required class="form-control"/></label>
+<label class="col">Attributes<input asp-for="Product.Variants[i].Attributes" placeholder='{"Color":"Blue","Size":"M"}' class="form-control"/></label>
 <label class="col">Price (₫)<input asp-for="Product.Variants[i].Price" type="number" min="0.01" step="0.01" required class="form-control"/></label>
 <label class="col">Stock<input asp-for="Product.Variants[i].StockQuantity" min="0" required class="form-control"/></label></div>
 }
@@ -29,6 +36,22 @@ document.getElementById('add').onclick = () => {
    field.value = '';
  });
  list.appendChild(row);
+};
+document.getElementById('generate').onclick=()=>{
+ const values=id=>[...new Set(document.getElementById(id).value.split(',').map(v=>v.trim()).filter(Boolean))];
+ const colors=values('colors'),sizes=values('sizes'),prefix=document.querySelector('#prefix').value.trim();
+ if(!prefix||!colors.length||!sizes.length||colors.length*sizes.length>100){alert('Enter a prefix, colors and sizes. Limit 100 combinations.');return;}
+ const list=document.querySelector('#variants');
+ const existing=new Set([...list.querySelectorAll('[name$=".Sku"]')].map(f=>f.value));
+ for(const Color of colors)for(const Size of sizes){
+  const sku=[prefix,Color,Size].join('-');
+  if(existing.has(sku))continue;
+  if(list.lastElementChild.querySelector('[name$=".Sku"]').value)document.querySelector('#add').click();
+  const row=list.lastElementChild;
+  row.querySelector('[name$=".Sku"]').value=sku;
+  row.querySelector('[name$=".Attributes"]').value=JSON.stringify({Color,Size});
+  existing.add(sku);
+ }
 };
 </script>
 }

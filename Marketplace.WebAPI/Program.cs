@@ -12,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 builder.Services.AddControllers();
 Marketplace.WebAPI.VisualSearchGateway.Configure(builder);
 builder.Services.AddHostedService<Marketplace.WebAPI.FlashSaleClock>();
+builder.Services.AddHostedService<Marketplace.WebAPI.OrderClock>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, ChatUserIdProvider>();
 var chatOrigins = builder.Configuration.GetSection("Chat:AllowedOrigins").Get<string[]>() ?? [];
@@ -28,6 +29,7 @@ builder.Services.AddHttpClient("AI", client =>
 builder.Services.AddEndpointsApiExplorer();
 var tokens = new Marketplace.WebAPI.AuthTokens(builder.Configuration["Jwt:Key"], builder.Environment.IsDevelopment());
 builder.Services.AddSingleton(tokens);
+builder.Services.AddSingleton<Marketplace.WebAPI.ApplicationCipher>();
 builder.Services.AddScoped<ShoppingService>();
 builder.Services.AddScoped<OrderOperations>();
 builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>
@@ -67,12 +69,22 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-app.MapGet("/health/live", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "ok", revision = builder.Configuration["RENDER_GIT_COMMIT"] }));
 if (args.Contains("--migrate"))
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     return;
+}
+if (builder.Configuration["RENDER"] == "true")
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+    var pending = (await database.GetPendingMigrationsAsync()).ToArray();
+    if (pending is ["20261217090000_Operations"])
+        await database.MigrateAsync();
+    else if (pending.Length > 0)
+        throw new InvalidOperationException("Unexpected pending migrations. Check database history before upgrading.");
 }
 if (app.Environment.IsDevelopment())
 {
@@ -116,6 +128,32 @@ app.UseCors();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
+// Resolve current permissions for every privileged request, including previously issued JWTs.
+app.Use(async (context,next) =>
+{
+    var user=context.User;
+    if (user.IsInRole("ADMIN") && !user.IsInRole("SUPER_ADMIN"))
+    {
+        var route=context.GetEndpoint() as RouteEndpoint;
+        var template=route?.RoutePattern.RawText?.TrimStart('/').ToLowerInvariant() ?? "";
+        var scope=context.Request.RouteValues["scope"]?.ToString();
+        var grant=template.StartsWith("api/admin/") ? template.Split('/')[2] :
+            scope=="admin" && template.StartsWith("api/returns/") ? "returns" :
+            scope=="admin" && template.StartsWith("api/reports/") ? "reports" : null;
+        if(grant!=null && grant!="permissions")
+        {
+            if(grant=="dashboard") grant="reports";
+            var db=context.RequestServices.GetRequiredService<AppDbContext>();
+            var actor=Guid.Parse(user.Identity!.Name!);
+            if(!await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM admin_members m JOIN admin_groups g ON g.name=m.group_name WHERE m.user_id={actor} AND {grant}=ANY(g.grants)").AnyAsync(context.RequestAborted))
+            {
+                context.Response.StatusCode=403;
+                return;
+            }
+        }
+    }
+    await next();
+});
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat", options => options.CloseOnAuthenticationExpiration = true)
     .RequireCors("ChatClient");

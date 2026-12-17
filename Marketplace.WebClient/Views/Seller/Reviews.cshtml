@@ -5,11 +5,11 @@
 @if (Model.Total == 0) { <p>No reviews yet.</p> }
 @foreach (var review in Model.Items) {
 <section class="panel my-3"><h2 class="h5">@review.ProductName</h2><partial name="_ReviewRow" model="review" />
-<details><summary>@(review.SellerReply is null ? "Reply" : "Edit reply")</summary>
+@if(review.SellerReply is null) { <details><summary>Reply</summary>
 <form asp-action="Reply" asp-route-id="@review.Id" method="post">
 <input type="hidden" name="page" value="@Model.Page"/>
 <label class="d-block">Response<textarea class="form-control" name="reply" maxlength="2000" required>@review.SellerReply</textarea></label>
-<button class="btn btn-primary mt-2">Save reply</button></form></details></section>
+<button class="btn btn-primary mt-2">Save reply</button></form></details> }</section>
 }
 <nav aria-label="Review pages">
 @if(Model.Page > 1) { <a asp-action="Reviews" asp-route-page="@(Model.Page-1)">Previous</a> }

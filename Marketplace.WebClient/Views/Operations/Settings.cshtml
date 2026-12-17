@@ -1,0 +1,18 @@
+@model (Rules, List<Department>)
+<h1>Platform settings</h1>
+<form asp-action="Settings" class="panel d-grid gap-2" method="post">
+<label>Fee (%)<input type="number" step="0.01" name="Fee" min="0" max="100" required value="@Model.Item1.Fee"/></label>
+<label>Return window (days)<input type="number" name="ReturnDays" required min="1" max="90" value="@Model.Item1.ReturnDays"/></label>
+<label>Automatic completion after delivery (days)<input type="number" name="ReceiptDays" required min="1" max="30" value="@Model.Item1.ReceiptDays"/></label>
+<label>Seller confirmation target (days)<input type="number" name="ConfirmDays" required min="1" max="30" value="@Model.Item1.ConfirmDays"/></label>
+<button class="btn btn-primary">Apply to future orders</button></form>
+<h2>Admin groups</h2>
+@foreach(var g in Model.Item2.Prepend(new Department("",Array.Empty<string>()))){
+<form asp-action="Group" method="post" class="panel my-3">
+<input name="name" placeholder="New group name" value="@g.Name" required readonly="@(g.Name!="")"/>
+@foreach(var key in Permissions.All){<label class="me-2"><input type="checkbox" name="grants" value="@key" checked="@g.Grants.Contains(key)"/> @key</label>}
+<button class="btn btn-outline-primary">Save permissions</button></form>}
+@if(Model.Item2.Count>0){
+<form asp-action="Assign" method="post" class="panel"><h2>Assign a registered account</h2>
+<input name="Email" type="email" placeholder="Staff email" required/><select name="GroupName">@foreach(var g in Model.Item2){<option>@g.Name</option>}</select>
+<button class="btn btn-primary">Assign admin access</button></form>}
