@@ -1,4 +1,5 @@
 @model Member
+<a class="workspace-back" asp-action="Index" asp-route-section="users"><i class="bi bi-arrow-left"></i> Users</a>
 <h1>@Model.Name</h1><p>@Model.Email · @Model.Phone</p>
 <h2>Order history</h2>
 @foreach(var o in Model.Orders){<p>@o.Id · @o.Name · @o.Status</p>}

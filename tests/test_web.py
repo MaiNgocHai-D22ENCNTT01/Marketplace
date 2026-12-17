@@ -58,6 +58,15 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
                 rows=sheet.findall(".//{*}row")
                 assert len(rows)==8 and len(rows[0])==(7 if account=="admin" else 6)
     if account == "admin":
+        assert 'id="admin-trends"' in rendered and rendered.count("data-day=")==30
+        assert 'class="record-actions"' not in rendered
+        users = page("Admin?section=users&q=buyer&status=ACTIVE")
+        assert "buyer@example.invalid" in users and 'data-operation="Lock"' in users
+        products = page("Admin?section=products")
+        assert 'data-operation="Ban"' in products and "Page 1 of" in products
+        assert "No matches" in page("Admin?section=products&q=unmatchable987654321")
+        assert "Shop approvals" in page("Admin?section=shops")
+        assert "Admin activity log" in page("Admin?section=audit")
         reviews = page("Admin/Reviews")
         action = re.search(r'action="([^"]*/Admin/ReviewStatus/[^"]+)"', reviews)[1].lstrip("/")
         page(action, dict(hidden="false", page=1, __RequestVerificationToken=token(reviews)))
@@ -109,3 +118,32 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
             "Product.Variants[0].StockQuantity":"3","__RequestVerificationToken":token(form)})
         assert "MVC-created" in result and "Product saved." in result, result[-3000:]
 print("PASS: MVC logins, role pages, JWT session and seller product form.")
+
+# Scoped admin accounts must not see super-admin tools or access their sections directly.
+def check_admin_access():
+    from test_step3 import register, login, call, PASSWORD
+    from urllib.error import HTTPError
+    token = login("admin")["token"]
+    register("cataloghelper")
+    call("POST","admin/groups",token,{"name":"Catalog helpers","grants":["products"]},204)
+    call("POST","admin/access",token,{"email":"cataloghelper@example.invalid","groupName":"Catalog helpers"},204)
+    client=build_opener(HTTPCookieProcessor(CookieJar()))
+    login_url=base+"/Account/Login"
+    form=client.open(login_url).read().decode()
+    csrf=re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"',form)[1]
+    body=urlencode(dict(email="cataloghelper@example.invalid",password=PASSWORD,
+        __RequestVerificationToken=csrf,returnUrl="/Admin")).encode()
+    overview=client.open(login_url,body).read().decode()
+    assert 'section=products' in overview and 'section=users' not in overview
+    assert 'section=audit' not in overview and 'id="admin-trends"' not in overview
+    assert 'Moderate products' in client.open(base+"/Admin?section=products").read().decode()
+    for denied in ("audit","users","shops"):
+        try:
+            client.open(base+"/Admin?section="+denied)
+        except HTTPError as error:
+            assert error.code==403
+        else:
+            raise AssertionError("Unexpected access to "+denied)
+    print("PASS: scoped admin navigation and direct section authorization.")
+
+check_admin_access()

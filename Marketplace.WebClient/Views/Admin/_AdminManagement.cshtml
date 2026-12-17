@@ -1,0 +1,80 @@
+@model AdminPage
+@{
+    var area=Model.Section;
+    var query=Context.Request.Query;
+    var statuses=area=="users" ? new[]{"ACTIVE","BANNED","INACTIVE"} : new[]{"ACTIVE","BANNED","HIDDEN","DISCONTINUED"};
+    string search=area switch {"users"=>"Email, name or phone", "shops"=>"Shop name", _=>"Product name"};
+    var pages=Math.Max(1,(int)Math.Ceiling((double)Model.Total/AdminPage.PageSize));
+    var filter=query["status"].ToString();
+    var keyword=query["q"].ToString();
+}
+<section class="admin-card">
+    <form class="admin-filter" method="get">
+        <input type="hidden" name="section" value="@area"/>
+        <label class="find-records">Search<input type="search" name="q" value="@keyword" placeholder="@search"/></label>
+        @if(area!="shops"){
+            <label>Status<select name="status"><option value="">All statuses</option>
+            @foreach(var status in statuses){<option value="@status" selected="@(filter==status)">@(status[0]+status[1..].ToLowerInvariant())</option>}
+            </select></label>
+        }
+        <button class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+        <a asp-action="Index" asp-route-section="@area">Reset</a>
+    </form>
+    @if(Model.Total==0){
+        <p class="admin-empty">@(area=="shops" && keyword.Length==0?"No shops awaiting approval.":"No matches. Try a different search or reset the filters.")</p>
+    } else {
+        <small>Showing @((Model.PageNumber-1)*AdminPage.PageSize+1)–@Math.Min(Model.Total,Model.PageNumber*AdminPage.PageSize) of @Model.Total</small>
+        <div class="table-responsive">
+        <table class="table admin-records">
+        <thead><tr><th>@(area=="users"?"Account":area=="shops"?"Shop":"Product")</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach(var row in Model.Items){
+            bool active=row.Status=="ACTIVE";
+            bool banned=row.Status=="BANNED";
+            <tr>
+                <td class="record-name">
+                    @if(area=="users"){<a asp-action="Member" asp-route-id="@row.Id">@row.Name</a>}
+                    else if(area=="shops"){<a asp-action="Application" asp-route-id="@row.Id">@row.Name <small>View documents</small></a>}
+                    else {<strong>@row.Name</strong>}
+                </td>
+                <td data-label="Status"><span class="status" data-status="@row.Status">@row.Status</span></td>
+                <td><div class="record-actions">
+                @{
+                    var actions = new List<(string Endpoint,string Text,string Status,bool Reason,bool Danger)>();
+                    if(area=="shops"){
+                        actions.Add(("Approve","Approve shop","",false,false));
+                        actions.Add(("Reject","Reject","",true,true));
+                    } else if(area=="users"){
+                        actions.Add(("UserStatus",active?"Lock":"Unlock",active?"BANNED":"ACTIVE",true,active));
+                    } else if(row.Status!="DISCONTINUED"){
+                        if(active) actions.Add(("Hide","Hide product","",false,false));
+                        actions.Add(("Moderate",banned?"Unban":"Ban",banned?"ACTIVE":"BANNED",true,!banned));
+                    }
+                }
+                @foreach(var action in actions){
+                    <form asp-action="@action.Endpoint" asp-route-id="@row.Id" asp-route-page="@Model.PageNumber" asp-route-filter="@filter" asp-route-q="@keyword" method="post" data-name="@row.Name" data-operation="@action.Text">
+                        @if(action.Status.Length>0){<input type="hidden" name="status" value="@action.Status"/>}
+                        @if(action.Reason){<input aria-label="Reason for @action.Text" name="reason" maxlength="500" placeholder="Reason" required/>}
+                        <button class="btn btn-sm @(action.Danger?"btn-outline-danger":"btn-outline-primary")">@action.Text</button>
+                    </form>
+                }
+                @if(actions.Count==0){<small>No actions</small>}
+                </div></td>
+            </tr>
+        }
+        </tbody></table></div>
+        <nav class="admin-pages" aria-label="Results pages">
+            @if(Model.PageNumber>1){<a asp-action="Index" asp-route-section="@area" asp-route-page="@(Model.PageNumber-1)" asp-route-q="@keyword" asp-route-status="@filter">Previous</a>}
+            <span>Page @Model.PageNumber of @pages</span>
+            @if(Model.PageNumber<pages){<a asp-action="Index" asp-route-section="@area" asp-route-page="@(Model.PageNumber+1)" asp-route-q="@keyword" asp-route-status="@filter">Next</a>}
+        </nav>
+    }
+</section>
+<dialog id="admin-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-target">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirm action</h2>
+        <p id="confirm-target"></p>
+        <label>Reason<textarea class="form-control" required maxlength="500" rows="3"></textarea></label>
+        <div><button class="btn btn-light" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" value="confirm">Confirm</button></div>
+    </form>
+</dialog>

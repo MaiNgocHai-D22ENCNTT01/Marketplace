@@ -1,5 +1,6 @@
 @model ShopInput
+<a class="workspace-back" asp-action="Index" asp-route-section="shops"><i class="bi bi-arrow-left"></i> Shop approvals</a>
 <h1>@Model.Name</h1><p>@Model.Description</p><p>@Model.BusinessType · @Model.Warehouse</p>
 <p>Document @Model.DocumentNumber · Payout @Model.Bank</p>
 <img class="img-fluid" alt="Registration proof" src="@Model.Document" />
-<p><a asp-action="Index">Back to decisions</a></p>
+<p><a asp-action="Index" asp-route-section="shops">Back to decisions</a></p>

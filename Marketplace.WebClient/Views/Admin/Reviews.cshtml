@@ -1,5 +1,6 @@
 @model ReviewPage
 @{ ViewData["Title"] = "Moderate reviews"; var hidden = (bool)ViewData["Hidden"]!; }
+<a class="workspace-back" asp-action="Index" asp-route-section="overview"><i class="bi bi-arrow-left"></i> Admin dashboard</a>
 <h1>Moderate reviews</h1>
 <nav class="nav nav-tabs">
 <a asp-action="Reviews" class="nav-link @(!hidden ? "active" : "")">Visible</a>

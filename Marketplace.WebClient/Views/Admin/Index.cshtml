@@ -1,44 +1,53 @@
 @model AdminPage
-@{ ViewData["Title"]="Admin dashboard"; }
-@inject Marketplace.WebClient.Services.ShopApi Api
-@{var grants=(string[])ViewData["Grants"]!;}
-<h1>Admin dashboard</h1>
-<nav class="nav nav-tabs"><a class="nav-link active" asp-action="Index">Overview</a>@if(grants.Contains("categories")){<a class="nav-link" asp-controller="Operations" asp-action="Index" asp-route-scope="categories">Categories</a>}
-@if(grants.Contains("returns")){<a class="nav-link" asp-controller="Operations" asp-action="Returns" asp-route-scope="admin">Disputes</a>}
-@if(grants.Contains("reports")){<a class="nav-link" asp-controller="Operations" asp-action="Report" asp-route-scope="admin">Sales report</a>}
-@if(Api.HasRole("SUPER_ADMIN")){<a class="nav-link" asp-controller="Operations" asp-action="Index" asp-route-scope="settings">Settings &amp; permissions</a>}
-@if(grants.Contains("flash-sales")){<a class="nav-link" asp-controller="FlashSales" asp-action="Admin">Manage flash sales</a>}@if(grants.Contains("reviews")){<a class="nav-link" asp-action="Reviews">Moderate reviews</a>}</nav>
-@if(grants.Contains("reports")){<div class="kpis"><div class="kpi"><i class="bi bi-people"></i><strong>@Model.Stats.Users</strong><small>Users</small></div>
-<div class="kpi"><i class="bi bi-shop"></i><strong>@Model.Stats.Shops</strong><small>Shops</small></div>
-<div class="kpi"><i class="bi bi-box"></i><strong>@Model.Stats.Products</strong><small>Products</small></div>
-<div class="kpi"><i class="bi bi-bag"></i><strong>@Model.Stats.Orders</strong><small>Orders</small></div>
-<div class="kpi"><i class="bi bi-wallet2"></i><strong>@Model.Stats.Revenue.ToString("N0") ₫</strong><small>Revenue from completed orders</small></div></div>
+@{
+    var title = Model.Section switch {
+        "users"=>"Manage users", "shops"=>"Shop approvals", "products"=>"Moderate products",
+        "audit"=>"Admin activity log", _=>"Admin dashboard"
+    };
+    ViewData["Title"] = title;
+    string? Current(string section) => section == Model.Section ? "page" : null;
 }
-@if(grants.Contains("shops")){<section class="panel"><h2>Shops awaiting approval</h2>
-@if (Model.Shops.Count == 0) { <p>No pending requests.</p> }
-@foreach (var s in Model.Shops) { <form asp-action="Approve" asp-route-id="@s.Id" method="post"><a asp-action="Application" asp-route-id="@s.Id">@s.Name · View documents</a> <button class="btn btn-outline-primary">Approve shop</button></form>
-<form asp-action="Reject" asp-route-id="@s.Id" method="post"><input name="reason" required maxlength="500" placeholder="Rejection reason"/><button class="btn btn-outline-danger">Reject</button></form> }
-</section>
-}
-@if(grants.Contains("users")){<details class="my-3" open="@(Context.Request.Query.ContainsKey("q"))"><summary>Manage users (@Model.Users.Count)</summary>
-<form method="get"><input name="q" value="@Context.Request.Query["q"]" placeholder="Email, phone, name"/><select name="status"><option value="">All users</option><option value="ACTIVE" selected="@(Context.Request.Query["status"]=="ACTIVE")">Active</option><option value="BANNED" selected="@(Context.Request.Query["status"]=="BANNED")">Banned</option><option value="INACTIVE" selected="@(Context.Request.Query["status"]=="INACTIVE")">Inactive</option></select><button class="btn btn-outline-primary">Find</button></form><div class="table-responsive"><table class="table"><tbody>
-@foreach (var u in Model.Users) { <tr><td><a asp-action="Member" asp-route-id="@u.Id">@u.Name</a></td><td><span class="status" data-status="@u.Status">@u.Status</span></td><td><form asp-action="UserStatus" asp-route-id="@u.Id" method="post">
-<input name="reason" required maxlength="500" placeholder="Reason"/><button name="status" value="@(u.Status == "ACTIVE" ? "BANNED" : "ACTIVE")" class="btn btn-outline-secondary">@(u.Status == "ACTIVE" ? "Lock" : "Unlock")</button></form></td></tr> }
-</tbody></table></div></details>
-}
-@if(grants.Contains("products")){<details class="my-3"><summary>Moderate products (@Model.Products.Count)</summary><div class="table-responsive"><table class="table"><tbody>
-@foreach (var p in Model.Products) { <tr><td>@p.Name</td><td><span class="status" data-status="@p.Status">@p.Status</span></td><td>
-@if(p.Status != "DISCONTINUED"){ <form asp-action="Moderate" asp-route-id="@p.Id" method="post"><input name="reason" maxlength="500" required placeholder="Reason"/><button class="btn btn-outline-danger" name="status" value="@(p.Status=="BANNED"?"ACTIVE":"BANNED")">@(p.Status=="BANNED"?"Unban":"Ban")</button></form> }
-@if (p.Status == "ACTIVE") { <form asp-action="Hide" asp-route-id="@p.Id" method="post"><button class="btn btn-outline-secondary">Hide product</button></form> }</td></tr> }
-</tbody></table></div></details>
-}
-@if(Api.HasRole("SUPER_ADMIN")){<section class="panel"><h2>Admin activity log</h2>
-<form method="get" class="d-flex flex-wrap gap-2">
-<input name="auditAction" placeholder="Action" value="@Context.Request.Query["auditAction"]"/><input name="adminId" placeholder="Admin ID" value="@Context.Request.Query["adminId"]"/>
-<input name="from" aria-label="From" type="date" value="@Context.Request.Query["from"]"/><input type="date" name="to" aria-label="To" value="@Context.Request.Query["to"]"/>
-<label>Page <input name="logPage" min="1" type="number" value="@(Context.Request.Query["logPage"].FirstOrDefault()??"1")" style="width:5rem"/></label><button class="btn btn-outline-primary">Filter</button></form>
-<div class="table-responsive"><table class="table"><thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Target</th><th>Changes</th></tr></thead><tbody>
-@foreach (var l in Model.Logs) { <tr><td>@l.Timestamp</td><td>@l.Admin</td><td>@l.Action</td><td>@l.TargetEntity · @l.TargetId</td><td>@l.Details</td></tr> }
-</tbody></table></div>
-</section>
-}
+<link rel="stylesheet" href="~/css/admin.css" asp-append-version="true"/>
+<script defer src="~/js/admin.js" asp-append-version="true"></script>
+<div class="admin-space">
+    <aside>
+        <div class="admin-id"><i class="bi bi-shield-check"></i><div><strong>Admin center</strong><small>@(Model.SuperAdmin?"Super admin":"Administrator")</small></div></div>
+        <nav aria-label="Administration">
+            <a asp-action="Index" aria-current="@Current("overview")"><i class="bi bi-grid"></i>Overview</a>
+            @if(Model.Can("users") || Model.Can("shops") || Model.Can("returns")){
+                <span>Community</span>
+                @if(Model.Can("users")){<a asp-action="Index" asp-route-section="users" aria-current="@Current("users")"><i class="bi bi-people"></i>Users</a>}
+                @if(Model.Can("shops")){<a asp-action="Index" asp-route-section="shops" aria-current="@Current("shops")"><i class="bi bi-shop"></i>Shop approvals</a>}
+                @if(Model.Can("returns")){<a asp-controller="Operations" asp-action="Returns" asp-route-scope="admin"><i class="bi bi-arrow-left-right"></i>Disputes</a>}
+            }
+            @if(Model.Can("products") || Model.Can("categories") || Model.Can("reviews") || Model.Can("flash-sales")){
+                <span>Catalog</span>
+                @if(Model.Can("products")){<a asp-action="Index" asp-route-section="products" aria-current="@Current("products")"><i class="bi bi-box-seam"></i>Products</a>}
+                @if(Model.Can("categories")){<a asp-controller="Operations" asp-action="Index" asp-route-scope="categories"><i class="bi bi-tags"></i>Categories</a>}
+                @if(Model.Can("reviews")){<a asp-action="Reviews"><i class="bi bi-star"></i>Reviews</a>}
+                @if(Model.Can("flash-sales")){<a asp-controller="FlashSales" asp-action="Admin"><i class="bi bi-lightning-charge"></i>Flash sales</a>}
+            }
+            @if(Model.Can("reports") || Model.SuperAdmin){<span>Administration</span>}
+            @if(Model.Can("reports")){<a asp-controller="Operations" asp-action="Report" asp-route-scope="admin"><i class="bi bi-bar-chart"></i>Sales report</a>}
+            @if(Model.SuperAdmin){
+                <a asp-action="Index" asp-route-section="audit" aria-current="@Current("audit")"><i class="bi bi-clock-history"></i>Activity log</a>
+                <a asp-controller="Operations" asp-action="Index" asp-route-scope="settings"><i class="bi bi-gear"></i>Settings &amp; access</a>
+            }
+        </nav>
+    </aside>
+    <div class="admin-body">
+        <header><h1>@title</h1>
+        @if(Model.Section=="overview" && Model.Can("reports")){
+            <a class="btn btn-primary" asp-controller="Operations" asp-action="Report" asp-route-scope="admin"><i class="bi bi-file-earmark-bar-graph"></i>View report</a>
+        } else if(Model.Section!="overview"){
+            <a asp-action="Index"><i class="bi bi-arrow-left"></i> Overview</a>
+        }</header>
+        @if(Model.Section=="overview"){
+            <partial name="_AdminOverview" model="Model"/>
+        } else if(Model.Section=="audit"){
+            <partial name="_AdminActivity" model="Model"/>
+        } else {
+            <partial name="_AdminManagement" model="Model"/>
+        }
+    </div>
+</div>

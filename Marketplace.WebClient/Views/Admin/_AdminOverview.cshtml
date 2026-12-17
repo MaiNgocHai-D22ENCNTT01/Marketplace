@@ -1,0 +1,66 @@
+@model AdminPage
+@if(Model.Stats is { } stats){
+    <div class="admin-metrics" aria-label="All-time totals">
+        @foreach(var (label,icon,value) in new[]{("Users","people",stats.Users),("Shops","shop",stats.Shops),("Products","box-seam",stats.Products),("Orders","bag",stats.Orders)}){
+            <div><i class="bi bi-@icon"></i><span>@label</span><strong>@value.ToString("N0")</strong></div>
+        }
+    </div>
+}
+<div class="admin-summary">
+@if(Model.Stats is { } totals){
+    <section class="admin-card performance">
+        <header><h2>Marketplace trends</h2>
+        @if(Model.Trend.Count>0){
+            <select aria-label="Reporting period" id="trend-range" hidden>
+                @foreach(var n in new[]{7,14,30}){<option value="@n">Last @n days</option>}
+            </select>
+        }</header>
+        @if(Model.Trend.Count>0){
+            <div id="admin-trends" hidden>
+                <div class="metric-tabs" role="group" aria-label="Metric">
+                    <button data-field="revenue" aria-pressed="true">Revenue<strong></strong></button>
+                    <button data-field="orders" aria-pressed="false">Orders<strong></strong></button>
+                    <button data-field="users" aria-pressed="false">New users<strong></strong></button>
+                </div>
+                <output id="trend-value"></output>
+                <div class="admin-plot"></div>
+            </div>
+            <details class="daily-table"><summary>Daily breakdown</summary>
+                <div class="table-responsive"><table class="table"><thead><tr><th>Date (UTC)</th><th>Revenue (₫)</th><th>Orders</th><th>New users</th></tr></thead>
+                <tbody>@foreach(var day in Model.Trend){
+                    <tr data-day="@day.Day.ToString("yyyy-MM-dd")" data-revenue="@day.Revenue.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-orders="@day.Orders" data-users="@day.NewUsers">
+                        <td>@day.Day.ToString("MMM d, yyyy")</td><td>@day.Revenue.ToString("N0")</td><td>@day.Orders</td><td>@day.NewUsers</td>
+                    </tr>
+                }</tbody></table></div>
+            </details>
+        } else {<p class="admin-empty">Trend data is unavailable. <a asp-action="Index">Retry</a></p>}
+        <small>Orders by creation date (UTC). Revenue includes completed orders only.</small>
+    </section>
+}
+@if(Model.PendingShops.HasValue || Model.OpenReports.HasValue || Model.Stats!=null){
+    <div class="admin-sidecards">
+        @if(Model.Stats is { } all){
+            <section class="admin-income"><i class="bi bi-wallet2"></i> All-time revenue
+                <strong>@all.Revenue.ToString("N0") ₫</strong><span>Completed orders</span>
+            </section>
+        }
+        @if(Model.PendingShops.HasValue || Model.OpenReports.HasValue){
+            <section class="admin-card admin-queue"><h2>Needs attention</h2>
+                @if(Model.PendingShops is int shops){
+                    <a asp-action="Index" asp-route-section="shops"><i class="bi bi-shop"></i>Pending shops<b>@shops</b><i class="bi bi-chevron-right"></i></a>
+                }
+                @if(Model.OpenReports is int reports){
+                    <a asp-controller="Operations" asp-action="Returns" asp-route-scope="admin"><i class="bi bi-flag"></i>Shop reports<b>@reports</b><i class="bi bi-chevron-right"></i></a>
+                }
+                @if((Model.PendingShops??0)+(Model.OpenReports??0)==0){<small><i class="bi bi-check-circle"></i> No pending items here.</small>}
+            </section>
+        }
+    </div>
+}
+</div>
+@if(Model.SuperAdmin){
+    <partial name="_AdminActivity" model="Model"/>
+} else if(Model.Stats==null && Model.OpenReports==null && Model.PendingShops==null){
+    <section class="admin-card"><h2>Workspace access</h2>
+    <p>@(Model.Grants.Length==0?"No tools are assigned to your account. Contact a super admin.":"Choose a management tool from the menu to get started.")</p></section>
+}

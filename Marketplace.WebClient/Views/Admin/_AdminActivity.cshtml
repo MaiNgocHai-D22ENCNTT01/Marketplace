@@ -1,0 +1,38 @@
+@model AdminPage
+@{var q=Context.Request.Query; bool preview=Model.Section=="overview";}
+<section class="admin-card">
+@if(preview){
+    <header><h2>Admin activity log</h2><a asp-action="Index" asp-route-section="audit">View all <i class="bi bi-arrow-right"></i></a></header>
+} else {
+    <form class="admin-filter" method="get">
+        <input type="hidden" name="section" value="audit"/>
+        <label>Action<input name="auditAction" value="@q["auditAction"]" placeholder="e.g. USER_STATUS"/></label>
+        <label>Admin ID<input name="adminId" placeholder="Administrator UUID" value="@q["adminId"]"/></label>
+        <label>From<input type="date" name="from" value="@q["from"]"/></label>
+        <label>To<input type="date" name="to" value="@q["to"]"/></label>
+        <button class="btn btn-primary">Filter</button><a asp-action="Index" asp-route-section="audit">Reset</a>
+    </form>
+}
+@if(ViewData["FilterError"] is string error){<p role="alert" class="text-danger">@error</p>}
+else if(Model.Logs.Count==0){<p class="admin-empty">No activity found.</p>}
+else {
+<div class="table-responsive"><table class="table admin-records">
+    <thead><tr><th>Time (UTC)</th><th>Administrator</th><th>Action</th><th>Target</th>@if(!preview){<th>Changes</th>}</tr></thead>
+    <tbody>@foreach(var entry in Model.Logs){
+        <tr>
+            <td data-label="Time">@entry.Timestamp.ToString("MMM d, yyyy HH:mm")</td>
+            <td data-label="Administrator">@entry.Admin</td>
+            <td data-label="Action"><span class="action-tag">@entry.Action.Replace("_"," ")</span></td>
+            <td data-label="Target">@entry.TargetEntity @if(!preview){<small>@entry.TargetId</small>}</td>
+            @if(!preview){<td data-label="Changes">@entry.Details</td>}
+        </tr>
+    }</tbody>
+</table></div>}
+@if(!preview){
+    <nav class="admin-pages" aria-label="Log pages">
+        @if(Model.PageNumber>1){<a asp-route-section="audit" asp-route-logPage="@(Model.PageNumber-1)" asp-route-from="@q["from"]" asp-route-to="@q["to"]" asp-route-adminId="@q["adminId"]" asp-route-auditAction="@q["auditAction"]">Previous</a>}
+        <span>Page @Model.PageNumber</span>
+        @if(Model.Logs.Count==100){<a asp-route-section="audit" asp-route-logPage="@(Model.PageNumber+1)" asp-route-from="@q["from"]" asp-route-to="@q["to"]" asp-route-adminId="@q["adminId"]" asp-route-auditAction="@q["auditAction"]">Next</a>}
+    </nav>
+}
+</section>
