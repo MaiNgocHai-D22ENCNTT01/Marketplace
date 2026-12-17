@@ -11,7 +11,7 @@ public record Coupon(string Code, decimal Value, decimal Minimum, int Uses, Date
 public record Ticket(Guid Id, Guid OrderId, string Reason, string Evidence, string Status, decimal Total, decimal Refund, string? Note);
 public record Decision(string Note, decimal Amount);
 public record Alert(Guid Id, string Title, string Content, string Type, bool Read);
-public record Daily(DateTime Day, int Orders, decimal Revenue, decimal Fees, int NewUsers, int Visits);
+public record Daily(DateTime Day, int Orders, decimal Revenue, decimal Fees, int NewUsers, int Visits, long? UnitsSold = null);
 
 public static class Permissions
 {

@@ -294,6 +294,12 @@ public sealed class OperationsController(AppDbContext db) : ControllerBase
             orders=orders.Where(o=>Mine.Any(s=>s.Id==o.ShopId));
             visits=visits.Where(l=>Mine.Any(s=>s.Id==l.Product.ShopId));
         }
+        // Count units separately so a multi-item order contributes its total only once.
+        var completed = orders.Where(o => o.OrderStatus == OrderStatus.COMPLETED);
+        var units = await db.OrderItems.Where(i => completed.Any(o => o.Id == i.OrderId))
+            .GroupBy(i => i.Order.CreatedAt.Date)
+            .Select(g => new { Day = g.Key, Quantity = g.Sum(i => (long)i.Quantity) })
+            .ToDictionaryAsync(x => x.Day, x => x.Quantity, ct);
         var stats=await orders.GroupBy(o=>o.CreatedAt.Date).Select(g=>new { Day=g.Key,Count=g.Count(),
             Revenue=g.Sum(o=>o.OrderStatus==OrderStatus.COMPLETED?o.TotalAmount:0),
             Fees=g.Sum(o=>o.OrderStatus==OrderStatus.COMPLETED?(o.TotalAmount-o.ShippingFee)*EF.Property<decimal>(o,"fee_rate")/100:0) }).ToDictionaryAsync(x=>x.Day,ct);
@@ -303,7 +309,7 @@ public sealed class OperationsController(AppDbContext db) : ControllerBase
         return Enumerable.Range(0,(end-start).Days).Select(i=>{
             var day=start.AddDays(i);
             var s=stats.GetValueOrDefault(day);
-            return new Daily(day,s?.Count??0,s?.Revenue??0,s?.Fees??0,users.GetValueOrDefault(day),views.GetValueOrDefault(day));
+            return new Daily(day,s?.Count??0,s?.Revenue??0,s?.Fees??0,users.GetValueOrDefault(day),views.GetValueOrDefault(day),units.GetValueOrDefault(day));
         }).ToList();
     }
 }

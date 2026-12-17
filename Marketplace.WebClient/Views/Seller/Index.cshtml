@@ -1,25 +1,74 @@
 @model SellerPage
+@inject IConfiguration Configuration
 @{ ViewData["Title"] = "Seller dashboard"; }
-<link rel="stylesheet" href="~/css/label.css"/><h1>Seller dashboard</h1>
-<nav class="nav nav-tabs"><a class="nav-link active" asp-action="Index">Overview</a><a class="nav-link" asp-action="Reviews">Manage reviews</a><a class="nav-link" asp-controller="FlashSales" asp-action="Seller">Flash Sale</a><a class="nav-link" asp-controller="Operations" asp-action="Index" asp-route-scope="seller">Profile &amp; vouchers</a>
-<a class="nav-link" asp-controller="Operations" asp-action="Returns" asp-route-scope="seller">Returns</a>
-<a class="nav-link" asp-controller="Operations" asp-action="Report" asp-route-scope="seller">Sales report</a>
-<a class="nav-link" asp-controller="Chat" asp-action="Index"><i class="bi bi-chat-dots"></i> Customer inbox</a></nav>
+<link rel="stylesheet" href="~/css/label.css"/>
+<link rel="stylesheet" href="~/css/seller.css" asp-append-version="true"/>
+<script defer src="~/js/seller.js" asp-append-version="true"></script>
+<div class="seller-hub">
+<header class="seller-title"><h1>Seller dashboard</h1>
+<a asp-action="Edit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add product</a></header>
+<nav class="shop-tools" aria-label="Shop tools">
+<a href="#shop-orders"><i class="bi bi-bag-check"></i>Orders
+@{var pending=Model.Orders.Count(x=>x.Status=="PENDING");}
+@if(pending>0){<b aria-label="@pending pending orders">@pending</b>}</a>
+<a href="#shop-products"><i class="bi bi-box-seam"></i>Products</a>
+<a asp-action="Reviews"><i class="bi bi-star"></i>Reviews</a>
+<a asp-controller="FlashSales" asp-action="Seller"><i class="bi bi-lightning-charge"></i>Flash sale</a>
+<a asp-controller="Operations" asp-action="Index" asp-route-scope="seller"><i class="bi bi-ticket-perforated"></i>Shop &amp; vouchers</a>
+<a asp-controller="Operations" asp-action="Returns" asp-route-scope="seller"><i class="bi bi-arrow-return-left"></i>Returns</a>
+<a asp-controller="Operations" asp-action="Report" asp-route-scope="seller"><i class="bi bi-bar-chart-line"></i>Sales report</a>
+<a asp-controller="Chat" asp-action="Index"><i class="bi bi-chat-dots"></i>Inbox</a>
+</nav>
+<section id="performance">
+<header class="seller-title"><h2>Sales performance</h2>
+@if(Model.Trend.Count>0){
+<div class="range-switch" role="group" aria-label="Chart period" hidden>
+@foreach(var days in new[]{7,14,30}){<button type="button" data-days="@days" aria-pressed="@(days==7?"true":"false")">@days days</button>}
+</div>}
+</header>
+@if(Model.Trend.Count==0){
+<p class="empty">Sales trends are temporarily unavailable. <a asp-action="Index">Try again</a></p>
+} else {
+<div class="trend-pair" hidden>
+@foreach(var metric in new[]{"units","revenue"}){
+<section class="trend" data-metric="@metric">
+<h3><i class="bi @(metric=="units"?"bi-box-seam":"bi-wallet2")"></i> @(metric=="units"?"Units sold":"Revenue")</h3>
+<strong aria-live="polite"></strong>
+<output></output>
+<div class="plot"></div>
+</section>}
+</div>
+<p class="period-note">Completed orders by order date (UTC). Revenue includes shipping.</p>
+<details class="daily-values"><summary>Daily figures</summary>
+<div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Units sold</th><th>Revenue (₫)</th></tr></thead>
+<tbody>@foreach(var d in Model.Trend){
+<tr data-day="@d.Day.ToString("yyyy-MM-dd")" data-units="@d.UnitsSold" data-revenue="@d.Revenue.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+<td>@d.Day.ToString("MMM d, yyyy")</td><td>@(d.UnitsSold?.ToString("N0")??"—")</td><td>@d.Revenue.ToString("N0")</td></tr>
+}</tbody></table></div></details>
+}
+<h2>All time</h2>
 <div class="kpis"><div class="kpi"><i class="bi bi-wallet2"></i><strong>@Model.Sales.Revenue.ToString("N0") ₫</strong><small>Revenue from completed orders</small></div>
 <div class="kpi"><i class="bi bi-bag"></i><strong>@Model.Sales.Orders</strong><small>Total orders</small></div>
 <div class="kpi"><i class="bi bi-box"></i><strong>@Model.Products.Count</strong><small>Products</small></div></div>
 <section class="panel"><h2>Best sellers</h2>
 @if (Model.Sales.BestSellers.Count == 0) { <p>No completed orders yet.</p> }
-<ol>@foreach (var row in Model.Sales.BestSellers) { <li>@row.Name · @row.Quantity sold</li> }</ol>
-</section><section class="panel"><div class="section-head"><h2>Shop orders</h2>
+
+<div class="best-grid">
+@foreach(var row in Model.Sales.BestSellers){
+<div><i class="bi bi-award"></i><span>@row.Name</span><strong>@row.Quantity sold</strong>
+<meter min="0" max="@Model.Sales.BestSellers.Max(x=>x.Quantity)" value="@row.Quantity" aria-label="@row.Name"></meter></div>}
+</div></section></section>
+<section class="panel" id="shop-orders"><a class="back-sales" href="#performance"><i class="bi bi-arrow-left"></i> Overview</a>
+<div class="section-head"><h2>Shop orders</h2>
 <label class="order-filter" hidden>Order status <select class="form-select"><option value="">All orders (@Model.Orders.Count)</option>
 @foreach(var g in Model.Orders.GroupBy(x=>x.Status)){<option value="@g.Key">@g.Key.Replace("_"," ") (@g.Count())</option>}
 </select></label></div>
 @if (Model.Orders.Count == 0) { <p>No orders yet.</p> }
+<div class="seller-orders">
 @foreach (var order in Model.Orders)
 {
     var next = order.Status switch { "PENDING" => "CONFIRMED", "CONFIRMED" => "READY_FOR_PICKUP", "READY_FOR_PICKUP" => "SHIPPING", "SHIPPING" => "DELIVERED", _ => null };
-    <article class="order-card"><strong>@order.Id <span class="status" data-status="@order.Status">@order.Status</span></strong>
+    <article class="order-card"><strong>@order.Id <span class="status" data-status="@order.Status">@order.Status.Replace("_"," ")</span></strong>
     <p>@order.Recipient<br/>@string.Join(", ",order.Items) · @order.Total.ToString("N0") ₫</p>
     @if(order.Status != "PENDING" && order.Status != "CANCELLED") {
     <p>Tracking · @(order.Tracking ?? "Awaiting carrier") <button class="btn btn-outline-secondary" onclick="document.body.classList.add('printing');this.closest('article').classList.add('label-print');window.print();this.closest('article').classList.remove('label-print');document.body.classList.remove('printing')">Print shipping label</button></p> }
@@ -29,12 +78,22 @@
     @if (next != null) { <form asp-action="Advance" asp-route-id="@order.Id" method="post"><button class="btn btn-primary" name="status" value="@next">Change to @next.Replace("_"," ")</button></form> }
     </article>
 }
-</section><section class="panel"><h2>Products</h2><a asp-action="Edit" class="btn btn-primary mb-2">Add product</a>
-<div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-@foreach (var p in Model.Products)
-{
-<tr><td>@p.Data.Name</td><td><span class="status" data-status="@p.Status">@p.Status</span></td><td><a asp-action="Edit" asp-route-id="@p.Id">Edit</a>
-@if (p.Status == "ACTIVE") { <form asp-action="Remove" asp-route-id="@p.Id" method="post" class="d-inline"><button class="btn btn-link">Discontinue</button></form> }</td></tr>
-}
-</tbody></table></div>
-</section>
+
+</div></section>
+<section class="panel" id="shop-products">
+<a class="back-sales" href="#performance"><i class="bi bi-arrow-left"></i> Overview</a>
+<h2>Products (@Model.Products.Count)</h2>
+@if(Model.Products.Count==0){<p>Add your first product to start selling.</p>}
+<div class="inventory-grid">
+@foreach(var p in Model.Products){
+<article>
+@if(Uri.TryCreate(new Uri(Configuration["ApiBaseUrl"]!),p.Data.ImageUrl,out var image) && image.Scheme is "http" or "https"){
+<img src="@image" alt="" loading="lazy"/>}
+<span class="status" data-status="@p.Status">@p.Status</span>
+<h3>@p.Data.Name</h3>
+<small>@p.Data.Variants.Sum(v=>(long)v.StockQuantity) in stock</small>
+<div><a asp-action="Edit" asp-route-id="@p.Id"><i class="bi bi-pencil"></i> Edit</a>
+@if(p.Status=="ACTIVE"){<form asp-action="Remove" asp-route-id="@p.Id" method="post" class="d-inline"><button class="btn btn-link text-danger">Discontinue</button></form>}</div>
+</article>}
+</div></section>
+</div>

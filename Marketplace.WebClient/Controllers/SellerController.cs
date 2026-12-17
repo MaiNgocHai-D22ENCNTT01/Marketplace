@@ -23,9 +23,26 @@ public sealed class SellerController(ShopApi api) : ChannelController(api)
         return RedirectToAction(nameof(Reviews), new { page });
     }
 
-    public Task<IActionResult> Index(CancellationToken ct) => Page(async () => View(new SellerPage(
-        await Api.Get<Sales>("api/seller/analytics",ct), await Api.Get<List<ManagedProduct>>("api/seller/products",ct),
-        await Api.Get<List<SellerOrder>>("api/seller/orders",ct))));
+    [HttpGet]
+    public Task<IActionResult> Index(CancellationToken ct) => Page(async () =>
+    {
+        var sales = await Api.Get<Sales>("api/seller/analytics",ct);
+        var products = await Api.Get<List<ManagedProduct>>("api/seller/products",ct);
+        var orders = await Api.Get<List<SellerOrder>>("api/seller/orders",ct);
+        var today = DateTime.UtcNow.Date;
+        List<Daily> trend;
+        try
+        {
+            trend = await Api.Get<List<Daily>>(
+                $"api/reports/seller?from={today.AddDays(-29):yyyy-MM-dd}&to={today:yyyy-MM-dd}",ct);
+        }
+        catch (HttpRequestException)
+        {
+            // A reporting outage should not prevent order processing.
+            trend = [];
+        }
+        return View(new SellerPage(sales, products, orders, trend));
+    });
 
     [HttpGet]
     public Task<IActionResult> Edit(Guid? id,CancellationToken ct) => Page(async () =>

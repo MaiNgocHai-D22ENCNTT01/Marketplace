@@ -39,6 +39,12 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
                                __RequestVerificationToken=token(page("Account/Login"))))
     rendered=page(path)
     assert marker in rendered, (account,path,re.findall(r'role="status">([^<]+)',rendered),re.findall(r'<h1.*?>(.*?)</h1>',rendered))
+    if account == "seller":
+        assert 'class="shop-tools"' in rendered and 'data-metric="revenue"' in rendered
+        assert 'data-metric="units"' in rendered and 'id="shop-products"' in rendered
+        daily = re.findall(r'data-day="([0-9-]+)" data-units="([0-9]+)" data-revenue="([0-9.]+)"',rendered)
+        assert len(daily)==30 and daily==sorted(daily)
+        assert any(int(units)>0 and float(revenue)>0 for _,units,revenue in daily)
     for route,expected in {"admin":[("Index?scope=settings","Platform settings"),("Index?scope=categories","New category"),("Report?scope=admin","Sales report")],
                            "buyer":[("Index?scope=inbox","Notifications"),("Returns?scope=buyer","Returns and disputes")],
                            "seller":[("Index?scope=seller","Shop vouchers"),("Report?scope=seller","Sales report")]}[account]:
