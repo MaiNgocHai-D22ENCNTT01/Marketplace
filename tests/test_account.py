@@ -71,8 +71,13 @@ try:
     raise AssertionError("Missing antiforgery accepted")
 except HTTPError as e:
     assert e.code == 400
+assert 'id="photo-file"' in profile and 'Upload new photo' in profile
+assert 'name="Gender"' in profile and 'Prefer not to say' in profile
+assert 'readonly type="email"' in profile and 'type="reset">Cancel' in profile
 updated = page("/Account/UpdateProfile", dict(FullName="An Updated", PhoneNumber="0987654321",
+    Gender="Other", BirthDate="2000-02-14",
     __RequestVerificationToken=token(profile)))
+assert 'value="2000-02-14"' in updated and 'selected="selected">Other' in updated
 assert "An Updated" in updated and "Changes saved" in updated
 page("/Account/AddAddress", dict(RecipientName="Web Receiver", Phone="0901234567", Province="Hà Nội",
     District="Cầu Giấy", Ward="Dịch Vọng", DetailAddress="99 Web Street", IsDefault="true",

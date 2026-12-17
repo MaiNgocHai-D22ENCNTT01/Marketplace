@@ -1,33 +1,81 @@
 @model AccountProfileModel
-@{ ViewData["Title"] = "My account"; }
-<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
-<div class="account-page">
-<aside class="panel account-sidebar">
-<div class="account-identity"><span class="account-avatar">@(string.IsNullOrWhiteSpace(Model.Profile.FullName) ? "?" : System.Globalization.StringInfo.GetNextTextElement(Model.Profile.FullName.Trim()).ToUpperInvariant())</span><div><small>Account for</small><strong>@Model.Profile.FullName</strong></div></div>
-<nav aria-label="Account settings">
-<a asp-action="Profile" asp-route-tab="profile" class="@(Model.Tab == "profile" ? "active" : "")"><i class="bi bi-person"></i> My profile</a>
-<a asp-action="Profile" asp-route-tab="addresses" class="@(Model.Tab == "addresses" ? "active" : "")"><i class="bi bi-geo-alt"></i> Shipping addresses</a>
-<a asp-action="Profile" asp-route-tab="password" class="@(Model.Tab == "password" ? "active" : "")"><i class="bi bi-shield-lock"></i> Change password</a>
-<a asp-controller="Orders" asp-action="Index"><i class="bi bi-bag"></i> My orders</a>
-<a asp-controller="Wishlists" asp-action="Index"><i class="bi bi-heart"></i> Wishlist</a>
-</nav></aside>
-<section class="panel account-content">
-@if (TempData["AccountError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
-@if (TempData["AccountSuccess"] is string success) { <div class="alert alert-success" role="status">@success</div> }
-@if (Model.Tab == "profile") {
-<h1>My profile</h1><p class="text-muted">Manage your personal information.</p>
-<form asp-action="UpdateProfile" enctype="multipart/form-data" method="post" class="form-stack account-form">
-<label>Full name<input class="form-control" name="FullName" value="@Model.Profile.FullName" required maxlength="255" autocomplete="name" /></label>
-<label>Email<input class="form-control" value="@Model.Profile.Email" readonly type="email" /></label>
-<label>Phone number<input class="form-control" name="PhoneNumber" value="@Model.Profile.PhoneNumber" type="tel" maxlength="20" autocomplete="tel" /></label>
-@if(Model.Profile.AvatarUrl!=null){<img src="@Model.Profile.AvatarUrl" alt="Profile photo" style="width:96px;height:96px;object-fit:cover;border-radius:50%"/>}
-<label>Profile photo · JPEG or PNG, up to 2 MB<input class="form-control" type="file" accept="image/jpeg,image/png" name="photo"/></label>
-<label>Date of birth<input class="form-control" name="BirthDate" type="date" value="@Model.Profile.BirthDate?.ToString("yyyy-MM-dd")"/></label>
-<label>Gender<input class="form-control" name="Gender" value="@Model.Profile.Gender" maxlength="30"/></label>
-<div>Roles <div class="mt-2">@foreach (var role in Model.Profile.Roles) { <span class="badge text-bg-light me-1">@role</span> }</div></div>
-<p class="text-muted">Member since @Model.Profile.CreatedAt.ToString("MMM d, yyyy")</p>
-<button class="btn btn-primary">Save changes</button></form>
+@{
+    ViewData["Title"] = Model.Tab switch { "addresses" => "Shipping addresses", "password" => "Change password", _ => "My profile" };
+    var user = Model.Profile;
+    var initial = string.IsNullOrWhiteSpace(user.FullName) ? "?" : System.Globalization.StringInfo.GetNextTextElement(user.FullName.Trim()).ToUpperInvariant();
+    var genders = new[]{"Male","Female","Other","Prefer not to say"};
+    var settings = new[] {
+        ("profile", "User", "My profile"),
+        ("addresses", "MapPin", "Shipping addresses"),
+        ("password", "Key", "Change password")
+    };
 }
+<link rel="stylesheet" href="~/css/profile-tailwind.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+<partial name="_ProfileIcons" />
+<div class="account-page tw-grid tw-items-start tw-gap-6 lg:tw-grid-cols-[264px_minmax(0,1fr)]">
+    <aside class="account-sidebar tw-min-w-0">
+        <div class="account-identity tw-px-3 tw-pb-5">
+            <span class="tw-text-sm tw-text-slate-500">Account for</span>
+            <strong id="account-name" class="tw-mt-1 tw-block tw-text-xl tw-font-bold tw-tracking-tight">@user.FullName</strong>
+            <div class="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2">
+                @foreach (var role in user.Roles) {
+                    <span class="role-chip tw-inline-flex tw-items-center tw-gap-1 tw-rounded-full tw-bg-violet-100 tw-px-2.5 tw-py-1 tw-text-xs tw-font-semibold tw-text-violet-800">
+                        <svg aria-hidden="true"><use href="#profile-CheckBadge"/></svg>@role
+                    </span>
+                }
+            </div>
+            <span class="tw-mt-2 tw-block tw-text-sm tw-text-slate-500">Member since @user.CreatedAt.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)</span>
+        </div>
+        <nav aria-label="Account settings" class="tw-grid tw-gap-1">
+            @foreach(var (tab, icon, title) in settings) {
+                <a asp-action="Profile" asp-route-tab="@tab" aria-current="@(Model.Tab==tab ? "page" : null)">
+                    <svg aria-hidden="true"><use href="#profile-@icon"/></svg>@title
+                </a>
+            }
+            <a asp-controller="Orders" asp-action="Index"><svg aria-hidden="true"><use href="#profile-ShoppingBag"/></svg>My orders</a>
+            <a asp-controller="Wishlists" asp-action="Index"><svg aria-hidden="true"><use href="#profile-Heart"/></svg>Wishlist</a>
+        </nav>
+    </aside>
+    <section class="account-content tw-min-w-0 tw-rounded-xl tw-bg-white tw-shadow-sm">
+        @if (TempData["AccountError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+        @if (TempData["AccountSuccess"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+        @if (Model.Tab == "profile") {
+            <h1 class="tw-mb-1 tw-text-2xl tw-font-bold">My profile</h1>
+            <p class="tw-m-0 tw-text-sm tw-text-slate-500">Manage your personal information and profile photo.</p>
+            <form id="profile-form" asp-action="UpdateProfile" enctype="multipart/form-data" method="post">
+                <div class="photo-row tw-flex tw-items-center tw-gap-5 tw-py-7">
+                    <div class="photo-circle tw-relative tw-grid tw-shrink-0 tw-place-items-center tw-overflow-hidden tw-rounded-full">
+                        <span aria-hidden="true" id="photo-initial">@initial</span>
+                        <img id="profile-photo" src="@user.AvatarUrl" hidden="@(string.IsNullOrWhiteSpace(user.AvatarUrl))" alt="Profile photo" class="tw-absolute tw-inset-0 tw-h-full tw-w-full tw-object-cover"/>
+                    </div>
+                    <div>
+                        <input class="tw-sr-only" id="photo-file" type="file" accept="image/jpeg,image/png" name="photo" aria-describedby="photo-help photo-error"/>
+                        <label class="photo-button" for="photo-file"><svg aria-hidden="true"><use href="#profile-ArrowUpTray"/></svg>Upload new photo</label>
+                        <div id="photo-help" class="tw-mt-2 tw-text-xs tw-text-slate-500">JPEG or PNG, up to 2 MB</div>
+                        <div id="photo-error" class="tw-text-sm tw-text-red-700" role="alert"></div>
+                    </div>
+                </div>
+                <div class="profile-fields tw-grid tw-gap-x-6 tw-gap-y-5 sm:tw-grid-cols-2">
+                    <label>Full name<input class="profile-control" name="FullName" value="@user.FullName" required maxlength="255" autocomplete="name" /></label>
+                    <label>Phone number<input class="profile-control" name="PhoneNumber" value="@user.PhoneNumber" type="tel" placeholder="+84..." maxlength="20" autocomplete="tel" /></label>
+                    <label>Email<span class="field-icon"><input class="profile-control" value="@user.Email" readonly type="email" autocomplete="email" /><svg aria-hidden="true"><use href="#profile-LockClosed"/></svg></span></label>
+                    <label>Date of birth<input class="profile-control" name="BirthDate" type="date" lang="en-US" value="@user.BirthDate?.ToString("yyyy-MM-dd")" max="@DateTime.UtcNow.ToString("yyyy-MM-dd")" autocomplete="bday" /></label>
+                    <label>Gender<span class="field-icon"><select class="profile-control" name="Gender">
+                        @if(!string.IsNullOrWhiteSpace(user.Gender) && !genders.Contains(user.Gender,StringComparer.OrdinalIgnoreCase)){
+                            <option selected hidden value="@user.Gender">Other</option>
+                        }
+                        @foreach(var option in genders){
+                            <option selected="@(string.Equals(user.Gender,option,StringComparison.OrdinalIgnoreCase) || (option=="Prefer not to say" && string.IsNullOrWhiteSpace(user.Gender)))">@option</option>
+                        }
+                    </select><svg aria-hidden="true"><use href="#profile-ChevronDown"/></svg></span></label>
+                </div>
+                <div class="profile-actions tw-mt-8 tw-flex tw-justify-end tw-gap-3 tw-pt-6">
+                    <button type="reset">Cancel</button>
+                    <button type="submit" class="tw-bg-[#5B21B6] hover:tw-bg-violet-900">Save changes</button>
+                </div>
+            </form>
+        }
 else if (Model.Tab == "addresses") {
 <div class="account-heading"><h1>Shipping addresses</h1><button type="button" id="add-address" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add address</button></div>
 @if (Model.Addresses.Count == 0) { <p class="empty">You have no saved addresses. Add your first shipping address.</p> }

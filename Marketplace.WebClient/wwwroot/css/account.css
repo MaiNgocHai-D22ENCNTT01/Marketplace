@@ -1,1 +1,73 @@
-body{background:#F5F5FA}.account-page{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}.account-sidebar,.account-content{background:#fff;border-radius:18px;padding:24px}.account-identity{display:flex;align-items:center;gap:12px;padding-bottom:22px;overflow-wrap:anywhere}.account-identity strong,.account-identity small{display:block}.account-avatar{width:48px;height:48px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#e9e8ff;color:#5546d3;font-size:22px;font-weight:700}.account-sidebar nav{display:grid;gap:8px}.account-sidebar nav a{padding:12px;border-radius:10px;color:#555;text-decoration:none;transition:background .18s,color .18s}.account-sidebar nav a.active,.account-sidebar nav a:hover{background:#eeecff;color:#5546d3}.account-sidebar i{margin-right:8px}.account-content{min-height:460px;animation:account-in .2s ease-out}.account-content h1{font-size:24px}.account-form{max-width:540px}.account-heading,.address-actions{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.address-card{border:1px solid #e5e5ef;border-radius:12px;padding:20px;margin-top:18px;overflow-wrap:anywhere}.address-card p{margin:10px 0}.address-actions{justify-content:flex-start}#address-dialog{width:min(560px,calc(100% - 24px));max-height:90vh;border:0;border-radius:18px;padding:24px}#address-dialog::backdrop{background:#15152d80}@keyframes account-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}@media(max-width:760px){.account-page{grid-template-columns:1fr}.account-sidebar,.account-content{padding:18px}.account-content{min-height:0}}@media(prefers-reduced-motion:reduce){.account-content{animation:none}.account-sidebar nav a{transition:none}}
+body:has(.account-page) { background:#F8FAFC }
+.account-page {
+    --purple:#5B21B6;
+    width:min(100%,1100px);
+    margin:clamp(6px,2vw,26px) auto;
+    color:#172033;
+    line-height:1.5;
+}
+.account-page svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0 }
+.account-identity { overflow-wrap:anywhere; border-bottom:1px solid #e2e8f0; margin-bottom:16px }
+.account-identity .role-chip svg { width:15px; height:15px }
+.account-sidebar { padding:12px 8px }
+.account-sidebar nav a {
+    display:flex; gap:12px; align-items:center; color:#475569; font-size:14px; font-weight:500;
+    padding:13px 14px; border-radius:10px; text-decoration:none; transition:background .15s;
+}
+.account-sidebar nav a:hover { color:var(--purple); background:#f2effb }
+.account-sidebar nav a[aria-current] { color:var(--purple); background:#ede9fe; font-weight:650 }
+.account-content { border:1px solid #e2e8f0; padding:clamp(22px,3vw,36px); box-shadow:0 3px 12px #0f172a06,0 1px 2px #0f172a04 }
+.account-content h1 { letter-spacing:-.035em; color:#101828 }
+.photo-row { border-bottom:1px solid #edf0f5; margin-bottom:24px }
+.photo-circle {
+    width:96px; height:96px; color:var(--purple); background:linear-gradient(140deg,#f3efff,#e4dbff);
+    font-size:38px; font-weight:650; box-shadow:0 0 0 3px white,0 0 0 4px #ede9fe
+}
+.profile-actions { border-top:1px solid #e5eaf1 }
+.profile-actions button,.photo-button {
+    display:inline-flex; align-items:center; justify-content:center; gap:9px; cursor:pointer;
+    color:#344054; border:1px solid #cfd6e2; background:#fff; padding:10px 18px; font:inherit;
+    font-size:14px; line-height:20px; font-weight:600; border-radius:9px; box-shadow:0 1px 2px #1018280a;
+}
+.photo-button { color:var(--purple); border-color:#ddd4f7; padding:10px 15px }
+.photo-button svg { width:18px; height:18px }
+.profile-actions button:hover,.photo-button:hover { background:#f8fafc }
+.profile-actions [type=submit] { background:var(--purple); color:white; border-color:var(--purple) }
+.profile-actions [type=submit]:hover { background:#4c1d95 }
+.profile-fields label { display:block; min-width:0; color:#344054; font-size:14px; font-weight:600 }
+.profile-control {
+    display:block; width:100%; min-width:0; max-width:100%; height:46px; margin-top:7px;
+    padding:0 13px; border-radius:9px; border:1px solid #d4dce6; color:#172033; background:white;
+    font:inherit; font-size:15px; font-weight:400; box-shadow:0 1px 2px #10182805;
+}
+.profile-control::placeholder { color:#8995a8 }
+.profile-control[readonly] { background:#f8fafc; color:#64748b }
+.profile-control:focus,.photo-row input:focus-visible + label { outline:none; border-color:#8b5cf6; box-shadow:0 0 0 3px #ede9fe }
+.field-icon { display:block; position:relative }
+.field-icon .profile-control { padding-right:40px; appearance:none }
+.field-icon svg { position:absolute; right:14px; width:18px; height:18px; top:50%; transform:translateY(-50%); pointer-events:none; color:#64748b }
+.account-form { max-width:540px }
+@media(max-width:1023px) {
+    .account-sidebar { padding:0 }
+    .account-identity { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; border:none; margin:0; padding-bottom:12px }
+    .account-identity>* { margin-top:0 }
+    .account-sidebar nav { display:flex; overflow-x:auto; scrollbar-width:thin; padding-bottom:4px }
+    .account-sidebar nav a { flex-shrink:0; padding:11px 12px; gap:7px }
+}
+@media(max-width:639px) {
+    .account-page { gap:12px }
+    .account-content { padding:20px 16px }
+    .account-identity { padding-inline:4px }
+    .account-identity>span:last-child { width:100%; font-size:13px }
+    .photo-circle { width:74px; height:74px; font-size:30px }
+    .photo-row { gap:14px; padding-block:22px }
+    .photo-button { padding:10px; font-size:13px; gap:6px }
+    .profile-control { font-size:16px }
+    .profile-actions button { padding:11px 14px }
+}
+@media(max-width:360px) {
+    .photo-circle { width:60px; height:60px }
+    .photo-row { gap:10px }
+    .photo-button { padding-inline:7px }
+}
+.account-heading,.address-actions{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.address-card{border:1px solid #e5e5ef;border-radius:12px;padding:20px;margin-top:18px;overflow-wrap:anywhere}.address-card p{margin:10px 0}.address-actions{justify-content:flex-start}#address-dialog{width:min(560px,calc(100% - 24px));max-height:90vh;border:0;border-radius:18px;padding:24px}#address-dialog::backdrop{background:#15152d80}
