@@ -1,4 +1,5 @@
 using System.Net;
+using Marketplace.Application.Chat;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -58,6 +59,14 @@ public sealed class ShopApi(IHttpClientFactory clients, IHttpContextAccessor acc
         using var response = await client.PostAsJsonAsync("api/auth/login", input, ct);
         await Check(response, ct);
         return (await response.Content.ReadFromJsonAsync<LoginResult>(ct))!;
+    }
+
+    public async Task<ChatEntry> SendChat(SendChat message, CancellationToken ct)
+    {
+        using var client = Client();
+        using var response = await client.PostAsJsonAsync("api/chat/send", message, ct);
+        await Check(response, ct);
+        return (await response.Content.ReadFromJsonAsync<ChatEntry>(ct))!;
     }
 
     public async Task Post<T>(string path, T body, CancellationToken ct)

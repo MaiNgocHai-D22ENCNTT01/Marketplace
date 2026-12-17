@@ -36,7 +36,8 @@ def run():
         subprocess.run([pg("pg_ctl"), "-D", cluster, "-l", directory / "postgres.log",
                         "-o", f"-h 127.0.0.1 -p {pg_port}", "-w", "start"], check=True)
         stack.callback(subprocess.run, [pg("pg_ctl"), "-D", cluster, "-m", "fast", "-w", "stop"])
-        env = dict(os.environ, ASPNETCORE_ENVIRONMENT="Development", SeedDemoData="true",
+        env = dict(os.environ, WEBSITE_INSTANCE_ID="isolated", HOME=tmp, LOCALAPPDATA=tmp,
+                   ASPNETCORE_ENVIRONMENT="Development", SeedDemoData="true",
                    ConnectionStrings__Marketplace=f"Host=127.0.0.1;Port={pg_port};Database=postgres;Username=postgres;Password={password}")
         def app(name, *args):
             folder = ROOT / ("Marketplace." + name)
@@ -48,7 +49,7 @@ def run():
         def start(name, ready):
             url = f"http://127.0.0.1:{free_port()}"
             command, cwd = app(name, "--urls", url)
-            log = stack.enter_context((directory / (name + ".log")).open("w+", encoding="utf-8"))
+            log = stack.enter_context((directory / (name + ".log")).open("w+", encoding="utf-8", errors="replace"))
             process = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
             def stop():
                 if process.poll() is None:
@@ -74,7 +75,7 @@ def run():
             env["AiBaseUrl"] = f"http://127.0.0.1:{ai_port}"
             env["MARKETPLACE_AI_DSN"] = f"host=127.0.0.1 port={pg_port} dbname=postgres user=postgres password={password}"
             env["MARKETPLACE_TEST_API"] = start("WebAPI", "/api/status")
-            log = stack.enter_context((directory / "ai.log").open("w+", encoding="utf-8"))
+            log = stack.enter_context((directory / "ai.log").open("w+", encoding="utf-8", errors="replace"))
             ai = subprocess.Popen([sys.executable,"-m","uvicorn","main:app","--port",str(ai_port)],
                                   cwd=ROOT/"Marketplace.AIService",env=env,stdout=log,stderr=subprocess.STDOUT)
             def stop_ai():
@@ -99,8 +100,10 @@ def run():
         if "--threshold" in sys.argv:
             check_threshold(stub, env)
             return
-        if "--chat" in sys.argv:
+        if "--chat" in sys.argv or "--chat-only" in sys.argv:
             subprocess.run([sys.executable, str(ROOT / "tests/test_chat.py")], env=env, check=True)
+            if "--chat-only" in sys.argv:
+                return
         if with_ai:
             test = [sys.executable, str(ROOT / "tests/test_ai.py")]
             subprocess.run(test + ["--online"], env=env, check=True)

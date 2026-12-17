@@ -7,7 +7,7 @@
 else { <i class="bi bi-image"></i> }</div>
 <section><small>@Model.Product.Category</small><h1>@Model.Product.Name</h1><p><a asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id"><i class="bi bi-shop"></i> @Model.Shop.Name</a></p><p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p><p>@Model.Description</p>
 <a class="btn btn-outline-primary mb-3" asp-controller="Shops" asp-action="Detail" asp-route-id="@Model.Shop.Id">View shop</a>
-<a class="btn btn-outline-primary mb-3" asp-controller="Chat" asp-action="Index" asp-route-shopId="@Model.Shop.Id" asp-route-productId="@Model.Product.Id" asp-route-shopName="@Model.Shop.Name">Message shop</a>
+<a class="btn btn-primary mb-3" asp-controller="Chat" asp-action="Index" asp-route-shopId="@Model.Shop.Id" asp-route-productId="@Model.Product.Id" asp-route-shopName="@Model.Shop.Name"><i class="bi bi-chat-dots"></i> Chat with seller</a>
 <form asp-controller="Cart" asp-action="Add" method="post"><input type="hidden" name="productId" value="@Model.Product.Id" />
 <fieldset class="variants"><legend>Choose a variant</legend>
 @foreach (var v in Model.ProductVariants) {

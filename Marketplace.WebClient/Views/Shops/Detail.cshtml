@@ -20,6 +20,7 @@
     </div>
     <div class="shop-heading"><span class="shop-active"><i class="bi bi-check-circle-fill"></i> Active</span>
         <h1>@Model.ShopName</h1>
+        <a class="btn btn-light mt-2" asp-controller="Chat" asp-action="Index" asp-route-shopId="@Model.Id"><i class="bi bi-chat-dots"></i> Chat with seller</a>
         @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }
     </div>
     <dl class="shop-stats">

@@ -5,7 +5,7 @@
     const threads = $('threads'), messages = $('messages'), form = $('compose');
     let active = '', draftShop = config.shop, attachment = config.product, sending = false;
     let visible = new Map(), listVersion = 0, viewVersion = 0, more = false, retry;
-    let token, connected = false;
+    let connected = false;
     const setError = text => { $('chat-error').textContent = text; };
     const textNode = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 
@@ -14,21 +14,21 @@
         body.set('__RequestVerificationToken', form.elements.__RequestVerificationToken.value);
         const response = await fetch(config.token, { method: 'POST', body, cache: 'no-store' });
         if (!response.ok) throw new Error('Your session has expired. Sign in again.');
-        token = (await response.json()).token;
-        return token;
+        return (await response.json()).token;
     }
     async function api(path, data) {
-        const headers = { Authorization: 'Bearer ' + token };
+        const headers = {};
         const options = { headers, cache: 'no-store' };
         if (data !== undefined) {
             options.method = 'POST';
+            headers.RequestVerificationToken = form.elements.__RequestVerificationToken.value;
             headers['Content-Type'] = 'application/json';
             options.body = JSON.stringify(data);
         }
-        const response = await fetch(new URL('api/chat/' + path, base), options);
+        const response = await fetch(config.root + path, options);
         if (!response.ok) {
             if (response.status === 401) throw new Error('Your session has expired. Sign in again.');
-            throw new Error(response.status === 400 ? (await response.text()).slice(0, 200) : 'Could not load or send messages.');
+            throw new Error(response.status === 400 ? 'Check the product and recipient before sending.' : 'Could not load or send messages.');
         }
         return response.status === 204 ? null : response.json();
     }
@@ -155,37 +155,47 @@
             detach();
             retry = null;
             $('content').value = '';
-            await list();
+            await refresh();
         } catch (e) { setError(e.message); }
         finally { sending = false; $('send').disabled = $('content').disabled = false; }
     };
 
-    const hub = new signalR.HubConnectionBuilder().withUrl(new URL('hubs/chat', base).href, {
+    const fallback = () => {
+        connected = false;
+        $('connection').textContent = 'Checking for new messages every 5 seconds.';
+    };
+    const hub = window.signalR && new signalR.HubConnectionBuilder().withUrl(new URL('hubs/chat', base).href, {
         accessTokenFactory: getToken, withCredentials: false
     }).withAutomaticReconnect().build();
-    hub.on('MessageReceived', () => refresh().catch(e => setError(e.message)));
-    hub.onreconnecting(() => { connected = false; $('connection').textContent = 'Reconnecting…'; });
+    hub?.on('MessageReceived', () => refresh().catch(e => setError(e.message)));
+    hub?.onreconnecting(fallback);
     function online() {
         connected = true;
         $('connection').textContent = 'Online';
         refresh().catch(e => setError(e.message));
     }
-    hub.onreconnected(online);
-    hub.onclose(() => { connected = false; $('connection').textContent = 'Reconnecting…'; });
+    hub?.onreconnected(online);
+    hub?.onclose(fallback);
     async function start() {
-        if (hub.state !== signalR.HubConnectionState.Disconnected) return;
+        if (!hub || hub.state !== signalR.HubConnectionState.Disconnected) return;
         try { await hub.start(); online(); }
-        catch { $('connection').textContent = 'Disconnected. Retrying…'; }
+        catch { fallback(); }
     }
-    async function init() {
-        await getToken();
-        if (draftShop) select('', config.shopName || 'Shops', true);
-        await refresh();
-        await start();
-        setInterval(() => { if (!connected && !document.hidden) start(); }, 5000);
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) refresh().catch(e => setError(e.message));
-        });
+    let refreshing = false;
+    async function sync() {
+        if (refreshing || sending) return;
+        refreshing = true;
+        try { await refresh(); }
+        catch (e) { setError(e.message); }
+        finally { refreshing = false; }
     }
-    init().catch(e => setError(e.message));
+    if (draftShop) select('', config.shopName || 'Shop', true);
+    fallback();
+    sync();
+    start();
+    setInterval(() => { if (!connected && !document.hidden) sync(); }, 5000);
+    setInterval(() => { if (!connected && !document.hidden) start(); }, 30000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) sync();
+    });
 })();

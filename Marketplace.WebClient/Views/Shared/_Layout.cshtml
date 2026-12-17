@@ -29,6 +29,9 @@
 <button type="button" id="visual-open" data-visual class="camera" aria-label="Search by image"><i class="bi bi-camera"></i> AI</button>
 <div id="search-suggestions" role="dialog" aria-label="Product suggestions" data-url="@Url.Action("Suggestions", "Products")" hidden></div></form>
 <div class="account-nav">
+@if (Api.HasRole("CUSTOMER") || Api.HasRole("SELLER")) {
+<a class="basket" asp-controller="Chat" asp-action="Index" aria-label="Open messages" title="Messages"><i class="bi bi-chat-dots"></i></a>
+}
 @if (!Api.SignedIn || Api.HasRole("CUSTOMER")) {
 <a class="basket" asp-controller="Cart" asp-action="Index" aria-label="Cart, @(count?.ToString() ?? "quantity unknown") items"><i class="bi bi-bag"></i><b>@(count?.ToString() ?? "–")</b></a>
 }

@@ -3,11 +3,12 @@
 @{
     ViewData["Title"] = "Messages";
     var product = ViewData["Product"] as ProductSummary;
-    var service = Configuration["ChatPublicApiUrl"] ?? Configuration["ApiBaseUrl"];
+    var service = Configuration["ChatPublicApiUrl"];
+    if (string.IsNullOrWhiteSpace(service)) service = Configuration["ApiBaseUrl"];
 }
 <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
 <h1>Messages</h1>
-<div id="chat" data-api="@service" data-token="@Url.Action("Token")" data-detail="@Url.Action("Detail", "Products")"
+<div id="chat" data-api="@service" data-root="@Url.Content("~/Chat/data/")" data-token="@Url.Action("Token")" data-detail="@Url.Action("Detail", "Products")"
      data-shop="@ViewData["ShopId"]" data-shop-name="@ViewData["ShopName"]" data-product="@product?.Id">
     <aside aria-label="Conversation list"><h2>Conversations</h2><div id="threads"></div></aside>
     <section aria-labelledby="peer">
