@@ -1,0 +1,39 @@
+@model (PurchasedItem Item, string Status)
+@inject IConfiguration Configuration
+@{
+    var item=Model.Item;
+    var name=EnglishCatalog.Display(item.ProductName);
+    var sku=item.Variant.TryGetProperty("sku",out var key)?key.GetString():null;
+    var options=item.Variant.TryGetProperty("attributes",out var attributes) && attributes.ValueKind==System.Text.Json.JsonValueKind.Object
+        ? string.Join(" · ",attributes.EnumerateObject().Select(p=>EnglishCatalog.Display(p.Value.ToString()))) : "";
+    var link=item.ProductId.HasValue ? Url.Action("Detail","Products",new {id=item.ProductId}) : null;
+}
+<li class="purchase-line">
+    <div class="purchase-photo">
+        <i class="bi bi-box-seam" aria-hidden="true"></i>
+        @if(!string.IsNullOrWhiteSpace(item.ImageUrl) && Uri.TryCreate(new Uri(Configuration["ApiBaseUrl"]!),item.ImageUrl,out var image) && image.Scheme is "http" or "https"){
+            <img loading="lazy" src="@image" referrerpolicy="no-referrer" alt="" />
+        }
+    </div>
+    <div class="line-info">
+        @if(link!=null){<a href="@link">@name</a>}else{<strong>@name</strong>}
+        @if(options.Length>0){<small>@options</small>}
+        @if(item.Quantity == 1){<small>Qty 1</small>}else{<small>@item.UnitPrice.ToString("N0") ₫ × @item.Quantity</small>}
+        @if(!string.IsNullOrEmpty(sku)){<small class="line-sku">SKU @sku</small>}
+    </div>
+    <strong class="line-total">@((item.UnitPrice*item.Quantity).ToString("N0")) ₫</strong>
+    @if(Model.Status=="COMPLETED" && !item.Reviewed){
+        <button type="button" class="btn btn-outline-primary btn-sm review-order" data-review-item="@item.OrderItemId" data-product-name="@name"><i class="bi bi-star"></i>Review</button>
+    }
+    @if(item.Reviewed){<small class="line-reviewed"><i class="bi bi-check-circle"></i> Reviewed</small>}
+    @if(item.Editable && Model.Status=="COMPLETED"){
+        <details class="edit-rating"><summary>Edit once within 30 days</summary>
+            <form asp-action="EditReview" method="post" class="d-grid gap-2">
+                <input type="hidden" name="OrderItemId" value="@item.OrderItemId"/>
+                <label>Rating<select class="form-select" name="Rating">@for(int i=5;i>=1;i--){<option value="@i" selected="@(i==item.Stars)">@i @(i==1?"star":"stars")</option>}</select></label>
+                <label>Comment<textarea class="form-control" name="Comment" maxlength="1000">@item.Text</textarea></label>
+                <button class="btn btn-primary">Save final review</button>
+            </form>
+        </details>
+    }
+</li>

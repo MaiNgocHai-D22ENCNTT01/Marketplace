@@ -75,6 +75,11 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
         page(action, dict(hidden="true", page=1, __RequestVerificationToken=token(hidden)))
     if account == "buyer":
         orders = page("Orders")
+        assert 'id="order-query"' in orders and 'data-filter="shipping"' in orders
+        assert 'class="purchase-photo"' in orders and 'class="purchase-detail"' in orders
+        assert orders.count('name="DocumentNumber"') == 1
+        assert 'id="order-confirm"' in orders and 'data-group=' in orders
+        assert 'class="purchase-lines"' in orders and 'Order total' in orders
         assert 'name="comment" maxlength="1000"' in orders
         item = re.search(r'data-review-item="([^"]+)"', orders)[1]
         reviewed = page("Orders/Review", dict(orderItemId=item, rating=4, comment="á"*1000,

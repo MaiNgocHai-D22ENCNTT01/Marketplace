@@ -1,0 +1,12 @@
+@inject Marketplace.WebClient.Services.ShopApi Api
+@if (!Api.HasRole("SELLER")) {
+<details class="shop-enrollment"><summary><i class="bi bi-shop"></i> Open a shop</summary>
+<form method="post" asp-action="RegisterShop" enctype="multipart/form-data" class="my-2"><label>Shop name <input class="form-control" name="name" maxlength="150" required /></label>
+<label>Description <input class="form-control" name="description" maxlength="2000"/></label><label>Business type<select class="form-select" name="BusinessType"><option>Individual</option><option>Company</option></select></label>
+<label>Warehouse address<input name="Warehouse" class="form-control" maxlength="500" required/></label>
+<label>Identity or business registration number<input name="DocumentNumber" class="form-control" maxlength="50" required/></label>
+<label>Identity or license image · JPG/PNG up to 2 MB<input name="proof" class="form-control" type="file" accept="image/jpeg,image/png" required/></label>
+<label>Bank name and payout account<input name="Bank" class="form-control" required maxlength="300"/></label>
+<label><input type="checkbox" name="Accepted" value="true" required/> I accept the seller terms and confirm these details are accurate.</label>
+<button class="btn btn-outline-primary">Submit request</button></form></details>
+}

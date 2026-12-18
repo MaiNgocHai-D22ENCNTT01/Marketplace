@@ -188,12 +188,22 @@ public sealed class ShoppingService(AppDbContext db)
         var orders = await db.Orders.Where(o => o.OrderGroup.CustomerId == buyer)
             .AsSplitQuery().Include(o=>o.ReturnRefundRequests).Include(o => o.OrderGroup.Payment).Include(o => o.Shop).Include(o => o.OrderItems).ThenInclude(i => i.Review).OrderByDescending(o => o.CreatedAt)
             .ThenBy(o => o.Id).ToListAsync(ct);
+        // Fetch current thumbnails in one query. Keep names and prices from checkout.
+        var ids = orders.SelectMany(o => o.OrderItems).Select(i => i.VariantId).Distinct().ToArray();
+        var media = await db.ProductVariants.Where(v => ids.Contains(v.Id) &&
+                v.Product.Status == ProductStatus.ACTIVE && v.Product.Shop.Status == ShopStatus.ACTIVE)
+            .Select(v => new { v.Id, v.ProductId, Image = v.Product.ProductImages
+                .Where(p => p.VariantId == v.Id || p.VariantId == null)
+                .OrderByDescending(p => p.VariantId == v.Id).ThenByDescending(p => p.IsPrimary)
+                .ThenBy(p => p.Id).Select(p => p.ImageUrl).FirstOrDefault() })
+            .ToDictionaryAsync(v => v.Id,ct);
         return orders.Select(o => new PurchasedOrder(o.Id, o.OrderGroupId, new(o.ShopId, o.Shop.Name), o.CreatedAt,
             o.OrderStatus.ToString(), o.TotalAmount, JsonSerializer.Deserialize<ShippingAddress>(o.ShippingAddressSnapshot)!,
             o.OrderItems.OrderBy(i => i.Id).Select(i => new PurchasedItem(i.ProductNameSnapshot,
                 JsonSerializer.Deserialize<JsonElement>(i.VariantSnapshot), i.UnitPriceSnapshot, i.Quantity, i.Id, i.Review != null,
                     i.Review != null && i.Review.Status==ReviewStatus.ACTIVE && i.Review.CreatedAt>=DateTime.UtcNow.AddDays(-30)
-                    && !db.Entry(i.Review).Property<bool>("edited").CurrentValue,i.Review?.Rating??0,i.Review?.Comment)).ToList(), o.OrderGroup.Payment?.PaymentStatus.ToString() ?? "UNPAID", o.ShippingFee, o.DiscountAmount, db.Entry(o).Property<string?>("tracking").CurrentValue,
+                    && !db.Entry(i.Review).Property<bool>("edited").CurrentValue,i.Review?.Rating??0,i.Review?.Comment,
+                    media.GetValueOrDefault(i.VariantId)?.ProductId,media.GetValueOrDefault(i.VariantId)?.Image)).ToList(), o.OrderGroup.Payment?.PaymentStatus.ToString() ?? "UNPAID", o.ShippingFee, o.DiscountAmount, db.Entry(o).Property<string?>("tracking").CurrentValue,
                     o.OrderStatus==OrderStatus.DELIVERED && o.ReturnRefundRequests.Count==0 &&
                     db.Entry(o).Property<DateTime?>("delivered_at").CurrentValue?.AddDays(db.Entry(o).Property<int>("return_days").CurrentValue)>=DateTime.UtcNow)).ToList();
     }

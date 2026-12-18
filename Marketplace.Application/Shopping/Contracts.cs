@@ -33,7 +33,8 @@ public record CartResult(List<CartShop> Shops)
     public long Quantity => Shops.SelectMany(s => s.Items).Sum(i => (long)i.Quantity);
     public decimal Total => Shops.Sum(s => s.Total);
 }
-public record PurchasedItem(string ProductName, JsonElement Variant, decimal UnitPrice, int Quantity, Guid OrderItemId, bool Reviewed,bool Editable=false,int Stars=0,string? Text=null);
+public record PurchasedItem(string ProductName, JsonElement Variant, decimal UnitPrice, int Quantity, Guid OrderItemId, bool Reviewed,bool Editable=false,int Stars=0,string? Text=null,
+    Guid? ProductId=null, string? ImageUrl=null);
 public record PurchasedOrder(Guid Id, Guid OrderGroupId, ShopInfo Shop, DateTime CreatedAt,
     string Status, decimal Total, ShippingAddress ShippingAddress, List<PurchasedItem> Items, string Payment = "UNPAID", decimal ShippingFee = 0, decimal Discount = 0, string? Tracking = null,bool CanReturn=false);
 public record CheckoutResult(Guid OrderGroupId, decimal Total, int OrderCount);

@@ -1,0 +1,90 @@
+@model PurchasedOrder
+@{
+    var o=Model;
+    var (filter,status,icon)=o.Status switch {
+        "PENDING"=>("pending","Pending","clock"),
+        "CONFIRMED"=>("preparing","Confirmed","check-circle"),
+        "READY_FOR_PICKUP"=>("preparing","Ready for pickup","box-seam"),
+        "SHIPPING"=>("shipping","In transit","truck"),
+        "DELIVERED"=>("delivered","Delivered","house-check"),
+        "COMPLETED"=>("completed","Completed","check-circle"),
+        "CANCELLED"=>("cancelled","Cancelled","x-circle"),
+        "RETURN_REQUESTED"=>("returns","Return requested","arrow-return-left"),
+        "RETURNED"=>("returns","Returned","arrow-return-left"),
+        _=>("other",o.Status.Replace("_"," "),"bag")
+    };
+    string Label(string text) => System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.Replace("_"," ").ToLowerInvariant());
+    var method=o.ShippingAddress.Method switch { "COD"=>"Cash on delivery", "CREDIT_CARD"=>"Credit card", "MOMO"=>"MoMo", var value=>value };
+    var quantity=o.Items.Sum(i=>(long)i.Quantity);
+    var code=o.Id.ToString("N")[..8].ToUpperInvariant();
+}
+<article class="purchase" data-order="@o.Status" data-category="@filter" data-total="@o.Total.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-id="@o.Id" data-group="@o.OrderGroupId">
+    <header>
+        <div class="shop-identity">
+            <i class="bi bi-shop"></i>
+            <div>
+                <h2><a asp-controller="Shops" asp-action="Detail" asp-route-id="@o.Shop.Id">@o.Shop.Name</a></h2>
+                <small>#@code · <time datetime="@o.CreatedAt.ToString("s")">@o.CreatedAt.ToString("MMM d, yyyy")</time></small>
+            </div>
+        </div>
+        <span class="purchase-status"><i class="bi bi-@icon"></i>@status</span>
+    </header>
+    <ul class="purchase-lines">
+        @foreach(var item in o.Items){<partial name="_PurchasedItem" model="(item,o.Status)"/>}
+    </ul>
+    <div class="purchase-sum">
+        <span>@quantity @(quantity==1?"item":"items") · @method</span>
+        <div>Order total <strong>@o.Total.ToString("N0") ₫</strong></div>
+    </div>
+    @if(!string.IsNullOrWhiteSpace(o.Tracking)){
+        <div class="tracking-code"><i class="bi bi-truck"></i> Tracking <strong>@o.Tracking</strong></div>
+    }
+    <details class="purchase-detail">
+        <summary>Order details <i class="bi bi-chevron-down"></i></summary>
+        <div class="purchase-data">
+            <div>
+                <h3>Delivery information</h3>
+                <p>@o.ShippingAddress.RecipientName · @o.ShippingAddress.Phone<br/>@o.ShippingAddress.DetailAddress</p>
+                <p>@Label(o.ShippingAddress.Delivery) shipping</p>
+                @if(o.Status=="COMPLETED" || (o.Status=="DELIVERED" && !o.CanReturn)){<small>For warranty issues, contact the shop.</small>}
+            </div>
+            <div>
+                <h3>Payment summary</h3>
+                <dl>
+                    <dt>Subtotal</dt><dd>@o.Items.Sum(i=>i.UnitPrice*i.Quantity).ToString("N0") ₫</dd>
+                    <dt>Shipping</dt><dd>@o.ShippingFee.ToString("N0") ₫</dd>
+                    <dt>Discount</dt><dd>@(o.Discount>0?"−":"")@o.Discount.ToString("N0") ₫</dd>
+                    <dt>Payment status</dt><dd>@Label(o.Payment)</dd>
+                </dl>
+            </div>
+            <div class="purchase-ids">
+                <span>Order ID <code>@o.Id</code> <button type="button" class="bare copy-order" aria-label="Copy order ID" hidden><i class="bi bi-copy"></i></button></span>
+                <span>Order group <code>@o.OrderGroupId</code></span>
+                <span>Placed @o.CreatedAt.ToString("MMM d, yyyy HH:mm") UTC</span>
+            </div>
+        </div>
+    </details>
+    <div class="purchase-actions">
+        <a class="btn btn-outline-primary" asp-controller="Chat" asp-action="Index" asp-route-shopId="@o.Shop.Id" asp-route-shopName="@o.Shop.Name"><i class="bi bi-chat-dots"></i> Message shop</a>
+        @if(o.Status=="PENDING"){
+            <form method="post" asp-action="Cancel" asp-route-id="@o.Id" data-decision="cancel">
+                <select class="form-select" name="reason" aria-label="Cancellation reason"><option>Changed my mind</option><option>Wrong address</option><option>Wrong variant</option><option>Other</option></select>
+                <button class="btn btn-outline-danger">Cancel order</button>
+            </form>
+        }
+        @if(o.Status is "SHIPPING" or "DELIVERED"){
+            <form method="post" asp-action="Confirm" asp-route-id="@o.Id" data-decision="receive">
+                <button class="btn btn-primary">Confirm delivery</button>
+            </form>
+        }
+    </div>
+    @if(o.CanReturn){
+        <details class="order-return"><summary><i class="bi bi-arrow-return-left"></i> Request a return</summary>
+            <form asp-controller="Operations" asp-action="Open" asp-route-id="@o.Id" enctype="multipart/form-data" method="post" class="d-grid gap-3">
+                <label>Reason<textarea name="reason" maxlength="500" required class="form-control"></textarea></label>
+                <label>Evidence · JPEG or PNG, up to 200 KB<input class="form-control" type="file" name="image" accept="image/jpeg,image/png" required/></label>
+                <button class="btn btn-primary">Submit return request</button>
+            </form>
+        </details>
+    }
+</article>
