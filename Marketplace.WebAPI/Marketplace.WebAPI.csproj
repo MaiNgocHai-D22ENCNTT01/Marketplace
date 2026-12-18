@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Seed/EnglishDemo.sql" />
+    <EmbeddedResource Include="Seed/ReviewableOrder.sql" />
     <EmbeddedResource Include="Seed/ExpandCatalog.sql" />
     <EmbeddedResource Include="Seed/AdditionalProducts.json.gz" />
     <Compile Include="../deploy/CloudHttp.cs" Link="CloudHttp.cs" />

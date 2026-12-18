@@ -50,15 +50,7 @@ public static partial class DataSeeder
         // Serialize simultaneous API startups until commit or rollback.
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(632810119)", ct);
         // Translate legacy fixtures before the seeder skips existing records.
-        await using (var sql = typeof(DataSeeder).Assembly.GetManifestResourceStream("Marketplace.WebAPI.Seed.EnglishDemo.sql")
-            ?? throw new InvalidOperationException("Missing demo translations."))
-        using (var reader = new StreamReader(sql))
-        await using (var command = db.Database.GetDbConnection().CreateCommand())
-        {
-            command.Transaction = transaction.GetDbTransaction();
-            command.CommandText = await reader.ReadToEndAsync(ct);
-            await command.ExecuteNonQueryAsync(ct);
-        }
+        await ExecuteFixture("EnglishDemo.sql");
         await AddCatalogBatchAsync(db, ct);
         if (createDemoData)
         {
@@ -66,7 +58,19 @@ public static partial class DataSeeder
             await SeedReviews(db, ct);
             await SeedFlashSale(db, ct);
         }
+        await ExecuteFixture("ReviewableOrder.sql");
         await transaction.CommitAsync(ct);
+
+        async Task ExecuteFixture(string file)
+        {
+            using var reader = new StreamReader(typeof(DataSeeder).Assembly
+                .GetManifestResourceStream("Marketplace.WebAPI.Seed." + file)
+                ?? throw new InvalidOperationException($"Missing fixture {file}"));
+            await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.Transaction = transaction.GetDbTransaction();
+            command.CommandText = await reader.ReadToEndAsync(ct);
+            await command.ExecuteNonQueryAsync(ct);
+        }
     }
 
     private static async Task AddCatalogBatchAsync(AppDbContext db, CancellationToken ct)
