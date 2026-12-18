@@ -22,17 +22,23 @@ public sealed partial class AuthController(AppDbContext db, AuthTokens tokens, I
             return BadRequest("Use at least eight characters including letters and numbers.");
         if (MailReady && !await Consume(email,"register",input.Code,ct)) return Conflict("Enter a valid verification code.");
         if (!MailReady && !env.IsDevelopment()) return StatusCode(503,"Configure email verification before opening registration.");
-        var customer = new User { Email = email, FullName = input.FullName.Trim(), Cart = new Cart() };
-        customer.PasswordHash = new PasswordHasher<User>().HashPassword(customer, input.Password);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.ExecuteSqlRawAsync("INSERT INTO roles (name) VALUES ('CUSTOMER') ON CONFLICT (name) DO NOTHING", ct);
-        var role = await db.Roles.SingleAsync(r => r.Name == RoleName.CUSTOMER, ct);
-        customer.UserRoles.Add(new UserRole { Role = role });
-        db.Users.Add(customer);
+        var customer = await AddCustomer(email, input.FullName.Trim(), input.Password, ct);
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
         catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         { return Conflict("This email is already registered."); }
         return StatusCode(201, new { userId = customer.Id });
+    }
+
+    private async Task<User> AddCustomer(string email, string name, string password, CancellationToken ct)
+    {
+        var customer = new User { Email = email, FullName = name, Cart = new Cart() };
+        customer.PasswordHash = new PasswordHasher<User>().HashPassword(customer, password);
+        await db.Database.ExecuteSqlRawAsync("INSERT INTO roles (name) VALUES ('CUSTOMER') ON CONFLICT (name) DO NOTHING", ct);
+        var role = await db.Roles.SingleAsync(r => r.Name == RoleName.CUSTOMER, ct);
+        customer.UserRoles.Add(new UserRole { Role = role });
+        db.Users.Add(customer);
+        return customer;
     }
 
     [HttpPost("login")]

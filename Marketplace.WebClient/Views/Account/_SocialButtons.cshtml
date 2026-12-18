@@ -1,0 +1,21 @@
+@model bool
+@{
+    var providers = ViewBag.Providers as Marketplace.Application.Accounts.SocialProvider[] ?? [];
+}
+@if (providers.Length > 0) {
+    @if (Model) {
+        <h2 class="h5 mt-4">Connected accounts</h2>
+        <p>Connect a sign-in method using your Marketplace email. To set your first password, use <a asp-action="Reset">password recovery</a>.</p>
+    }
+    <form class="social-buttons" asp-action="Social" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <input type="hidden" name="link" value="@(Model ? "true" : "false")" />
+        @foreach (var provider in providers) {
+            <button type="submit" name="provider" value="@provider.Name">
+                <i class="bi @(provider.Name == "Google" ? "bi-google" : "bi-facebook")" aria-hidden="true"></i>
+                @(Model ? "Connect" : "Continue with") @provider.Name
+            </button>
+        }
+    </form>
+    @if (!Model) { <div class="signin-divider">or sign in with email</div> }
+}

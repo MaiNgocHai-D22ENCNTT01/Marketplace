@@ -61,10 +61,10 @@ public sealed class ShopApi(IHttpClientFactory clients, IHttpContextAccessor acc
         return (await response.Content.ReadFromJsonAsync<CheckoutResult>(ct))!;
     }
 
-    public async Task<LoginResult> Login(LoginRequest input, CancellationToken ct)
+    public async Task<LoginResult> Authenticate(string path, object input, CancellationToken ct)
     {
         using var client = Client();
-        using var response = await client.PostAsJsonAsync("api/auth/login", input, ct);
+        using var response = await client.PostAsJsonAsync(path, input, ct);
         await Check(response, ct);
         return (await response.Content.ReadFromJsonAsync<LoginResult>(ct))!;
     }

@@ -4,7 +4,7 @@ Ngày 17/12/2026. Đối chiếu danh sách Bảng 2.2, 25 bảng trong Đặc t
 
 | UC | Đã có hoặc đã bổ sung | Cần xác minh hoặc còn thiếu |
 |---|---|---|
-| UC01 · Đăng ký và đăng nhập | Đăng ký, tự đăng nhập, đăng xuất, giới hạn đăng nhập sai, OTP email khi có SMTP | Gửi OTP thật, đăng nhập qua mạng xã hội và số điện thoại |
+| UC01 · Đăng ký và đăng nhập | Đăng ký, tự đăng nhập, đăng xuất, giới hạn đăng nhập sai, OTP email khi có SMTP, đăng nhập và liên kết Google/Facebook khi có cấu hình OAuth | Kiểm tra OTP và OAuth với dịch vụ thật, đăng nhập qua số điện thoại |
 | UC02 · Hồ sơ | Hồ sơ, avatar, ngày sinh, giới tính, địa chỉ, đổi và đặt lại mật khẩu | Thử khôi phục qua SMTP thật, xác minh số điện thoại |
 | UC03 · Tìm sản phẩm | Tìm kiếm, bộ lọc, bán chạy, chia sẻ, 10 từ khóa | Lọc thương hiệu dựa vào khóa Brand trong thuộc tính biến thể. Dữ liệu cũ thiếu khóa này cần được bổ sung. |
 | UC04 · Tìm bằng ảnh | Tìm ảnh nhiều vật thể, lọc tồn kho và trạng thái khi trả kết quả | Chưa đo 3–5 giây với AI thật. Bản hiện tại ẩn kết quả ≤ 50%, khác luồng gợi ý gần nhất dưới ngưỡng trong đặc tả. |
@@ -58,7 +58,7 @@ Build Release thành công với 0 lỗi và 0 cảnh báo. EF Core báo không 
 
 ## Triển khai và kiểm thử
 
-Trên Render, API tự chạy migration 20261217090000_Operations nếu đây là migration duy nhất đang chờ. Dịch vụ dừng khởi động khi còn migration khác chưa áp dụng. Kiểm tra phiên bản bằng /health/live và phiên bản API qua /health/ready của web. Hồ sơ shop dùng khóa ShopDocuments__Key (32 byte ngẫu nhiên mã hóa Base64), mặc định dẫn xuất từ Jwt__Key. Giữ ổn định khóa đã dùng để mã hóa hồ sơ, chuyển đổi dữ liệu trước khi thay khóa. Cần giữ ổn định cấu hình JWT trước khi tiếp nhận hồ sơ thật. Không ghi mật khẩu hoặc dữ liệu CCCD vào mã nguồn. Dịch vụ email sử dụng Smtp__Host, Smtp__Port, Smtp__From, Smtp__User và Smtp__Password. Khi chưa có SMTP, bản ngoài Development chặn đăng ký mới. Mã vận đơn được nhập thủ công. Quyết định hoàn tiền chưa chuyển tiền.
+Trên Render, API tự chạy 20261218090000_SocialLogins khi chỉ còn migration này hoặc khi còn cả 20261217090000_Operations và 20261218090000_SocialLogins theo thứ tự. Dịch vụ dừng khởi động khi còn migration khác chưa áp dụng. Kiểm tra phiên bản bằng /health/live và phiên bản API qua /health/ready của web. Hồ sơ shop dùng khóa ShopDocuments__Key (32 byte ngẫu nhiên mã hóa Base64), mặc định dẫn xuất từ Jwt__Key. Giữ ổn định khóa đã dùng để mã hóa hồ sơ, chuyển đổi dữ liệu trước khi thay khóa. Cần giữ ổn định cấu hình JWT trước khi tiếp nhận hồ sơ thật. Không ghi mật khẩu hoặc dữ liệu CCCD vào mã nguồn. Dịch vụ email sử dụng Smtp__Host, Smtp__Port, Smtp__From, Smtp__User và Smtp__Password. Khi chưa có SMTP, bản ngoài Development chặn đăng ký mới bằng mật khẩu. Mã vận đơn được nhập thủ công. Quyết định hoàn tiền chưa chuyển tiền.
 
 Lệnh kiểm thử ở thư mục Marketplace
 

@@ -98,12 +98,14 @@ else if (Model.Tab == "addresses") {
 <button class="btn btn-primary">Save address</button></form></dialog>
 }
 else {
+<link rel="stylesheet" href="~/css/signin.css" asp-append-version="true" />
 <h1>Change password</h1><p class="text-muted">Use 8 to 128 characters for your new password.</p>
 <form asp-action="ChangePassword" method="post" class="form-stack account-form" id="password-form">
 <label>Current password<input class="form-control" name="CurrentPassword" type="password" required maxlength="128" autocomplete="current-password" /></label>
 <label>New password<input class="form-control" name="NewPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" /></label>
 <label>Confirm new password<input class="form-control" name="ConfirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" /></label>
 <button class="btn btn-primary">Update password</button></form>
+<partial name="_SocialButtons" model="true" />
 }
 </section></div>
 @section Scripts { <script src="~/js/account.js" asp-append-version="true" defer></script> }

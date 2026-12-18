@@ -173,6 +173,26 @@ Http__InsecureTlsHosts__0=api.internal.example
 
 Đã build solution Release thành công, 0 warning/0 error; 5 kiểm thử Python đạt (cloud không DB, key, invalid image, batch/cancellation). Đã chạy riêng luồng cloud trên Windows: AI inference-only → WebAPI pgvector → 12 sản phẩm, phản hồi khớp luồng local với ảnh thử và cache HIT ổn định. Chưa build image Linux vì Docker Desktop engine chưa chạy; chưa deploy Neon/HF/Render hoặc đo dung lượng image thật. Không khẳng định đã xác minh container/cloud khi chưa có kết quả.
 
+## 9. Đăng nhập Google và Facebook
+
+Đặt biến môi trường trên dịch vụ **WebAPI**. Thay địa chỉ mẫu bằng tên miền HTTPS mà người dùng mở trên trình duyệt.
+
+| Biến | Giá trị |
+|---|---|
+| Social__WebOrigin | https://YOUR-WEBCLIENT.onrender.com |
+| Social__Google__ClientId | OAuth client ID của Google, loại Web application |
+| Social__Google__ClientSecret | Client secret của Google |
+| Social__Facebook__ClientId | App ID của ứng dụng Meta |
+| Social__Facebook__ClientSecret | App secret của ứng dụng Meta |
+
+- Trong Google Cloud, thêm Authorized redirect URI `https://YOUR-WEBCLIENT.onrender.com/Account/SocialCallback/Google`. Cấp quyền openid, email, profile.
+- Trong Meta, bật Facebook Login và thêm Valid OAuth Redirect URI `https://YOUR-WEBCLIENT.onrender.com/Account/SocialCallback/Facebook`. Cấp quyền public_profile, email.
+- Dùng đúng chữ hoa và không thêm dấu / cuối callback. Mở Marketplace bằng chính tên miền đã đăng ký để giữ phiên. Khi ứng dụng ở chế độ thử nghiệm, dùng tài khoản thử nghiệm được cấp quyền.
+- Giữ secret trong biến môi trường WebAPI. Từng nút chỉ hiện khi đã có đủ cấu hình tương ứng. API chỉ trả về tên nhà cung cấp, client ID và callback tại `/api/auth/providers`.
+- Cập nhật cả WebAPI và WebClient. Render áp dụng migration SocialLogins khi khởi động trên cơ sở dữ liệu đã cập nhật đến Operations. Với máy cục bộ, chạy `dotnet run --project Marketplace.WebAPI -- --migrate` trước.
+- Đăng nhập lần đầu bằng email mới để kiểm tra vai trò CUSTOMER và giỏ hàng. Nếu email trùng, đăng nhập bằng phương thức hiện tại rồi vào Account → Change password → Connect và chọn tài khoản có cùng email. Kiểm tra lại đơn hàng sau khi đăng xuất và đăng nhập qua nhà cung cấp.
+- Nếu cần đặt mật khẩu lần đầu cho tài khoản mạng xã hội, dùng Forgot password sau khi cấu hình SMTP.
+
 ## Nguồn chính thức
 
 - https://huggingface.co/docs/hub/spaces-overview — điều kiện tạo Docker Space, network và lifecycle

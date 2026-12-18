@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Marketplace.WebClient.Controllers;
 
-public sealed class AccountController(ShopApi api) : Controller
+public sealed partial class AccountController(ShopApi api) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Profile(string tab = "profile", CancellationToken ct = default)
@@ -14,6 +14,7 @@ public sealed class AccountController(ShopApi api) : Controller
         if (!api.SignedIn) return RedirectToAction(nameof(Login), new { returnUrl = "/Account/Profile" });
         try
         {
+            if (tab == "password") ViewBag.Providers = await AvailableProviders(ct);
             return View(new AccountProfileModel(await api.Get<ProfileResult>("api/account/profile", ct),
                 await api.Get<List<AddressResult>>("api/account/addresses", ct),
                 tab is "addresses" or "password" ? tab : "profile"));
@@ -63,7 +64,16 @@ public sealed class AccountController(ShopApi api) : Controller
         return RedirectToAction(nameof(Profile), new { tab });
     }
 
-    [HttpGet] public IActionResult Login() => View();
+    [HttpGet] public Task<IActionResult> Login(string? returnUrl, CancellationToken ct) =>
+        LoginPage(null, returnUrl, ct);
+
+    private async Task<IActionResult> LoginPage(string? email, string? returnUrl, CancellationToken ct)
+    {
+        ViewBag.Email = email;
+        ViewBag.ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+        ViewBag.Providers = await AvailableProviders(ct);
+        return View("Login");
+    }
     private async Task<IActionResult> EmailForm(CancellationToken ct)
     {
         try { ViewBag.MailReady=await api.Get<bool>("api/auth/mail-ready",ct); }
@@ -106,15 +116,27 @@ public sealed class AccountController(ShopApi api) : Controller
     [HttpPost]
     public async Task<IActionResult> Login(LoginRequest input, string? returnUrl, CancellationToken ct)
     {
-        if (!ModelState.IsValid) return View();
-        try
+        if (ModelState.IsValid)
         {
-            var result = await api.Login(input, ct);
-            api.Session.SetString("jwt", result.Token);
-            api.Session.SetString("roles", string.Join(",", result.Roles));
-            return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction("Index", "Home");
+            try { return Complete(await api.Authenticate("api/auth/login", input, ct), returnUrl); }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError("", ex.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                    ? "Check your email and password. After five failed attempts, wait 15 minutes."
+                    : "Sign-in is temporarily unavailable. Please try again.");
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            { ModelState.AddModelError("", "The request timed out. Please try again."); }
         }
-        catch (HttpRequestException e) { ModelState.AddModelError("", e.Message); return View(); }
+        return await LoginPage(input.Email, returnUrl, ct);
+    }
+
+    private IActionResult Complete(LoginResult result, string? returnUrl)
+    {
+        api.Session.Remove("social-flow");
+        api.Session.SetString("jwt", result.Token);
+        api.Session.SetString("roles", string.Join(",", result.Roles));
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction("Index", "Home");
     }
 
     [HttpPost]

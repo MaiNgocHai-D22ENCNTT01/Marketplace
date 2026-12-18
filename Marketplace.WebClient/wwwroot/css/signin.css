@@ -1,0 +1,35 @@
+body:has(.signin) {background:radial-gradient(ellipse at 50% 0,#ede9ff,transparent 55%),#f8f9fc}
+.signin {width:min(100%,460px); margin:clamp(6px,3vh,40px) auto 44px; background:#fff; padding:clamp(22px,4vw,38px); border:1px solid #e5e5f0; border-radius:22px; box-shadow:0 16px 48px #2414520c; color:#191932; font-size:.91rem; text-align:center}
+.signin-brand {display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#f1ebff;color:#5b21b6;font-size:1.55rem;margin:auto}
+.signin h1 {margin:16px 0 5px;font-size:1.8rem;letter-spacing:-.045em}
+.signin p,.signin footer {color:#606781;margin:0}
+.signin a {color:#5b21b6;font-weight:600}
+.signin a:hover {text-decoration:underline}
+.social-buttons {display:grid;gap:10px;margin-top:22px}
+.social-buttons button,.signin-submit {display:flex;align-items:center;justify-content:center;gap:12px;border-radius:11px;min-height:47px;font-size:.92rem;font-weight:600;width:100%}
+.social-buttons button {background:white;border:1px solid #d9ddeb;color:#24263c}
+.social-buttons button:hover {border-color:#ac98e4;background:#faf9ff}
+.social-buttons i {font-size:1.12rem;color:#1877f2}
+.social-buttons .bi-google {color:#3569d3}
+.signin-divider {display:flex;align-items:center;gap:12px;color:#656b80;font-size:.81rem;margin-top:20px}
+.signin-divider::before,.signin-divider::after {content:"";flex:1;height:1px;background:#e6e7f0}
+#signin-form {text-align:left;margin-top:20px}
+.signin-row {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:17px;font-size:.84rem}
+.signin label {font-size:.88rem;font-weight:620;margin:0}
+.signin-field {display:flex;align-items:center;gap:10px;border:1px solid #d6dbe8;border-radius:11px;padding-left:14px;color:#707990;margin-top:7px}
+.signin-field:focus-within {border-color:#7c4ad5;box-shadow:0 0 0 3px #f0ebff}
+#signin-form .signin-field input {background:transparent;min-width:0;width:100%;min-height:46px;padding:0 6px 0 0;outline:none;border:0;box-shadow:none;font-size:1rem;color:#171932}
+.signin-field button {min-width:44px;height:44px;background:none;border:0;color:#606781;font-size:1.05rem}
+.signin-submit {margin-top:22px;background:#5b21b6;color:white;border:0;box-shadow:0 4px 12px #5b21b625}
+.signin-submit:hover {background:#4c1d95}
+.signin-submit:disabled {opacity:.75}
+.signin footer {margin-top:24px;border-top:1px solid #ececf3;padding-top:20px;font-size:.88rem}
+.signin-error {padding:12px;margin:0 0 18px;background:#fff1f2;border-radius:10px;color:#9f1239}
+.signin-error ul {list-style:none;margin:0;padding:0}
+#caps-warning {color:#92400e}
+@media(max-width:480px) {
+    .signin {margin-top:0;padding:22px 17px;border-radius:16px}
+    .signin h1 {font-size:1.55rem;margin-top:10px}
+    .signin-brand {width:44px;height:44px}
+    .signin-row {flex-wrap:wrap}
+}

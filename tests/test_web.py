@@ -35,8 +35,15 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
             return html.unescape(response.read().decode())
     def token(html):
         return re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"', html)[1]
-    page("Account/Login", dict(email=account + "@example.invalid",password="Marketplace123!",
+    if account == "buyer":
+        retry = page("Account/Login", dict(email="buyer@example.invalid", password="bad-password",
+                     returnUrl="/Orders", __RequestVerificationToken=token(page("Account/Login"))))
+        assert 'value="/Orders"' in retry and 'value="buyer@example.invalid"' in retry
+        assert "bad-password" not in retry and "Check your email and password" in retry
+        assert "expired or is invalid" in page("Account/SocialCallback/Google?state=invalid")
+    destination = page("Account/Login", dict(returnUrl="/Orders" if account=="buyer" else "https://example.invalid/", email=account + "@example.invalid",password="Marketplace123!",
                                __RequestVerificationToken=token(page("Account/Login"))))
+    if account=="buyer": assert marker in destination
     rendered=page(path)
     assert marker in rendered, (account,path,re.findall(r'role="status">([^<]+)',rendered),re.findall(r'<h1.*?>(.*?)</h1>',rendered))
     if account == "seller":

@@ -14,6 +14,8 @@ Marketplace.WebAPI.VisualSearchGateway.Configure(builder);
 builder.Services.AddHostedService<Marketplace.WebAPI.FlashSaleClock>();
 builder.Services.AddHostedService<Marketplace.WebAPI.OrderClock>();
 builder.Services.AddSignalR();
+builder.Services.AddHttpClient("Social", c => c.Timeout = TimeSpan.FromSeconds(10))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddSingleton<IUserIdProvider, ChatUserIdProvider>();
 var chatOrigins = builder.Configuration.GetSection("Chat:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy("ChatClient", policy =>
@@ -81,7 +83,7 @@ if (builder.Configuration["RENDER"] == "true")
     await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
     var pending = (await database.GetPendingMigrationsAsync()).ToArray();
-    if (pending is ["20261217090000_Operations"])
+    if (pending is ["20261218090000_SocialLogins"] or ["20261217090000_Operations", "20261218090000_SocialLogins"])
         await database.MigrateAsync();
     else if (pending.Length > 0)
         throw new InvalidOperationException("Unexpected pending migrations. Check database history before upgrading.");
