@@ -59,6 +59,7 @@ public static partial class DataSeeder
             await SeedFlashSale(db, ct);
         }
         await ExecuteFixture("ReviewableOrder.sql");
+        await ExecuteFixture("SellerMessages.sql");
         await transaction.CommitAsync(ct);
 
         async Task ExecuteFixture(string file)
