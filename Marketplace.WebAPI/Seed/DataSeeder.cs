@@ -59,6 +59,7 @@ public static partial class DataSeeder
             command.CommandText = await reader.ReadToEndAsync(ct);
             await command.ExecuteNonQueryAsync(ct);
         }
+        await AddCatalogBatchAsync(db, ct);
         if (createDemoData)
         {
             await PopulateAsync(db, ct);
@@ -66,6 +67,23 @@ public static partial class DataSeeder
             await SeedFlashSale(db, ct);
         }
         await transaction.CommitAsync(ct);
+    }
+
+    private static async Task AddCatalogBatchAsync(AppDbContext db, CancellationToken ct)
+    {
+        // Apply once to the original demo catalog. Do not recreate items removed by sellers.
+        if (!await db.ProductVariants.AnyAsync(v => v.Sku == "REAL-DJ-1-1", ct)
+            || await db.ProductVariants.AnyAsync(v => v.Sku == "REAL-DJ-22-1" || v.Sku == "REAL-DJ-23-1", ct))
+            return;
+
+        static Stream Resource(string file) => typeof(DataSeeder).Assembly
+            .GetManifestResourceStream("Marketplace.WebAPI.Seed." + file)
+            ?? throw new InvalidOperationException($"Missing catalog resource {file}");
+        using var sql = new StreamReader(Resource("ExpandCatalog.sql"));
+        using var data = new StreamReader(new System.IO.Compression.GZipStream(
+            Resource("AdditionalProducts.json.gz"), System.IO.Compression.CompressionMode.Decompress));
+        var catalog = new Npgsql.NpgsqlParameter("catalog", await data.ReadToEndAsync(ct));
+        await db.Database.ExecuteSqlRawAsync(await sql.ReadToEndAsync(ct), new object[] { catalog }, ct);
     }
 
     internal static async Task PopulateAsync(AppDbContext db, CancellationToken ct)
