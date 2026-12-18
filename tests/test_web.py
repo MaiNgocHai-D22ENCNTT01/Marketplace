@@ -20,6 +20,14 @@ if next_catalog:
     assert 'minPrice=1' in next_catalog[1] and 'page=2' in next_catalog[1]
     assert 'aria-current="page">2</a>' in visit(next_catalog[1].split("#")[0])
 assert 'email verification is offline' in visit("/Account/Reset")
+filtered = visit("/?keyword=ao%20thun&industry=Fashion&sort=newest&limit=2")
+assert "Crew Neck T-Shirt" in filtered and 'value="newest" selected' in filtered
+empty = visit("/?keyword=ao%20thun&industry=Electronics")
+assert "No products found" in empty and "Other products you might like" in empty
+assert 'class="product-card"' not in empty.split("Other products you might like")[0]
+assert "No products found" in visit("/?keyword=no-such-sku-99999")
+assert "Check the price range" in visit("/?minPrice=4&maxPrice=2")
+assert "Wireless Mouse" in visit("/Products/Suggestions?q=MoUsE-Mi")
 home = visit("/?keyword=polo")
 shop_link = re.search(r'href="(/Shops/Detail/[0-9a-f-]+)"', home)[1]
 store = visit(shop_link + "?sort=price_desc")

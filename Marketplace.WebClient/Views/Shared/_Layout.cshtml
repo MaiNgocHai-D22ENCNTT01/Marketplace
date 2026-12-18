@@ -27,7 +27,7 @@
 <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/brand.svg" alt="" width="35" height="35"/>Marketplace</a>
 <form class="search" asp-controller="Home" asp-action="Index" method="get">
 <button aria-label="Search" class="bare"><i class="bi bi-search"></i></button>
-<datalist id="recent-terms"></datalist><input list="recent-terms" id="header-keyword" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-suggestions" type="search" name="keyword" aria-label="Search term" placeholder="Search for products…" value="@Context.Request.Query["keyword"]" />
+<input maxlength="256" id="header-keyword" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-suggestions" type="search" name="keyword" aria-label="Search term" placeholder="Search by product, SKU, brand or category" value="@Context.Request.Query["keyword"]" />
 <button type="button" id="visual-open" data-visual class="camera" aria-label="Search by image"><i class="bi bi-camera"></i> AI</button>
 <div id="search-suggestions" role="dialog" aria-label="Product suggestions" data-url="@Url.Action("Suggestions", "Products")" hidden></div></form>
 <div class="account-nav">
@@ -104,7 +104,6 @@ try {
  const term=new URLSearchParams(location.search).get('keyword')?.trim();
  const recent=(term?[term,...terms.filter(t=>t!==term)]:terms).slice(0,10);
  localStorage.setItem('recentTerms',JSON.stringify(recent));
- for(const t of recent) document.querySelector('#recent-terms')?.append(new Option(t,t));
 } catch {}
 </script>
 <script defer src="~/js/suggestions.js" asp-append-version="true"></script>

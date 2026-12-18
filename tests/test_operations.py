@@ -96,6 +96,8 @@ from test_step3 import BASE
 media=post("seller/products",seller,dict(name="Photo test",categoryId=category,imageUrl=proof,
     variants=[dict(sku="OPS-02",stockQuantity=2,price=250000,attributes='{"Brand":"Northwind"}')]),201)
 matches=get("products?brand=northwind")
+assert get("products/search?keyword=THWin&sortBy=price_desc")["items"][0]["brand"] == "Northwind"
+assert any(p["id"] == media["id"] for p in get("products/suggestions?q=northw"))
 image=next(p["imageUrl"] for p in matches if p["id"]==media["id"])
 assert urlopen(BASE+image,timeout=15).read()==base64.b64decode(proof.split(",")[1])
 post("seller/register-shop",buyer,dict(name="Ops application",businessType="Company",warehouse="Street",

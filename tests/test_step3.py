@@ -45,7 +45,10 @@ def main():
     admin = admin_login["token"]
     baseline = call("GET","admin/dashboard",admin)
     seller_baseline = call("GET","seller/analytics",seller)
-    assert baseline["orders"] == 30
+    # 30 reviewed purchases plus the demo buyer's completed, reviewable order.
+    assert baseline["orders"] == 31
+    assert any(o["id"] == "da6b21e8-08e2-469e-b120-47bf297dd708" and not o["items"][0]["reviewed"]
+               for o in call("GET", "orders/my-orders", buyer))
     assert sum(r["reviewCount"] for r in call("GET","products")) == 30
     for demo in (p for p in call("GET","products") if p["reviewCount"]):
         rows = call("GET", f"products/{demo['id']}/reviews?withComment=true")["results"]["items"]

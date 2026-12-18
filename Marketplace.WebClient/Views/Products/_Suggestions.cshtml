@@ -8,3 +8,8 @@
         <span><strong>@p.Name</strong><small>@p.Category · @p.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("en-US")) ₫</small></span>
     </a>
 }
+@if (Model.Count == 0) {
+    <div class="suggest-message" role="status">No products found. Try another keyword.</div>
+} else {
+    <a class="suggest-all" asp-controller="Home" asp-action="Index" asp-route-keyword="@Context.Request.Query["q"]"><i class="bi bi-search"></i>View all results</a>
+}

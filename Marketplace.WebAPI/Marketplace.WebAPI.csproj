@@ -6,6 +6,7 @@
     <UserSecretsId>marketplace-api-local-development</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Seed/SearchLabels.json" />
     <EmbeddedResource Include="Seed/EnglishDemo.sql" />
     <EmbeddedResource Include="Seed/ReviewableOrder.sql" />
     <EmbeddedResource Include="Seed/ExpandCatalog.sql" />

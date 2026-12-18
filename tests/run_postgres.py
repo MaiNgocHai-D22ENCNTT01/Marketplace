@@ -119,7 +119,7 @@ def run():
         if "--operations" in sys.argv:
             subprocess.run([sys.executable, str(ROOT / "tests/test_operations.py")], env=env, check=True)
             return
-        for suite in ("test_wishlist.py","test_step3.py","test_web.py","test_flash_sales.py","test_account.py","test_operations.py"):
+        for suite in ("test_search.py","test_wishlist.py","test_step3.py","test_web.py","test_flash_sales.py","test_account.py","test_operations.py"):
             subprocess.run([sys.executable, str(ROOT / "tests" / suite)], env=env, check=True)
         if "--deadlines" in sys.argv:
             # Only the temporary cluster credentials are passed to this test.

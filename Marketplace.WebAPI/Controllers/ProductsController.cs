@@ -11,33 +11,6 @@ namespace Marketplace.WebAPI.Controllers;
 [ApiController, Route("api/products")]
 public sealed partial class ProductsController(AppDbContext db, IHttpClientFactory clients) : ControllerBase
 {
-    [HttpGet]
-    public async Task<ActionResult<List<ProductSummary>>> Get(string? keyword, Guid? categoryId, string? sort, decimal? minPrice, decimal? maxPrice, int? rating, string? brand, CancellationToken ct)
-    {
-        var query = db.AvailableProducts();
-        if (!string.IsNullOrWhiteSpace(keyword))
-            query = query.Where(p => p.Name.ToLower().Contains(keyword.Trim().ToLower()));
-        if (categoryId.HasValue) query = query.Where(p => p.CategoryId == categoryId);
-        if (minPrice.HasValue) query=query.Where(p=>p.BasePrice>=minPrice);
-        if (maxPrice.HasValue) query=query.Where(p=>p.BasePrice<=maxPrice);
-        if (rating.HasValue) query=query.Where(p=>p.RatingAvg>=rating);
-        if (!string.IsNullOrWhiteSpace(brand))
-        {
-            var tagged=db.ProductVariants.FromSqlInterpolated($"SELECT * FROM product_variants WHERE lower(attributes->>'Brand')={brand.Trim().ToLowerInvariant()}").Select(v=>v.ProductId);
-            query=query.Where(p=>tagged.Contains(p.Id));
-        }
-        if (sort is not (null or "" or "price_asc" or "price_desc" or "sold"))
-            return BadRequest("Use price_asc or price_desc for sorting.");
-        query = sort switch
-        {
-            "sold" => query.OrderByDescending(p => db.OrderItems.Where(i=>i.Variant.ProductId==p.Id && i.Order.OrderStatus==OrderStatus.COMPLETED).Sum(i=>(long)i.Quantity)).ThenBy(p=>p.Id),
-            "price_asc" => query.OrderBy(p => p.BasePrice).ThenBy(p => p.Id),
-            "price_desc" => query.OrderByDescending(p => p.BasePrice).ThenBy(p => p.Id),
-            _ => query.OrderBy(p => p.Name).ThenBy(p => p.Id)
-        };
-        return await query.Summaries().ToListAsync(ct);
-    }
-
     public record Media(byte[] Content,string Mime);
 
     [HttpGet("media/{id:guid}")]

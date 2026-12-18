@@ -5,6 +5,8 @@ namespace Marketplace.Infrastructure;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public static string SplitPart(string value, string delimiter, int index) => throw new NotSupportedException();
+    public static string? JsonText(string attributes, string key) => throw new NotSupportedException();
     public static string Translate(string value, string from, string to) => throw new NotSupportedException();
     public DbSet<FlashSaleCampaign> FlashSaleCampaigns => Set<FlashSaleCampaign>();
     public DbSet<FlashSaleItem> FlashSaleItems => Set<FlashSaleItem>();
@@ -38,6 +40,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(SplitPart))!).HasName("split_part").IsBuiltIn();
+        modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(JsonText))!).HasName("json_extract_path_text").IsBuiltIn();
         modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(Translate))!).HasName("translate").IsBuiltIn();
         base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<Order>().Property<bool>("policy_active");
