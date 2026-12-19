@@ -83,7 +83,9 @@ if (builder.Configuration["RENDER"] == "true")
     await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
     var pending = (await database.GetPendingMigrationsAsync()).ToArray();
-    if (pending is ["20261218090000_SocialLogins"] or ["20261217090000_Operations", "20261218090000_SocialLogins"])
+    if (pending is ["20261219090000_AdminAccess"]
+        or ["20261218090000_SocialLogins", "20261219090000_AdminAccess"]
+        or ["20261217090000_Operations", "20261218090000_SocialLogins", "20261219090000_AdminAccess"])
         await database.MigrateAsync();
     else if (pending.Length > 0)
         throw new InvalidOperationException("Unexpected pending migrations. Check database history before upgrading.");
@@ -142,12 +144,12 @@ app.Use(async (context,next) =>
         var grant=template.StartsWith("api/admin/") ? template.Split('/')[2] :
             scope=="admin" && template.StartsWith("api/returns/") ? "returns" :
             scope=="admin" && template.StartsWith("api/reports/") ? "reports" : null;
-        if(grant!=null && grant!="permissions")
+        if(grant!=null)
         {
             if(grant=="dashboard") grant="reports";
             var db=context.RequestServices.GetRequiredService<AppDbContext>();
             var actor=Guid.Parse(user.Identity!.Name!);
-            if(!await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM admin_members m JOIN admin_groups g ON g.name=m.group_name WHERE m.user_id={actor} AND {grant}=ANY(g.grants)").AnyAsync(context.RequestAborted))
+            if(!await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM admin_permissions WHERE user_id={actor} AND ({grant}='permissions' OR {grant}=ANY(grants))").AnyAsync(context.RequestAborted))
             {
                 context.Response.StatusCode=403;
                 return;

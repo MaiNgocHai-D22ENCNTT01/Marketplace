@@ -4,7 +4,8 @@ namespace Marketplace.Application.Shopping;
 
 public record Rules(decimal Fee, int ReturnDays, int ConfirmDays,int ReceiptDays=3);
 public record Department(string Name, string[] Grants);
-public record Access(string Email, string GroupName);
+public record Access(string Email, string? GroupName, string[]? Grants = null);
+public record AdminAccount(Guid Id, string Name, string Email, string Status, string? GroupName, string[] Grants);
 public record CategoryRow(Guid Id, string Name, string Slug, Guid? ParentId, string? Attributes);
 public record ShopProfile(string Name, string? Description, string? Logo, string? Banner);
 public record Coupon(string Code, decimal Value, decimal Minimum, int Uses, DateTime Start, DateTime End, bool Percent);

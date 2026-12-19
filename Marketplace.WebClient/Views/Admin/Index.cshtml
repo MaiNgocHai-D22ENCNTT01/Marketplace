@@ -31,7 +31,8 @@
             @if(Model.Can("reports")){<a asp-controller="Operations" asp-action="Report" asp-route-scope="admin"><i class="bi bi-bar-chart"></i>Sales report</a>}
             @if(Model.SuperAdmin){
                 <a asp-action="Index" asp-route-section="audit" aria-current="@Current("audit")"><i class="bi bi-clock-history"></i>Activity log</a>
-                <a asp-controller="Operations" asp-action="Index" asp-route-scope="settings"><i class="bi bi-gear"></i>Settings &amp; access</a>
+                <a asp-controller="Operations" asp-action="Index" asp-route-scope="settings"><i class="bi bi-gear"></i>Platform settings</a>
+                <a asp-controller="Operations" asp-action="Index" asp-route-scope="access"><i class="bi bi-person-lock"></i>Admin access</a>
             }
         </nav>
     </aside>

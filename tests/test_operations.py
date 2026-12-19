@@ -14,6 +14,30 @@ def get(path,token=admin):
     return call("GET",path,token)
 
 assert "users" in get("admin/permissions")
+register("delegated")
+email="delegated@example.invalid"
+post("admin/access",admin,dict(email=email,grants=["products","products"]))
+delegated=login("delegated")["token"]
+assert get("admin/permissions",delegated)==["products"]
+get("admin/products",delegated)
+members=get("admin/access")
+assert not any(m["email"]=="admin@example.invalid" for m in members)
+account=next(m for m in members if m["email"]==email)
+assert account["grants"]==["products"] and account["groupName"] is None
+remove="admin/access/"+account["id"]
+call("GET","admin/access",delegated,expect=403)
+call("DELETE",remove,delegated,expect=403)
+post("admin/access",delegated,dict(email=email,grants=["users"]),403)
+post("admin/access",admin,dict(email=email,grants=["SUPER_ADMIN"]),400)
+post("admin/access",admin,dict(email="admin@example.invalid",grants=[]),400)
+post("admin/access",admin,dict(email=email,grants=["reports"]))
+call("GET","admin/products",delegated,expect=403)
+get("admin/dashboard",delegated)
+call("DELETE",remove,admin,expect=204)
+call("GET","admin/permissions",delegated,expect=403)
+call("GET","admin/dashboard",delegated,expect=403)
+assert "ADMIN" not in login("delegated")["roles"]
+assert any(log["action"]=="REVOKE_ADMIN" for log in get("admin/audit-logs"))
 uid=next(u["id"] for u in get("admin/users?q=opsbuyer") if u["name"]=="opsbuyer@example.invalid")
 assert get("admin/users/"+uid)["devices"]
 assert get("admin/audit-logs?page=1") is not None

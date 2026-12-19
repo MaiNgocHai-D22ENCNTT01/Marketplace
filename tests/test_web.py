@@ -60,7 +60,7 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
         daily = re.findall(r'data-day="([0-9-]+)" data-units="([0-9]+)" data-revenue="([0-9.]+)"',rendered)
         assert len(daily)==30 and daily==sorted(daily)
         assert any(int(units)>0 and float(revenue)>0 for _,units,revenue in daily)
-    for route,expected in {"admin":[("Index?scope=settings","Platform settings"),("Index?scope=categories","New category"),("Report?scope=admin","Sales report")],
+    for route,expected in {"admin":[("Index?scope=settings","Platform settings"),("Index?scope=access","Grant admin access"),("Index?scope=categories","New category"),("Report?scope=admin","Sales report")],
                            "buyer":[("Index?scope=inbox","Notifications"),("Returns?scope=buyer","Returns and disputes")],
                            "seller":[("Index?scope=seller","Shop vouchers"),("Report?scope=seller","Sales report")]}[account]:
         assert expected in page("Operations/"+route),route

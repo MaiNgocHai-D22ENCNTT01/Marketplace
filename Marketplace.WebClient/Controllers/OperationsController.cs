@@ -11,7 +11,10 @@ public sealed class OperationsController(ShopApi api) : ChannelController(api)
         return scope switch {
             "seller" => View("Seller", (await Api.Get<ShopProfile>("api/seller/profile",ct),await Api.Get<List<Coupon>>("api/seller/vouchers",ct))),
             "categories" => View("Categories",await Api.Get<List<CategoryRow>>("api/admin/categories",ct)),
-            "settings" => View("Settings",(await Api.Get<Rules>("api/admin/settings",ct),await Api.Get<List<Department>>("api/admin/groups",ct))),
+            "settings" => View("Settings",await Api.Get<Rules>("api/admin/settings",ct)),
+            "access" when Api.HasRole("SUPER_ADMIN") => View("Access",
+                (await Api.Get<List<AdminAccount>>("api/admin/access",ct),await Api.Get<List<Department>>("api/admin/groups",ct))),
+            "access" => StatusCode(403),
             _ => View("Inbox",await Api.Get<List<Alert>>("api/notifications",ct))
         };
     });
@@ -53,8 +56,21 @@ public sealed class OperationsController(ShopApi api) : ChannelController(api)
     [HttpPost] public Task<IActionResult> Category(CategoryRow input,CancellationToken ct) => Save("admin/categories",input,"categories",ct);
     [HttpPost] public Task<IActionResult> Delete(Guid id,CancellationToken ct) => Save($"admin/categories/{id}/delete",new {},"categories",ct);
     [HttpPost] public Task<IActionResult> Settings(Rules input,CancellationToken ct) => Save("admin/settings",input,"settings",ct);
-    [HttpPost] public Task<IActionResult> Assign(Access input,CancellationToken ct) => Save("admin/access",input,"settings",ct);
-    [HttpPost] public Task<IActionResult> Group(string name,string[] grants,CancellationToken ct) => Save("admin/groups",new Department(name,grants),"settings",ct);
+    [HttpPost]
+    public Task<IActionResult> Assign(string email,string? groupName,string[] grants,CancellationToken ct) =>
+        Save("admin/access",new Access(email,groupName,groupName==null ? grants : null),"access",ct);
+
+    [HttpPost]
+    public async Task<IActionResult> Revoke(Guid id,CancellationToken ct)
+    {
+        try {
+            await Api.Change(HttpMethod.Delete,$"api/admin/access/{id}",null,ct);
+            TempData["Notice"]="Admin access revoked. Other account roles are unchanged.";
+        }
+        catch(HttpRequestException e) { TempData["Notice"]=e.Message; }
+        return RedirectToAction(nameof(Index),new {scope="access"});
+    }
+    [HttpPost] public Task<IActionResult> Group(string name,string[] grants,CancellationToken ct) => Save("admin/groups",new Department(name,grants),"access",ct);
     [HttpPost] public Task<IActionResult> Decide(Guid id,string scope,Decision input,CancellationToken ct) =>
         scope is "admin" or "seller" && ModelState.IsValid ? Save($"{scope}/returns/{id}",input,"returns-"+scope,ct) : Task.FromResult<IActionResult>(BadRequest());
 

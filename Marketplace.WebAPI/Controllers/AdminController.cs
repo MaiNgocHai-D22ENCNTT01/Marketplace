@@ -16,7 +16,7 @@ public sealed class AdminController(AppDbContext db,ApplicationCipher protection
 
     [HttpGet("permissions")]
     public async Task<string[]> Grants(CancellationToken ct) => User.IsInRole("SUPER_ADMIN") ? Permissions.All :
-        await db.Database.SqlQuery<string>($"SELECT unnest(g.grants) AS \"Value\" FROM admin_members m JOIN admin_groups g ON g.name=m.group_name WHERE m.user_id={Actor}").ToArrayAsync(ct);
+        await db.Database.SqlQuery<string>($"SELECT unnest(grants) AS \"Value\" FROM admin_permissions WHERE user_id={Actor}").ToArrayAsync(ct);
 
     [HttpGet("shops/pending")]
     public Task<List<NamedRow>> Pending(CancellationToken ct) => db.Shops.Where(s => s.Status == ShopStatus.PENDING)

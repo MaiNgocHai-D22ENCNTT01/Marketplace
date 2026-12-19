@@ -264,16 +264,60 @@ public sealed class OperationsController(AppDbContext db) : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles="SUPER_ADMIN"),HttpGet("admin/access"),ResponseCache(NoStore=true)]
+    public Task<List<AdminAccount>> Administrators(CancellationToken ct) =>
+        db.Database.SqlQueryRaw<AdminAccount>("""
+            SELECT u.id AS "Id", u.full_name AS "Name", u.email AS "Email", u.status AS "Status",
+                   p.group_name AS "GroupName", COALESCE(p.grants, ARRAY[]::text[]) AS "Grants"
+            FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id
+            LEFT JOIN admin_permissions p ON p.user_id=u.id
+            WHERE r.name='ADMIN' AND NOT EXISTS (
+                SELECT 1 FROM user_roles x JOIN roles y ON y.id=x.role_id
+                WHERE x.user_id=u.id AND y.name='SUPER_ADMIN')
+            ORDER BY u.email
+            """).ToListAsync(ct);
+
+    private Task<bool> Protected(Guid id,CancellationToken ct) =>
+        db.UserRoles.AnyAsync(r=>r.UserId==id && r.Role.Name==RoleName.SUPER_ADMIN,ct);
+
     [Authorize(Roles="SUPER_ADMIN"),HttpPost("admin/access")]
     public async Task<IActionResult> Assign(Access input,CancellationToken ct)
     {
-        var user=await db.Users.Include(u=>u.UserRoles).ThenInclude(r=>r.Role).SingleOrDefaultAsync(u=>u.Email==input.Email.Trim().ToLower(),ct);
-        if(user==null || user.UserRoles.Any(r=>r.Role.Name==RoleName.SUPER_ADMIN)) return BadRequest("Choose a registered non-super account.");
+        var group=input.GroupName?.Trim();
+        var grants=input.Grants?.Distinct().ToArray();
+        if (string.IsNullOrWhiteSpace(input.Email) || (group==null)==(grants==null) ||
+            grants?.Any(g=>!Permissions.All.Contains(g))==true)
+            return BadRequest("Choose one group or a valid set of individual permissions.");
         await using var tx=await db.Database.BeginTransactionAsync(ct);
-        if(!await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM admin_groups WHERE name={input.GroupName}").AnyAsync(ct)) return BadRequest();
-        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO admin_members(user_id,group_name) VALUES ({user.Id},{input.GroupName}) ON CONFLICT(user_id) DO UPDATE SET group_name=excluded.group_name",ct);
+        var email=input.Email.Trim().ToLowerInvariant();
+        var user=(await db.Users.FromSqlInterpolated($"SELECT * FROM users WHERE email={email} FOR UPDATE").ToListAsync(ct)).SingleOrDefault();
+        if(user==null || user.Status!=UserStatus.ACTIVE || user.Id==Actor || await Protected(user.Id,ct))
+            return BadRequest("Choose an active registered account other than a super admin.");
+        if(group!=null && !await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM admin_groups WHERE name={group}").AnyAsync(ct))
+            return BadRequest("Select an existing group.");
+        await db.Database.ExecuteSqlRawAsync("INSERT INTO roles(name) VALUES ('ADMIN') ON CONFLICT DO NOTHING",ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO user_roles(user_id,role_id) SELECT {user.Id},id FROM roles WHERE name='ADMIN' ON CONFLICT DO NOTHING",ct);
-        Audit("ASSIGN_ADMIN",user.Id,input);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO admin_members(user_id,group_name,grants) VALUES ({user.Id},{group},{grants})
+            ON CONFLICT(user_id) DO UPDATE SET group_name=excluded.group_name, grants=excluded.grants
+            """,ct);
+        Audit("ASSIGN_ADMIN",user.Id,new Access(email,group,grants));
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return NoContent();
+    }
+
+    [Authorize(Roles="SUPER_ADMIN"),HttpDelete("admin/access/{id:guid}")]
+    public async Task<IActionResult> Revoke(Guid id,CancellationToken ct)
+    {
+        await using var tx=await db.Database.BeginTransactionAsync(ct);
+        var user=(await db.Users.FromSqlInterpolated($"SELECT * FROM users WHERE id={id} FOR UPDATE").ToListAsync(ct)).SingleOrDefault();
+        if(user==null) return NotFound();
+        if(id==Actor || await Protected(id,ct)) return Forbid();
+        if(await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM user_roles WHERE user_id={id} AND role_id=(SELECT id FROM roles WHERE name='ADMIN')",ct)==0)
+            return NotFound();
+        await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM admin_members WHERE user_id={id}",ct);
+        Audit("REVOKE_ADMIN",id,new {user.Email});
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return NoContent();
