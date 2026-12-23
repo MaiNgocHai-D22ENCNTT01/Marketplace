@@ -88,7 +88,8 @@ public sealed class ShoppingService(AppDbContext db)
         await tx.CommitAsync(ct);
     }
 
-    public async Task<CheckoutResult> Checkout(Guid buyer, ShippingAddress address, CancellationToken ct, bool preview = false)
+    public async Task<CheckoutResult> Checkout(Guid buyer, ShippingAddress address, CancellationToken ct, bool preview = false,
+        Func<Guid, decimal, string>? pay = null)
     {
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var cart = await LockCart(buyer, ct);
@@ -104,7 +105,7 @@ public sealed class ShoppingService(AppDbContext db)
         }
         if (address.AddressId is Guid aid && !await db.Addresses.AnyAsync(a => a.Id == aid && a.UserId == buyer,ct))
             throw new ShoppingConflict("Invalid address.");
-        if (address.Delivery is not ("STANDARD" or "EXPRESS" or "ECONOMY") || address.Method != "COD")
+        if (address.Delivery is not ("STANDARD" or "EXPRESS" or "ECONOMY") || address.Method is not ("COD" or "VNPAY"))
             throw new ShoppingConflict("Invalid delivery or payment method.");
         Voucher? voucher = null;
         if (!string.IsNullOrWhiteSpace(address.Voucher))
@@ -127,9 +128,11 @@ public sealed class ShoppingService(AppDbContext db)
             && i.Order.OrderGroup.CustomerId == buyer && i.Order.OrderStatus != OrderStatus.CANCELLED)
             .GroupBy(i => i.FlashSaleItemId!.Value).Select(g => new { Id = g.Key, Quantity = g.Sum(i => (long)i.Quantity) })
             .ToDictionaryAsync(x => x.Id, x => x.Quantity, ct);
-        var group = new OrderGroup { CustomerId = buyer };
+        var group = new OrderGroup { Id = Guid.NewGuid(), CustomerId = buyer };
+        if (address.Method == "VNPAY")
+            group.CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
         var settings = await db.Database.SqlQueryRaw<Rules>("SELECT fee AS \"Fee\",return_days AS \"ReturnDays\",confirm_days AS \"ConfirmDays\",receipt_days AS \"ReceiptDays\" FROM market_settings").SingleAsync(ct);
-        var shipping = JsonSerializer.Serialize(address with { Selected = null, Voucher = null });
+        var shipping = JsonSerializer.Serialize(address with { Selected = null, Voucher = address.Method == "VNPAY" ? voucher?.Code : null });
         foreach (var shop in lines.GroupBy(x => x.Variant.Product.ShopId))
         {
             var order = new Order { ShopId = shop.Key, ShippingAddressSnapshot = shipping };
@@ -161,7 +164,8 @@ public sealed class ShoppingService(AppDbContext db)
                     voucher.DiscountType == DiscountType.PERCENTAGE ? decimal.Floor(order.TotalAmount * voucher.DiscountValue / 100) : voucher.DiscountValue);
             }
             order.TotalAmount += order.ShippingFee - order.DiscountAmount;
-            db.Notifications.Add(new() { UserId = shop.First().Variant.Product.Shop.UserId, Title = "New order", Content = "Check your seller dashboard.", Type = NotificationType.ORDER });
+            if (address.Method == "COD")
+                db.Notifications.Add(new() { UserId = shop.First().Variant.Product.Shop.UserId, Title = "New order", Content = "Check your seller dashboard.", Type = NotificationType.ORDER });
             group.Orders.Add(order);
             db.Entry(order).Property<bool>("policy_active").CurrentValue = true;
             db.Entry(order).Property<int>("receipt_days").CurrentValue = settings.ReceiptDays;
@@ -171,16 +175,21 @@ public sealed class ShoppingService(AppDbContext db)
             group.TotalAmount += order.TotalAmount;
         }
         if (group.TotalAmount > 9999999999.99m) throw new ShoppingConflict("The order total exceeds the allowed limit.");
+        string? paymentUrl = null;
+        if (address.Method == "VNPAY")
+            paymentUrl = pay?.Invoke(group.Id, group.TotalAmount)
+                ?? throw new ShoppingConflict("VNPAY is unavailable. Choose cash on delivery.");
         if (preview) return new(Guid.Empty,group.TotalAmount,group.Orders.Count);
-        foreach (var id in lines.Select(x => x.Variant.ProductId).Distinct())
-            db.UserInteractionLogs.Add(new() { UserId = buyer, ProductId = id, ActionType = ActionType.PURCHASE });
+        if (address.Method == "COD")
+            foreach (var id in lines.Select(x => x.Variant.ProductId).Distinct())
+                db.UserInteractionLogs.Add(new() { UserId = buyer, ProductId = id, ActionType = ActionType.PURCHASE });
         group.Payment = new Payment { PaymentMethod = Enum.Parse<PaymentMethod>(address.Method), Amount = group.TotalAmount };
         db.OrderGroups.Add(group);
         db.CartItems.RemoveRange(lines);
         cart.UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return new(group.Id, group.TotalAmount, group.Orders.Count);
+        return new(group.Id, group.TotalAmount, group.Orders.Count, paymentUrl);
     }
 
     public async Task<List<PurchasedOrder>> History(Guid buyer, CancellationToken ct)

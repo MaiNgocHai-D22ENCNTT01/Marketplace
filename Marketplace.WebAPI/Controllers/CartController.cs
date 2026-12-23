@@ -6,11 +6,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace Marketplace.WebAPI.Controllers;
 
 [ApiController, Authorize(Roles = "CUSTOMER"), Route("api/cart")]
-public sealed class CartController(ShoppingService shopping) : ControllerBase
+public sealed class CartController(ShoppingService shopping, VnPay gateway) : ControllerBase
 {
     private Guid Buyer => Guid.Parse(User.Identity!.Name!);
     [HttpGet]
-    public Task<CartResult> Get(CancellationToken ct) => shopping.ReadCart(Buyer, ct);
+    public async Task<CartResult> Get(CancellationToken ct) =>
+        (await shopping.ReadCart(Buyer, ct)) with { VnPayAvailable = gateway.Available };
 
     [HttpPost("items")]
     public async Task<IActionResult> Add(AddItemRequest input, CancellationToken ct)

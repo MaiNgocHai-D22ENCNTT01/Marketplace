@@ -59,7 +59,7 @@ public sealed class CartController(ShopApi api) : Controller
     public async Task<IActionResult> Quote(ShippingAddress input,CancellationToken ct)
     {
         if (!api.SignedIn || input.Selected is not {Length: >0}) return BadRequest("Select at least one item.");
-        try { return Json(await api.Quote(input with { RecipientName="Quote", Phone="0900000000", DetailAddress="Quote" },ct)); }
+        try { return Json(await api.SubmitCart(input with { RecipientName="Quote", Phone="0900000000", DetailAddress="Quote" },ct,true)); }
         catch(HttpRequestException e) { return BadRequest(e.Message); }
     }
 
@@ -76,7 +76,8 @@ public sealed class CartController(ShopApi api) : Controller
         {
             try
             {
-                await api.Post("api/orders/checkout", input, ct);
+                var result = await api.SubmitCart(input, ct, false);
+                if (result.PaymentUrl != null) return Redirect(result.PaymentUrl);
                 TempData["Notice"] = "Order placed.";
                 return RedirectToAction("Index", "Orders");
             }

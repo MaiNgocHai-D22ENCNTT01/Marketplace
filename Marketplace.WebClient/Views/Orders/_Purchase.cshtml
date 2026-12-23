@@ -66,7 +66,9 @@
     </details>
     <div class="purchase-actions">
         <a class="btn btn-outline-primary" asp-controller="Chat" asp-action="Index" asp-route-shopId="@o.Shop.Id" asp-route-shopName="@o.Shop.Name"><i class="bi bi-chat-dots"></i> Message shop</a>
-        @if(o.Status=="PENDING"){
+        @if(o.Status=="PENDING" && o.ShippingAddress.Method=="VNPAY" && o.Payment=="UNPAID"){
+            <p role="status">Awaiting VNPAY confirmation. Unpaid orders expire automatically.</p>
+        } else if(o.Status=="PENDING"){
             <form method="post" asp-action="Cancel" asp-route-id="@o.Id" data-decision="cancel">
                 <select class="form-select" name="reason" aria-label="Cancellation reason"><option>Changed my mind</option><option>Wrong address</option><option>Wrong variant</option><option>Other</option></select>
                 <button class="btn btn-outline-danger">Cancel order</button>

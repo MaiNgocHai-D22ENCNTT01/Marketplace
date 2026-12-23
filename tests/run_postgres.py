@@ -45,6 +45,9 @@ def run():
             dll = folder / "bin/Release/net8.0" / ("Marketplace." + name + ".dll")
             return ["dotnet", str(dll), *args], folder
 
+        if "--vnpay" in sys.argv:
+            env.update(VnPay__TmnCode="TEST0001", VnPay__HashSecret=secrets.token_hex(32),
+                       VnPay__ReturnUrl="https://example.invalid/payments/vnpay/return")
         command, cwd = app("WebAPI", "--migrate")
         subprocess.run(command, cwd=cwd, env=env, check=True)
         def start(name, ready):
@@ -98,6 +101,11 @@ def run():
             env["MARKETPLACE_TEST_API"] = start("WebAPI", "/api/status")
         env["ApiBaseUrl"] = env["MARKETPLACE_TEST_API"] + "/"
         env["MARKETPLACE_TEST_WEB"] = start("WebClient", "/Account/Login")
+        if "--vnpay" in sys.argv:
+            subprocess.run([sys.executable,str(ROOT / "tests/test_vnpay.py")],
+                env=dict(env,PGPASSWORD=password,PGPORT=str(pg_port),PGHOST="127.0.0.1",PGUSER="postgres",
+                         PGDATABASE="postgres",TEST_PSQL=pg("psql")),check=True)
+            return
         if "--threshold" in sys.argv:
             check_threshold(stub, env)
             return

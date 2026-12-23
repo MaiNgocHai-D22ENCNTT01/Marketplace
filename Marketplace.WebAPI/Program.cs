@@ -32,6 +32,7 @@ builder.Services.AddEndpointsApiExplorer();
 var tokens = new Marketplace.WebAPI.AuthTokens(builder.Configuration["Jwt:Key"], builder.Environment.IsDevelopment());
 builder.Services.AddSingleton(tokens);
 builder.Services.AddSingleton<Marketplace.WebAPI.ApplicationCipher>();
+builder.Services.AddSingleton<Marketplace.WebAPI.VnPay>();
 builder.Services.AddScoped<ShoppingService>();
 builder.Services.AddScoped<OrderOperations>();
 builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>

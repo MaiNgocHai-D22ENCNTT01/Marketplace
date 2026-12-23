@@ -129,7 +129,10 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
     [HttpGet("orders")]
     public async Task<List<SellerOrder>> ListOrders(CancellationToken ct)
     {
-        var rows = await Orders.Include(o => o.OrderItems).OrderByDescending(o => o.CreatedAt).ToListAsync(ct);
+        var rows = await Orders.Where(o => o.OrderGroup.Payment == null ||
+            o.OrderGroup.Payment.PaymentMethod != PaymentMethod.VNPAY ||
+            o.OrderGroup.Payment.PaymentStatus == PaymentStatus.PAID)
+            .Include(o => o.OrderItems).OrderByDescending(o => o.CreatedAt).ToListAsync(ct);
         return rows.Select(o =>
         {
             var address = JsonSerializer.Deserialize<ShippingAddress>(o.ShippingAddressSnapshot)!;

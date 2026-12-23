@@ -31,7 +31,8 @@ else {
 <label>Full address<textarea class="form-control" name="DetailAddress" autocomplete="street-address" required maxlength="500">@defaultAddress?.FullAddress</textarea></label>
 <label>Delivery per shop<select class="form-select" name="Delivery"><option value="STANDARD">Standard · Free</option><option value="ECONOMY">Economy · 10,000 ₫</option><option value="EXPRESS">Express · 35,000 ₫</option></select></label>
 <label>Shop voucher<input class="form-control" name="Voucher" maxlength="50"/></label>
-<label>Payment<select class="form-select" name="Method"><option>COD</option></select></label></form></section></div>
+<label>Payment<select class="form-select" name="Method"><option value="COD">Cash on delivery (COD)</option>
+<option value="VNPAY" disabled="@(!Model.VnPayAvailable)">VNPAY @(Model.VnPayAvailable ? "(Sandbox)" : "(unavailable)")</option></select></label></form></section></div>
 <aside class="panel summary"><h2>Order summary</h2><p>@Model.Quantity @(Model.Quantity == 1 ? "item" : "items") · @Model.Shops.Count @(Model.Shops.Count == 1 ? "shop" : "shops")</p><div class="subtotal">Selected total <strong id="quote" class="price">@Model.Total.ToString("N0") ₫</strong></div><p id="quote-message" role="status"></p><button id="place" form="delivery" class="btn btn-primary w-100">Place order <i class="bi bi-arrow-right"></i></button></aside></div>
 }
 
@@ -45,6 +46,7 @@ if(shippingForm){
  async function updateQuote(){
   const current=++version;
   submitOrder.disabled=true;
+  submitOrder.textContent=shippingForm.elements.Method.value==='VNPAY'?'Continue to VNPAY':'Place order';
   message.textContent='Calculating…';
   try{
    const res=await fetch('@Url.Action("Quote","Cart")',{method:'POST',body:new FormData(shippingForm)});

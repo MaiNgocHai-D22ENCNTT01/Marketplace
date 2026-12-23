@@ -15,6 +15,7 @@ public sealed class OrderClock(IServiceScopeFactory scopes,ILogger<OrderClock> l
             {
                 await using var scope=scopes.CreateAsyncScope();
                 var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                await new OnlinePayments(db).Expire(stop);
                 var operations=scope.ServiceProvider.GetRequiredService<OrderOperations>();
                 // Only new orders which captured a policy at checkout can expire.
                 var pending=await db.Orders.FromSqlRaw("""

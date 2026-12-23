@@ -12,6 +12,10 @@ public sealed class OrderOperations(AppDbContext db)
         orders = seller ? orders.Where(o => o.Shop.UserId == actor && o.Shop.Status == ShopStatus.ACTIVE)
                         : orders.Where(o => o.OrderGroup.CustomerId == actor);
         if (!await orders.AnyAsync(ct)) return false;
+        if (await orders.AnyAsync(o => o.OrderGroup.Payment != null &&
+            o.OrderGroup.Payment.PaymentMethod == PaymentMethod.VNPAY &&
+            o.OrderGroup.Payment.PaymentStatus != PaymentStatus.PAID, ct))
+            throw new ShoppingConflict("Waiting for VNPAY payment confirmation.");
         var eligible = target switch
         {
             OrderStatus.CANCELLED or OrderStatus.CONFIRMED => orders.Where(o => o.OrderStatus == OrderStatus.PENDING),
