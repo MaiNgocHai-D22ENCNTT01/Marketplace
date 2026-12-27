@@ -20,35 +20,65 @@
         if(page>1) args["page"]=page.ToString();
         return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action("Index","Home")!,args)+"#catalog";
     }
-    var icons = new Dictionary<string,string> { ["Fashion"]="handbag", ["Electronics"]="headphones", ["Home & Living"]="cup-hot", ["Accessories"]="backpack", ["Sports"]="bicycle", ["Stationery"]="journal-bookmark" };
+    var icons = new Dictionary<string,string> {
+        ["Fashion"]="handbag", ["Electronics"]="headphones", ["Home & Living"]="cup-hot",
+        ["Accessories"]="backpack", ["Sports"]="bicycle", ["Stationery"]="journal-bookmark",
+        ["Beauty"]="flower1", ["Laptop"]="laptop", ["Watches"]="watch", ["Handbags"]="handbag",
+        ["Fragrances"]="droplet", ["Sports & Outdoors"]="bicycle", ["Furniture"]="lamp",
+        ["Phones & Tablets"]="phone", ["Cars"]="car-front", ["Groceries"]="basket",
+        ["Eyewear"]="eyeglasses", ["Home Essentials"]="house", ["Phone Accessories"]="earbuds"
+    };
 }
 @if (categories.Count > 0) {
-<nav class="category-bar" aria-label="Categories"><a class="@(department == "" ? "chosen" : "")" href="@CatalogLink(string.Empty)"><i class="bi bi-grid"></i> All</a>
-@foreach (var category in categories) { <a class="@(department == category ? "chosen" : "")" href="@CatalogLink(category)"><i class="bi bi-@(icons.GetValueOrDefault(category,"tag"))"></i> @category</a> }</nav> }
-@if (!q.Any()) {
-<section class="hero">
-    <div class="hero-copy">
-        <span class="hero-label"><i class="bi bi-stars"></i> VISUAL SEARCH</span>
-        <h1>See it. <em>Shop it.</em></h1>
-        <p>Start with a photo and discover similar finds from independent shops.</p>
-        <div class="discover-actions">
-            <button type="button" class="hero-action" data-visual><i class="bi bi-camera"></i> Search by image</button>
-            <a href="#catalog">Browse all <i class="bi bi-arrow-right"></i></a>
+<nav class="departments" aria-label="Categories">
+    <details>
+        <summary><i class="bi bi-grid"></i> Categories <i class="bi bi-chevron-down"></i></summary>
+        <div class="department-list">
+            <a href="@CatalogLink(string.Empty)"><i class="bi bi-grid"></i> All products</a>
+            @foreach(var category in categories) {
+                <a href="@CatalogLink(category)"><i class="bi bi-@(icons.GetValueOrDefault(category,"tag"))"></i> @category</a>
+            }
         </div>
+    </details>
+    <div class="category-bar">
+        @if(!q.Any()) { <a href="#for-you"><i class="bi bi-stars"></i> For you</a> }
+        <a href="@Url.Action("Index","Home",new {sort="newest"})#catalog">New arrivals</a>
+        <a href="@Url.Action("Index","Home",new {sort="sold"})#catalog">Best sellers</a>
+        @foreach(var category in categories.OrderByDescending(c => c == department)) {
+            <a class="@(department == category ? "chosen" : "")" href="@CatalogLink(category)">@category</a>
+        }
     </div>
-    <div class="hero-art" aria-hidden="true">
-        <div class="orbit"></div>
-        <div class="shot shot-back"><img src="~/images/hero-tote.png" alt=""/></div>
-        <div class="shot shot-main"><img src="~/images/hero-headphones.png" alt=""/><div class="scan-box"></div></div>
-        <div class="scan-label"><i class="bi bi-search"></i> Find similar</div>
-    </div>
-</section>
+</nav>
+}
+@if (!q.Any()) {
+<div class="showcase">
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="hero-label"><i class="bi bi-stars"></i> AI VISUAL SEARCH</span>
+            <h1>See it.<br/>Shop it.</h1>
+            <p>Find similar products with a photo.</p>
+            <button type="button" class="hero-action" data-visual><i class="bi bi-camera"></i> Search by image</button>
+        </div>
+        <div class="focus-product" aria-hidden="true">
+            <img src="~/images/showcase-audio.jpg" alt="" fetchpriority="high"/>
+            <span><i class="bi bi-bounding-box"></i> Headphones</span>
+        </div>
+    </section>
+    <a class="feature-tile tech" asp-action="Index" asp-route-keyword="watch" asp-fragment="catalog">
+        <span>Watches <i class="bi bi-arrow-up-right"></i></span>
+        <img src="~/images/showcase-watch.jpg" alt=""/>
+    </a>
+    <a class="feature-tile scent" asp-action="Index" asp-route-keyword="fragrance" asp-fragment="catalog">
+        <span>Fragrances <i class="bi bi-arrow-up-right"></i></span>
+        <img src="~/images/showcase-scent.jpg" alt=""/>
+    </a>
+</div>
 <link rel="stylesheet" href="~/css/flash-sale.css" asp-append-version="true" />
 <div id="flash-sale" data-flash-url="@Url.Action("Current","FlashSales")">@await Component.InvokeAsync("FlashSale")</div>
 <script defer src="~/js/flash-sale.js" asp-append-version="true"></script>
 }
 @if (ViewBag.ApiReady != false && !q.Any()) {
-<section class="collection"><h2>Recommended for you <span class="ai-tag"><i class="bi bi-stars"></i> AI</span></h2>
+<section id="for-you" class="collection"><h2>Recommended for you <span class="ai-tag"><i class="bi bi-stars"></i> AI</span></h2>
 @await Component.InvokeAsync("Recommendations", new { productId = (Guid?)null })</section> }
 <section id="catalog" class="collection"><div class="section-head"><div>
 @if (q.Any()) { <h1>@(department.Length > 0 ? department : string.IsNullOrWhiteSpace(q["keyword"]) ? "All products" : $"Results for “{q["keyword"]}”")</h1> } else { <h2>Browse products</h2> }

@@ -30,6 +30,13 @@
             <div class="flash-clock">@(live ? "Ends in" : "Starts in") <strong role="timer">--:--:--</strong></div>
         </div>
         @if(slot.Items.Count == 0) { <p class="mb-0">Products for this event haven’t been announced yet.</p> }
+        @if (slot.Items.Count > 0) {
+            <div class="sale-controls">
+                <button type="button" data-expand aria-expanded="false">View all (@slot.Items.Count)</button>
+                <button type="button" data-step="-1" aria-label="Previous offers"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" data-step="1" aria-label="Next offers"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        }
         <div class="flash-grid">
         @foreach(var item in slot.Items) {
             var soldOut = item.SoldCount >= item.TotalQuota;
@@ -43,11 +50,11 @@
                     }
                 </a>
                 <div class="flash-body">
-                    <small>@item.ShopName · @item.Sku</small>
+                    <small><i class="bi bi-shop"></i> @item.ShopName</small>
                     <h4><a asp-controller="Products" asp-action="Detail" asp-route-id="@item.ProductId">@item.ProductName</a></h4>
-                    <strong>@item.FlashPrice.ToString("N0") ₫</strong> <del>@item.RegularPrice.ToString("N0") ₫</del>
-                    <progress value="@item.SoldCount" max="@item.TotalQuota" aria-label="Units sold"></progress>
-                    <small>@item.SoldCount/@item.TotalQuota sold · Limit @item.MaxPerUser per buyer</small>
+                    <div class="offer-price"><strong>@item.FlashPrice.ToString("N0") ₫</strong> <del>@item.RegularPrice.ToString("N0") ₫</del></div>
+                    <progress title="@item.SoldPercent% sold" value="@item.SoldCount" max="@item.TotalQuota" aria-label="Units sold"></progress>
+                    <small>@item.SoldCount of @item.TotalQuota sold · Limit @item.MaxPerUser</small>
                     @if(soldOut) { <b>Sold out</b> }
                     else if(live) {
                         @if(item.SoldPercent > 80) { <b>Selling fast</b> }

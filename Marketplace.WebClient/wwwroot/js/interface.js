@@ -1,4 +1,16 @@
 (() => {
+    const departments = document.querySelector('.departments details');
+    if (departments) {
+        document.addEventListener('click', e => {
+            if (!departments.contains(e.target)) departments.open = false;
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && departments.open) {
+                departments.open = false;
+                departments.querySelector('summary').focus();
+            }
+        });
+    }
     const menu = document.querySelector('.user-menu');
     document.addEventListener('click', e => {
         if (menu?.open && !menu.contains(e.target)) menu.open = false;

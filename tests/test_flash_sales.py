@@ -15,12 +15,16 @@ from test_step3 import BASE, call, login, register
 seller = login("seller")["token"]
 admin = login("admin")["token"]
 window = call("GET", "flash-sales/current")
-assert window["campaign"]["status"] == "ACTIVE" and len(window["items"]) == 8
+assert window["campaign"]["status"] == "ACTIVE" and len(window["items"]) == 12
+assert len({i["productId"] for i in window["items"]}) == 12
+discounts = [round(100 * (1 - i["flashPrice"]/i["regularPrice"])) for i in window["items"]]
+assert min(discounts) == 20 and max(discounts) == 50
+assert all(0 <= i["soldCount"] <= i["totalQuota"] for i in window["items"])
 offer = next(i for i in window["items"] if i["sku"] == "DEMO-TEE-MINT")
 vid = offer["variantId"]
 today = datetime.now(timezone.utc)
-times = dict(title="Test scheduled sale", startTime=(today+timedelta(days=1)).isoformat(),
-             endTime=(today+timedelta(days=1,hours=2)).isoformat())
+times = dict(title="Test scheduled sale", startTime=(today+timedelta(days=5)).isoformat(),
+             endTime=(today+timedelta(days=5,hours=2)).isoformat())
 call("POST","admin/flash-sales",seller,times,403)
 cid = call("POST","admin/flash-sales",admin,times,201)["id"]
 assert cid in [c["id"] for c in call("GET","seller/flash-sales/available",seller)]

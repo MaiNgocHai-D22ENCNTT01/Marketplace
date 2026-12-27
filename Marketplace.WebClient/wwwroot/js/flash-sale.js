@@ -12,6 +12,24 @@
         const button = e.target.closest('button');
         if (button?.dataset.slot) select(button.dataset.slot);
         if (button?.hasAttribute('data-retry')) refresh();
+        const panel = button?.closest('[data-flash-deadline]');
+        if (!panel) return;
+        const grid = panel.querySelector('.flash-grid');
+        if (button.hasAttribute('data-expand')) {
+            const expanded = panel.classList.toggle('expanded');
+            button.setAttribute('aria-expanded', String(expanded));
+            button.textContent = expanded ? 'Show less' : 'View all (' + grid.childElementCount + ')';
+            grid.scrollLeft = 0;
+        }
+        if (button.dataset.step) {
+            const step = Number(button.dataset.step);
+            const last = grid.scrollWidth - grid.clientWidth;
+            const delta = grid.children[1]?.offsetLeft - grid.children[0].offsetLeft;
+            const page = delta ? Math.max(1, Math.floor((grid.clientWidth + 16) / delta)) * delta : grid.clientWidth;
+            const left = step > 0 && grid.scrollLeft >= last - 1 ? 0 :
+                step < 0 && grid.scrollLeft <= 1 ? last : grid.scrollLeft + step * page;
+            grid.scrollTo({left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+        }
     });
     async function refresh() {
         if (loading) return;

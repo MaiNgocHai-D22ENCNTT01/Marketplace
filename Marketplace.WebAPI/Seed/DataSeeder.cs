@@ -56,8 +56,9 @@ public static partial class DataSeeder
         {
             await PopulateAsync(db, ct);
             await SeedReviews(db, ct);
-            await SeedFlashSale(db, ct);
         }
+        if (createDemoData || Environment.GetEnvironmentVariable("RENDER") == "true")
+            await SeedFlashSale(db, ct);
         await ExecuteFixture("ReviewableOrder.sql");
         await ExecuteFixture("SellerMessages.sql");
         await transaction.CommitAsync(ct);

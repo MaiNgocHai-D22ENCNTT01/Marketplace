@@ -107,7 +107,7 @@ if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("SeedDemoD
 else if (!app.Environment.IsDevelopment()
     && builder.Configuration.GetValue("TranslateDemoData", builder.Configuration["RENDER"] == "true"))
 {
-    // Translate existing fixtures only. Never create demo accounts on Render.
+    // Refresh the existing demo catalog and its showcase sale without creating accounts.
     await using var scope = app.Services.CreateAsyncScope();
     await DataSeeder.UpdateFixturesAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), createDemoData: false);
     app.Logger.LogInformation("English catalog update completed without creating demo accounts.");

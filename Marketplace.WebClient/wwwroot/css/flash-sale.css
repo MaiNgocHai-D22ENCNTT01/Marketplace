@@ -13,7 +13,6 @@
 .sale-heading h3 { margin:0; font-size:1.15rem }
 .flash-clock { font-size:.86rem; font-weight:600 }
 .flash-clock strong { display:inline-block; padding:6px 12px; margin-left:6px; border-radius:9px; background:#41201e; color:white; font-size:1rem; font-variant-numeric:tabular-nums; letter-spacing:.06em }
-.flash-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr)); gap:14px }
 .flash-grid article { border-radius:14px; background:white; overflow:hidden; display:flex; flex-direction:column }
 .flash-photo { display:grid; place-items:center; position:relative; aspect-ratio:1.46; background:#f9f8fa; color:#82798b }
 .flash-photo img { position:absolute; width:100%; height:100%; object-fit:contain }
@@ -29,9 +28,62 @@
 .flash-body .btn:hover { background:#882405 }
 @media(max-width:575px){
  .flash-window header :is(a,button,small) { margin-left:0 }
- .flash-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
  .flash-body { padding:10px }
  .flash-body h4,.flash-body .btn { font-size:.84rem }
  .flash-body .btn i { display:none }
- .flash-grid article:only-child { grid-column:1/-1 }
+}
+
+/* One scrollable row, expandable into a full event catalogue. */
+.flash-window { padding:20px; border-color:#ffdfcf; background:linear-gradient(180deg,#fff1e7,#fff9f4) }
+.flash-window h2 { letter-spacing:-.05em; color:#b83213 }
+.flash-window [data-flash-deadline] { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:14px }
+.flash-window [data-flash-deadline][hidden] { display:none }
+.sale-heading { justify-content:flex-start; margin:12px 0 18px; gap:10px 25px }
+.sale-heading h3 { font-weight:700; font-size:1rem }
+.sale-heading small { font-size:.76rem }
+.flash-clock strong { background:#322337; font-weight:750; letter-spacing:.09em }
+.sale-controls { display:flex; align-items:center; gap:7px }
+.sale-controls button { background:#fff; color:#782d18; border:1px solid #f1d2c7; font-size:.82rem; min-width:36px; height:36px; border-radius:22px; font-weight:650 }
+.sale-controls button:hover { background:#ffe1cf }
+.sale-controls [data-expand] { padding-inline:14px }
+.expanded [data-step] { display:none }
+.flash-grid { grid-column:1/-1; --columns:5; --gap:14px; display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% + var(--gap)) / var(--columns) - var(--gap)); gap:var(--gap); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:3px }
+.flash-grid:empty { display:none }
+.expanded .flash-grid { grid-auto-flow:row; grid-template-columns:repeat(var(--columns),minmax(0,1fr)) }
+.flash-grid article { scroll-snap-align:start; border:1px solid #f4e7de; min-width:0 }
+.flash-photo { background:white; aspect-ratio:1.2; overflow:hidden }
+.flash-photo img { transition:transform .25s }
+.flash-photo:hover img { transform:scale(1.06) }
+.flash-photo b { color:white; background:#d63711; font-size:.76rem; border-radius:8px }
+.flash-body { padding:12px; color:var(--ink) }
+.flash-body h4 { font-size:.92rem; line-height:1.38; min-height:2.76em }
+.flash-body h4 a { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.flash-body small { font-size:.73rem }
+.offer-price { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:7px; margin-top:auto }
+.flash-body > b:last-child { display:grid; place-items:center; min-height:40px; margin-top:12px; background:#f4f2f2; color:#625b58; border-radius:22px; font-size:.82rem }
+.offer-price strong { font-size:1.04rem; letter-spacing:-.04em }
+.flash-body form { margin:0 }
+.flash-body progress { appearance:none; border:0; border-radius:16px; background:#ffe4d8; height:8px; overflow:hidden; margin:12px 0 6px }
+.flash-body progress::-webkit-progress-bar { background:#ffe4d8 }
+.flash-body progress::-webkit-progress-value { background:linear-gradient(90deg,#ff8b2c,#e13a10); border-radius:16px }
+.flash-body progress::-moz-progress-bar { background:#e13a10 }
+.flash-body .btn { border-radius:22px; background:#fff2eb; border:0; color:#ad2e09; font-size:.82rem }
+.flash-body .btn:hover { background:#b9320c; color:white }
+@media(max-width:1199px){ .flash-grid { --columns:4 } }
+@media(max-width:991px){ .flash-grid { --columns:3 } }
+@media(max-width:767px){
+ .flash-window { padding:14px }
+ .flash-window [data-flash-deadline] { grid-template-columns:minmax(0,1fr) }
+ .sale-controls { margin-bottom:10px }
+ .sale-controls [data-expand] { margin-right:auto }
+ .flash-grid { --columns:2; --gap:9px; padding:0 }
+ .flash-body { padding:10px }
+ .flash-body h4 { font-size:.84rem }
+ .flash-grid article:only-child { grid-column:auto }
+ .flash-clock strong { font-size:.88rem }
+ .sale-heading { margin-bottom:10px }
+ .flash-window header { gap:6px 10px }
+ .flash-window header small { font-size:.68rem }
+ .offer-price { flex-direction:column }
+ .offer-price strong { font-size:.9rem }
 }
