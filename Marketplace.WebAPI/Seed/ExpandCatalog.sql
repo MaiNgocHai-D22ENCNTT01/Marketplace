@@ -1,15 +1,25 @@
--- Only add new products to the existing DummyJSON demo shops.
+-- Legacy batches only supply a slug. Reuse categories already translated to English.
+INSERT INTO categories(id, name, slug, status)
+SELECT DISTINCT b.category_id, b.category, b.slug, 'ACTIVE'
+FROM json_to_recordset(CAST(@catalog AS json)) AS b(
+    category_id uuid, category text, slug text, shop_id uuid)
+JOIN shops s ON s.id=b.shop_id AND s.status='ACTIVE'
+WHERE b.category_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM categories c WHERE c.name=b.category OR c.slug=b.slug)
+ON CONFLICT DO NOTHING;
+
 -- Each variant and photo must belong to a product inserted by this statement.
 WITH batch AS (
     SELECT * FROM json_to_recordset(CAST(@catalog AS json)) AS b(
-        id uuid, shop_id uuid, slug text, title text, description text,
+        id uuid, shop_id uuid, slug text, category text, title text, description text,
         price numeric, variants json, photos json)
 ), added AS (
     INSERT INTO products(id, shop_id, category_id, name, description, base_price, status)
     SELECT b.id, b.shop_id, c.id, b.title, b.description, b.price, 'ACTIVE'
     FROM batch b
     JOIN shops s ON s.id=b.shop_id AND s.status='ACTIVE'
-    JOIN categories c ON c.slug=b.slug AND c.status='ACTIVE'
+    JOIN categories c ON c.status='ACTIVE' AND
+        ((b.category IS NULL AND c.slug=b.slug) OR c.name=b.category)
     WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.shop_id=b.shop_id AND lower(p.name)=lower(b.title))
       AND NOT EXISTS (SELECT 1 FROM json_to_recordset(b.variants) v(sku text)
                       JOIN product_variants pv ON pv.sku=v.sku)

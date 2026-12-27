@@ -99,14 +99,17 @@ def main():
     path_shop = "shops/" + owner_shop
     full = call("GET", path_shop + "?pageSize=48")
     assert full["status"] == "ACTIVE" and full["products"][0]["id"] == pid
-    assert full["totalProducts"] == full["filteredTotal"] == len(full["products"])
+    assert full["totalProducts"] == full["filteredTotal"]
+    assert len(full["products"]) == min(48, full["totalProducts"])
     assert all(p["shopId"] == owner_shop and p["shopName"] == full["shopName"] for p in full["products"])
     matching = call("GET", path_shop + "?keyword=EDITED&categoryId=" + row["categoryId"])
     assert matching["filteredTotal"] == 1 and matching["products"][0]["id"] == pid
     assert matching["totalProducts"] == full["totalProducts"]
     for sort in ("price_asc","price_desc"):
-        parts = [call("GET",path_shop + f"?sort={sort}&pageSize=12&page={n}") for n in (1,2)]
-        products = parts[0]["products"] + parts[1]["products"]
+        pages = (full["totalProducts"] + 11) // 12
+        parts = [call("GET",path_shop + f"?sort={sort}&pageSize=12&page={n}") for n in range(1, pages+1)]
+        products = [p for part in parts for p in part["products"]]
+        assert len(products) == full["totalProducts"]
         assert len({p["id"] for p in products}) == full["totalProducts"]
         prices = [p["price"] for p in products]
         assert prices == sorted(prices,reverse=sort=="price_desc")

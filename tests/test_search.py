@@ -8,6 +8,10 @@ def search(**filters):
 
 
 first = search(limit=5, sortBy="price_asc")
+assert search(keyword="DISC-")["total"] == 227
+assert search(category="may anh va ong kinh")["total"] == 9
+assert search(category="Running Shoes", brand="Active Life")["total"] == 5
+assert search(keyword="xe dap")["total"] >= 8
 second = search(limit=5, page=2, sortBy="price_asc")
 assert first["total"] == second["total"] > 5
 assert first["totalPages"] == (first["total"] + 4) // 5

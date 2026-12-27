@@ -14,6 +14,7 @@
     <EmbeddedResource Include="Seed/RefreshPhotos.sql" />
     <EmbeddedResource Include="Seed/PhotoIndex.json.gz" />
     <EmbeddedResource Include="Seed/AdditionalProducts.json.gz" />
+    <EmbeddedResource Include="Seed/Discovery.json.gz" />
     <Compile Include="../deploy/CloudHttp.cs" Link="CloudHttp.cs" />
     <ProjectReference Include="../Marketplace.Infrastructure/Marketplace.Infrastructure.csproj" />
     <ProjectReference Include="../Marketplace.Application/Marketplace.Application.csproj" />

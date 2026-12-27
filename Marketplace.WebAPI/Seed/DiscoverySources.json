@@ -1,0 +1,1634 @@
+[
+  {
+    "name": "Cameras & Lenses",
+    "vi": "Máy ảnh và ống kính",
+    "shop": "Tech Corner",
+    "icon": "camera",
+    "details": "Capture street scenes and portraits. Each item is sold separately.",
+    "items": [
+      {
+        "title": "Compact Flash Camera",
+        "price": 1990000,
+        "source": "https://images.unsplash.com/photo-1658589616660-3540dfff4475",
+        "page": "https://unsplash.com/photos/a-black-camera-with-a-lens-j59QscG6DxM"
+      },
+      {
+        "title": "Graphite DSLR Camera",
+        "price": 12490000,
+        "source": "https://images.unsplash.com/photo-1648161725585-40e82d796d39",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E3%81%AE%E4%B8%8A%E3%81%AB%E7%BD%AE%E3%81%8B%E3%82%8C%E3%81%9F%E3%82%AB%E3%83%A1%E3%83%A9-L-TVQLS6PD4"
+      },
+      {
+        "title": "Travel Mirrorless Camera",
+        "price": 14890000,
+        "source": "https://images.unsplash.com/photo-1572836386282-e5bc750271b9",
+        "page": "https://unsplash.com/photos/black-leica-dslr-camera-JURBSsaVhxA"
+      },
+      {
+        "title": "Twin Lens Reflex Camera",
+        "price": 4590000,
+        "source": "https://images.unsplash.com/photo-1515600390570-77d1b6e8c9ae",
+        "page": "https://unsplash.com/photos/black-rolleiflex-camera-BSEifmkrBdE"
+      },
+      {
+        "title": "Silver Film Camera",
+        "price": 2390000,
+        "source": "https://images.unsplash.com/photo-1620221909406-02ca086acd4d",
+        "page": "https://unsplash.com/photos/black-and-silver-camera-on-brown-wooden-table-pLSiPl_fVFo"
+      },
+      {
+        "title": "Vintage SLR Camera",
+        "price": 3290000,
+        "source": "https://images.unsplash.com/photo-1694793727965-152bd04ff056",
+        "page": "https://unsplash.com/photos/a-camera-hanging-from-a-hook-in-a-room-CElpqTf4QBc"
+      },
+      {
+        "title": "Portrait Prime Lens",
+        "price": 3650000,
+        "source": "https://images.unsplash.com/photo-1582994254571-52c62d96ebab",
+        "page": "https://unsplash.com/pt-br/fotografias/um-close-up-de-uma-camera-no-escuro-pT19KtQX2OE"
+      },
+      {
+        "title": "Wide Angle Lens",
+        "price": 6290000,
+        "source": "https://images.unsplash.com/photo-1593704212686-6d52058fb516",
+        "page": "https://unsplash.com/s/photos/camera-lens"
+      },
+      {
+        "title": "Telephoto Zoom Lens",
+        "price": 7490000,
+        "source": "https://images.unsplash.com/photo-1524828960649-b5c01f3945a3",
+        "page": "https://unsplash.com/fr/photos/gros-plan-dun-objectif-de-camera-sur-fond-noir-fb7pmlbc-Xg"
+      }
+    ]
+  },
+  {
+    "name": "Musical Instruments",
+    "vi": "Nhạc cụ",
+    "shop": "Tech Corner",
+    "icon": "music-note-beamed",
+    "details": "For home practice and live sessions. Stands and recording equipment sold separately.",
+    "items": [
+      {
+        "title": "Dark Walnut Acoustic Guitar",
+        "price": 2190000,
+        "source": "https://images.unsplash.com/photo-1588690224648-20426ab6274a",
+        "page": "https://unsplash.com/photos/brown-guitar-4Hpljf9Y1ko"
+      },
+      {
+        "title": "Natural Acoustic Guitar",
+        "price": 1850000,
+        "source": "https://images.unsplash.com/photo-1610557607773-51db1458e1c9",
+        "page": "https://unsplash.com/fr/photos/guitare-acoustique-brune-sur-un-terrain-dherbe-verte-pendant-la-journee-Dyo5xZX687M"
+      },
+      {
+        "title": "Mahogany Acoustic Guitar",
+        "price": 3290000,
+        "source": "https://images.unsplash.com/photo-1587159973221-8f63e8d75d69",
+        "page": "https://unsplash.com/photos/a-guitar-leaning-against-a-wall-HALqu3hIsuk"
+      },
+      {
+        "title": "Onyx Electric Guitar",
+        "price": 4890000,
+        "source": "https://images.unsplash.com/photo-1626406221320-50aab344709c",
+        "page": "https://unsplash.com/photos/black-and-white-stratocaster-electric-guitar-PRlyqrTtwg8"
+      },
+      {
+        "title": "Sunburst Electric Guitar",
+        "price": 5590000,
+        "source": "https://images.unsplash.com/photo-1592051147974-5dece921ff67",
+        "page": "https://unsplash.com/es/fotos/guitarra-electrica-roja-y-negra-X0S-qXzHLTM"
+      },
+      {
+        "title": "Seafoam Electric Guitar",
+        "price": 6490000,
+        "source": "https://images.unsplash.com/photo-1694567412258-8f1492003577",
+        "page": "https://unsplash.com/photos/a-blue-electric-guitar-sitting-on-top-of-a-rug-g0h3c4quDdg"
+      },
+      {
+        "title": "Single Cut Electric Guitar",
+        "price": 7190000,
+        "source": "https://images.unsplash.com/photo-1631102969116-e3dffea905c2",
+        "page": "https://unsplash.com/photos/black-and-white-stratocaster-electric-guitar-on-black-and-gray-concrete-floor-PWX0AnrI6NQ"
+      },
+      {
+        "title": "Brass Saxophone",
+        "price": 9850000,
+        "source": "https://images.unsplash.com/photo-1698151923964-22149b074f8e",
+        "page": "https://unsplash.com/photos/a-row-of-saxophones-lined-up-against-a-wall-V1LBSKLqigE"
+      },
+      {
+        "title": "Studio Drum Kit",
+        "price": 13500000,
+        "source": "https://images.unsplash.com/photo-1630340338969-1e39ed367d06",
+        "page": "https://unsplash.com/photos/brown-and-white-drum-set-W8gvK21oYYg"
+      },
+      {
+        "title": "Student Violin",
+        "price": 2450000,
+        "source": "https://images.unsplash.com/photo-1725547827077-28ba45265794",
+        "page": "https://unsplash.com/photos/a-violin-is-laying-on-a-black-surface-YaF3GeHmJ-Q"
+      },
+      {
+        "title": "Concert Trumpet",
+        "price": 4190000,
+        "source": "https://images.unsplash.com/photo-1777428411508-94829a0c9186",
+        "page": "https://unsplash.com/photos/a-brass-trumpet-rests-on-a-plain-background-W2LLqvBK8ug"
+      },
+      {
+        "title": "Digital Stage Piano",
+        "price": 7290000,
+        "source": "https://images.unsplash.com/photo-1710283566418-6bfafcb720af",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-keyboard-and-a-sound-board-40Di2tjGmsU"
+      },
+      {
+        "title": "Guitar Effects Pedal Set",
+        "price": 2690000,
+        "source": "https://images.unsplash.com/photo-1668027871320-8cb33336df3e",
+        "page": "https://unsplash.com/photos/a-group-of-electronic-devices-CHmzw12_NZo"
+      }
+    ]
+  },
+  {
+    "name": "Vinyl & Turntables",
+    "vi": "Đĩa than và mâm đĩa",
+    "shop": "Tech Corner",
+    "icon": "vinyl",
+    "details": "For a dedicated listening corner. Speakers are sold separately.",
+    "items": [
+      {
+        "title": "Wood Finish Turntable",
+        "price": 4690000,
+        "source": "https://images.unsplash.com/photo-1677519419110-6489339d5db4",
+        "page": "https://unsplash.com/photos/a-record-player-sitting-on-top-of-a-wooden-table-JzU3Skz081s"
+      },
+      {
+        "title": "Brass Tonearm Record Player",
+        "price": 7890000,
+        "source": "https://images.unsplash.com/photo-1562741579-76f99ac35791",
+        "page": "https://unsplash.com/photos/black-and-brown-vinyl-player-fXGWTvwuerk"
+      },
+      {
+        "title": "Suitcase Record Player",
+        "price": 2450000,
+        "source": "https://images.unsplash.com/photo-1613822225803-a59e181d2a96",
+        "page": "https://unsplash.com/photos/brown-and-silver-vinyl-record-player-RcL3RwHqOLw"
+      },
+      {
+        "title": "DJ Turntable",
+        "price": 8990000,
+        "source": "https://images.unsplash.com/photo-1636389796774-751cb8e5289a",
+        "page": "https://unsplash.com/fr/photos/un-tourne-disque-assis-sur-une-table-pwLutZgdznw"
+      },
+      {
+        "title": "Classic Vinyl Record",
+        "price": 550000,
+        "source": "https://images.unsplash.com/photo-1588532218970-c2cab983746a",
+        "page": "https://unsplash.com/s/photos/vinyl-records"
+      },
+      {
+        "title": "Vintage Vinyl Collection",
+        "price": 1190000,
+        "source": "https://images.unsplash.com/photo-1587731556938-38755b4803a6",
+        "page": "https://unsplash.com/de/fotos/schwarz-weiss-vinyl-schallplatte-fEVaiLwWvlU"
+      }
+    ]
+  },
+  {
+    "name": "Computer Peripherals",
+    "vi": "Phụ kiện máy tính",
+    "shop": "Tech Corner",
+    "icon": "keyboard",
+    "details": "For desktop workstations. Computer and desk accessories sold separately.",
+    "items": [
+      {
+        "title": "Graphite Mechanical Keyboard",
+        "price": 1190000,
+        "source": "https://images.unsplash.com/photo-1771370596565-683a5a952de2",
+        "page": "https://unsplash.com/photos/a-black-mechanical-keyboard-rests-on-a-wooden-desk-qXWO1I4iPMM"
+      },
+      {
+        "title": "Pastel Retro Keyboard",
+        "price": 890000,
+        "source": "https://images.unsplash.com/photo-1760708551859-6559dc9640b8",
+        "page": "https://unsplash.com/photos/a-mechanical-keyboard-with-white-teal-and-coral-keycaps-2BmIqyTdW-I"
+      },
+      {
+        "title": "RGB Gaming Keyboard",
+        "price": 1390000,
+        "source": "https://images.unsplash.com/photo-1674621703172-ef68b33e52da",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-computer-keyboard-with-colored-keys-OBMD413ut_M"
+      },
+      {
+        "title": "Lemon White Keyboard",
+        "price": 1050000,
+        "source": "https://images.unsplash.com/photo-1675151636848-d098dc5003d7",
+        "page": "https://unsplash.com/photos/a-computer-keyboard-sitting-on-top-of-a-desk-5BzyAFl7CXE"
+      },
+      {
+        "title": "Blue Compact Keyboard",
+        "price": 970000,
+        "source": "https://images.unsplash.com/photo-1553680528-62abdfec6544",
+        "page": "https://unsplash.com/fr/photos/clavier-dordinateur-filaire-noir-sous-lecran-plat-allume-Y3uLpt9YOUo"
+      },
+      {
+        "title": "Rose Desktop Monitor",
+        "price": 3590000,
+        "source": "https://images.unsplash.com/photo-1631747236906-0a6824a351b9",
+        "page": "https://unsplash.com/photos/a-computer-monitor-sitting-on-top-of-a-desk-cn5Z4g23ssI"
+      },
+      {
+        "title": "Ultrawide Display",
+        "price": 6990000,
+        "source": "https://images.unsplash.com/photo-1708200216314-455e3487392a",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E6%9C%A8%E8%A3%BD%E3%81%AE%E6%9C%BA%E3%81%AE%E4%B8%8A%E3%81%AB%E7%BD%AE%E3%81%8B%E3%82%8C%E3%81%9F%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3-l1lFK8dj6fA"
+      },
+      {
+        "title": "Pivot Desk Monitor",
+        "price": 4390000,
+        "source": "https://images.unsplash.com/photo-1621288698258-f76aa9fd2186",
+        "page": "https://unsplash.com/s/photos/lcd-screen"
+      },
+      {
+        "title": "White Frame Monitor",
+        "price": 4790000,
+        "source": "https://images.unsplash.com/photo-1639413665566-2f75adf7b7ca",
+        "page": "https://unsplash.com/photos/a-computer-monitor-sitting-on-top-of-a-white-desk-gVpXbCGG6jI"
+      }
+    ]
+  },
+  {
+    "name": "Gaming",
+    "vi": "Máy chơi game",
+    "shop": "Tech Corner",
+    "icon": "controller",
+    "details": "For casual play at home or on the go. Game titles sold separately.",
+    "items": [
+      {
+        "title": "Cobalt Game Controller",
+        "price": 899000,
+        "source": "https://images.unsplash.com/photo-1643489069237-3548135218c8",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-video-game-controller-jpvFDEzbzUc"
+      },
+      {
+        "title": "White Wireless Gamepad",
+        "price": 1350000,
+        "source": "https://images.unsplash.com/photo-1690467498987-e9a0f73a9495",
+        "page": "https://unsplash.com/photos/a-video-game-controller-on-a-pink-background-3UJoy_cVE5U"
+      },
+      {
+        "title": "Orange Gamepad",
+        "price": 1090000,
+        "source": "https://images.unsplash.com/photo-1618258646121-9b32fa755bb0",
+        "page": "https://unsplash.com/photos/red-and-black-game-controller-TuW-4D3UlBM"
+      },
+      {
+        "title": "Midnight Game Controller",
+        "price": 1290000,
+        "source": "https://images.unsplash.com/photo-1642984061426-642d8ac2d088",
+        "page": "https://unsplash.com/photos/black-xbox-one-game-controller-1OAYkO19UA0"
+      },
+      {
+        "title": "Dual Color Handheld Console",
+        "price": 6490000,
+        "source": "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e",
+        "page": "https://unsplash.com/photos/nintendo-switch-console-turned-on-with-joy-con-controls-PU1uYnZrAL0"
+      },
+      {
+        "title": "Neon Handheld Console",
+        "price": 5990000,
+        "source": "https://images.unsplash.com/photo-1768560896018-186bbf942eda",
+        "page": "https://unsplash.com/photos/a-handheld-gaming-console-with-a-bright-screen-uIVZ1-gQFn0"
+      },
+      {
+        "title": "Black Home Console",
+        "price": 9190000,
+        "source": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d",
+        "page": "https://unsplash.com/fr/photos/console-xbox-one-noire-avec-manette-DPOdCl4bGJU"
+      },
+      {
+        "title": "White Gaming Console",
+        "price": 12490000,
+        "source": "https://images.unsplash.com/photo-1622297845775-5ff3fef71d13",
+        "page": "https://unsplash.com/photos/white-playstation-five-console-and-controller-ads33nL7V4k"
+      }
+    ]
+  },
+  {
+    "name": "Lighting",
+    "vi": "Đèn trang trí",
+    "shop": "Oak House",
+    "icon": "lightbulb",
+    "details": "Add a pool of light to a reading nook or living area. Bulbs sold separately.",
+    "items": [
+      {
+        "title": "Brass Task Lamp",
+        "price": 649000,
+        "source": "https://images.unsplash.com/photo-1740204245792-374791da9bf0",
+        "page": "https://unsplash.com/photos/a-desk-lamp-sitting-on-top-of-a-wooden-desk-fpeTDWHXXjE"
+      },
+      {
+        "title": "Pink Desk Lamp",
+        "price": 395000,
+        "source": "https://images.unsplash.com/photo-1621447980929-6638614633c8",
+        "page": "https://unsplash.com/s/photos/desk-lamp"
+      },
+      {
+        "title": "Black Adjustable Lamp",
+        "price": 485000,
+        "source": "https://images.unsplash.com/photo-1652204946872-82c03eb8d6e9",
+        "page": "https://unsplash.com/fr/photos/une-lampe-sur-une-table-6BPimmrsqxE"
+      },
+      {
+        "title": "Pleated Shade Lamp",
+        "price": 740000,
+        "source": "https://images.unsplash.com/photo-1685735852762-e1325a20da68",
+        "page": "https://unsplash.com/photos/lamp-on-a-table-with-dramatic-sunlight-4wCZCx3aKow"
+      },
+      {
+        "title": "Bronze Base Table Lamp",
+        "price": 860000,
+        "source": "https://images.unsplash.com/photo-1573676386604-78f8ed228e2b",
+        "page": "https://unsplash.com/s/photos/table-lamp"
+      },
+      {
+        "title": "Cone Table Lamp",
+        "price": 580000,
+        "source": "https://images.unsplash.com/photo-1678111731954-edb244cd5880",
+        "page": "https://unsplash.com/photos/a-lamp-sitting-on-top-of-a-wooden-dresser-Ftrwmi5Li8c"
+      },
+      {
+        "title": "Standing Floor Lamp",
+        "price": 1290000,
+        "source": "https://images.unsplash.com/photo-1760530647543-be53b6ba22f6",
+        "page": "https://unsplash.com/s/photos/cozy-lights"
+      },
+      {
+        "title": "Patio String Lights",
+        "price": 199000,
+        "source": "https://images.unsplash.com/photo-1541956197774-1c6c637c8776",
+        "page": "https://unsplash.com/photos/pendant-lamps-turned-on-xawSFqyrymM"
+      },
+      {
+        "title": "White Pendant Lights",
+        "price": 959000,
+        "source": "https://images.unsplash.com/photo-1621189321156-a9c210de0df4",
+        "page": "https://unsplash.com/photos/black-pendant-lamps-turned-on-during-daytime-2WPq2_MTapk"
+      },
+      {
+        "title": "Black Dome Pendant",
+        "price": 765000,
+        "source": "https://images.unsplash.com/photo-1537739670075-76f02633de02",
+        "page": "https://unsplash.com/photos/black-and-yellow-pendant-lamp-I9ALtU8FGLY"
+      },
+      {
+        "title": "Wire Cage Pendant",
+        "price": 445000,
+        "source": "https://images.unsplash.com/photo-1554679665-f5537f187268",
+        "page": "https://unsplash.com/photos/dining-table-and-chair-set-under-four-lighted-pendant-lamps-Pb9bUzH1nD8"
+      }
+    ]
+  },
+  {
+    "name": "Indoor Plants",
+    "vi": "Cây cảnh",
+    "shop": "Oak House",
+    "icon": "flower3",
+    "details": "Includes a nursery pot. Leaf shape and growth vary naturally.",
+    "items": [
+      {
+        "title": "Potted Plant Collection",
+        "price": 385000,
+        "source": "https://images.unsplash.com/photo-1571630084161-654a903fd5c4",
+        "page": "https://unsplash.com/photos/snake-plant-MUIK2uL6pMo"
+      },
+      {
+        "title": "Hanging Houseplant",
+        "price": 195000,
+        "source": "https://images.unsplash.com/photo-1628246499185-54f441171885",
+        "page": "https://unsplash.com/photos/green-plant-on-white-and-blue-floral-ceramic-pot-RuoB78Wl9xE"
+      },
+      {
+        "title": "Green Foliage Trio",
+        "price": 450000,
+        "source": "https://images.unsplash.com/photo-1654613907442-7419affeedbb",
+        "page": "https://unsplash.com/pt-br/fotografias/tres-vasos-de-plantas-estao-sentados-em-uma-prateleira-mIudDPweGcU"
+      },
+      {
+        "title": "Monstera Plant",
+        "price": 295000,
+        "source": "https://images.unsplash.com/photo-1614887410788-e158d6efb3be",
+        "page": "https://unsplash.com/es/fotos/planta-verde-en-maceta-de-ceramica-blanca-MPfS0DmCFFE"
+      },
+      {
+        "title": "Fiddle Leaf Fig",
+        "price": 490000,
+        "source": "https://images.unsplash.com/photo-1545239705-1564e58b9e4a",
+        "page": "https://unsplash.com/pt-br/fotografias/planta-de-folhas-verdes-no-vaso-branco-EbLX7oRo4vI"
+      },
+      {
+        "title": "Mini Trailing Plant",
+        "price": 119000,
+        "source": "https://images.unsplash.com/photo-1628798838923-2132ef42be7d",
+        "page": "https://unsplash.com/photos/green-plant-in-white-pot-on-black-wooden-table-u59W_Gmr5m4"
+      },
+      {
+        "title": "Climbing Pothos",
+        "price": 215000,
+        "source": "https://images.unsplash.com/photo-1692604947955-ea7c8e41fa8c",
+        "page": "https://unsplash.com/photos/a-potted-plant-sitting-on-top-of-a-table-YszgweIHew8"
+      },
+      {
+        "title": "Mini Succulent",
+        "price": 65000,
+        "source": "https://images.unsplash.com/photo-1653267407376-b3c133549fc4",
+        "page": "https://unsplash.com/es/fotos/una-planta-en-maceta-sentada-en-el-alfeizar-de-una-ventana-MBr4MMa3A1g"
+      },
+      {
+        "title": "Rosette Succulent",
+        "price": 89000,
+        "source": "https://images.unsplash.com/photo-1619765871962-ce2c60c286f6",
+        "page": "https://unsplash.com/photos/green-plant-in-black-background-x95LWozBozc"
+      },
+      {
+        "title": "Succulent Garden",
+        "price": 249000,
+        "source": "https://images.unsplash.com/photo-1569637943266-6622b1b176e3",
+        "page": "https://unsplash.com/photos/green-succulent-plant-k3qNX4gorTE"
+      }
+    ]
+  },
+  {
+    "name": "Flowers",
+    "vi": "Hoa tươi",
+    "shop": "City Store",
+    "icon": "flower2",
+    "details": "Hand-tied fresh stems in seasonal wrapping. Shades may vary with the harvest.",
+    "items": [
+      {
+        "title": "Pastel Rose Bouquet",
+        "price": 459000,
+        "source": "https://images.unsplash.com/photo-1655744348513-7e48315b7769",
+        "page": "https://unsplash.com/photos/a-bouquet-of-pink-and-white-roses-kK02K5CYZW0"
+      },
+      {
+        "title": "Jewel Tone Bouquet",
+        "price": 599000,
+        "source": "https://images.unsplash.com/photo-1661249458626-046ed0e291f0",
+        "page": "https://unsplash.com/fr/photos/une-personne-tenant-un-bouquet-de-fleurs-O_w-njWkslk"
+      },
+      {
+        "title": "Rustic Garden Bouquet",
+        "price": 375000,
+        "source": "https://images.unsplash.com/photo-1660549071381-d1e8e9b5cc42",
+        "page": "https://unsplash.com/es/fotos/una-persona-sosteniendo-un-ramo-de-flores-rosadas-xdt4l4IFZRM"
+      },
+      {
+        "title": "Golden Flower Bouquet",
+        "price": 425000,
+        "source": "https://images.unsplash.com/photo-1734853914256-60428fe08f9c",
+        "page": "https://unsplash.com/photos/a-person-holding-a-bouquet-of-yellow-and-white-flowers-ao2jqJrrDv0"
+      },
+      {
+        "title": "Red Rose Bunch",
+        "price": 349000,
+        "source": "https://images.unsplash.com/photo-1615911285752-adf21310705a",
+        "page": "https://unsplash.com/photos/a-woman-holding-a-bouquet-of-red-roses-4yJs6OebYng"
+      },
+      {
+        "title": "Lavender Roses",
+        "price": 549000,
+        "source": "https://images.unsplash.com/photo-1609338682700-ea188bcdfa85",
+        "page": "https://unsplash.com/photos/pink-rose-bouquet-on-white-table-gpGED5xr6fM"
+      },
+      {
+        "title": "Pink and White Roses",
+        "price": 495000,
+        "source": "https://images.unsplash.com/photo-1608027790251-5e0c80d043d9",
+        "page": "https://unsplash.com/es/fotos/ramo-de-rosas-rosa-sobre-mesa-blanca-J6RE4QmZumI"
+      }
+    ]
+  },
+  {
+    "name": "Luggage",
+    "vi": "Vali du lịch",
+    "shop": "Fabric Studio",
+    "icon": "suitcase",
+    "details": "Rolling luggage with room for clothing and travel essentials.",
+    "items": [
+      {
+        "title": "Blue Cabin Suitcase",
+        "price": 1290000,
+        "source": "https://images.unsplash.com/photo-1670888616289-7e55b1cf8a70",
+        "page": "https://unsplash.com/photos/a-blue-suitcase-sitting-on-top-of-a-wooden-floor-3BcHIJevcqA"
+      },
+      {
+        "title": "Orange Luggage Trio",
+        "price": 3390000,
+        "source": "https://images.unsplash.com/photo-1670888828036-7d25285abaa2",
+        "page": "https://unsplash.com/ko/%40americangreentravel"
+      },
+      {
+        "title": "Green Luggage Set",
+        "price": 3790000,
+        "source": "https://images.unsplash.com/photo-1670888827505-907553eb732b",
+        "page": "https://unsplash.com/photos/three-pieces-of-luggage-sitting-on-a-tiled-floor-KOwuqQUoJ-c"
+      },
+      {
+        "title": "Graphite Suitcase",
+        "price": 1690000,
+        "source": "https://images.unsplash.com/photo-1670888664958-a6ec86d55b42",
+        "page": "https://unsplash.com/photos/a-piece-of-luggage-sitting-on-top-of-a-wooden-floor-sqJJN5Ei3MY"
+      },
+      {
+        "title": "Black Rolling Suitcase",
+        "price": 1950000,
+        "source": "https://images.unsplash.com/photo-1659998093655-b657da6115dc",
+        "page": "https://unsplash.com/photos/a-black-suitcase-on-a-staircase-Av4dIOkbe9o"
+      }
+    ]
+  },
+  {
+    "name": "Camping",
+    "vi": "Cắm trại",
+    "shop": "Active Life",
+    "icon": "tree",
+    "details": "Designed for weekend campsites. Sleeping bags and mats sold separately.",
+    "items": [
+      {
+        "title": "Trekking Backpack",
+        "price": 1450000,
+        "source": "https://images.unsplash.com/photo-1680528811195-ee6e96a0947f",
+        "page": "https://unsplash.com/fr/photos/un-homme-avec-un-sac-a-dos-marchant-sur-un-sentier-rocheux-waMGgbeSFFk"
+      },
+      {
+        "title": "Forest Dome Tent",
+        "price": 1690000,
+        "source": "https://images.unsplash.com/photo-1756147627747-f921252ae2b2",
+        "page": "https://unsplash.com/es/fotos/las-tiendas-de-campana-se-montan-cerca-de-un-rio-en-el-bosque-oncS32tjh5I"
+      },
+      {
+        "title": "Red Ridge Tent",
+        "price": 2190000,
+        "source": "https://images.unsplash.com/photo-1677126577077-4adb0b524339",
+        "page": "https://unsplash.com/photos/a-tent-pitched-up-on-the-shore-of-a-lake-3-1bvkIAL0k"
+      },
+      {
+        "title": "Summit Yellow Tent",
+        "price": 1990000,
+        "source": "https://images.unsplash.com/photo-1537905569824-f89f14cceb68",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E5%A4%9C%E3%81%AE%E6%9C%A8%E3%81%AE%E8%BF%91%E3%81%8F%E3%81%AE%E8%8C%B6%E8%89%B2%E3%81%AE%E3%83%89%E3%83%BC%E3%83%A0%E3%83%86%E3%83%B3%E3%83%88-8f_VQ3EFbTg"
+      },
+      {
+        "title": "Alpine Blue Tent",
+        "price": 2390000,
+        "source": "https://images.unsplash.com/photo-1678736428852-7458e1d61fc6",
+        "page": "https://unsplash.com/photos/a-blue-and-orange-tent-sitting-in-the-middle-of-a-forest-OQPfQsRRJAg"
+      },
+      {
+        "title": "Canvas Camp Tent",
+        "price": 4990000,
+        "source": "https://images.unsplash.com/photo-1743410318396-54c581c73bae",
+        "page": "https://unsplash.com/photos/a-tent-is-set-up-in-a-grassy-field-aE91O_dN4v0"
+      },
+      {
+        "title": "Amber Camping Lantern",
+        "price": 395000,
+        "source": "https://images.unsplash.com/photo-1571800618799-1b569be70930",
+        "page": "https://unsplash.com/pt-br/fotografias/lampada-da-lanterna-acesa-f_2LspFLEZA"
+      },
+      {
+        "title": "Classic Camp Lantern",
+        "price": 485000,
+        "source": "https://images.unsplash.com/photo-1609229971266-c1c1fd0e2781",
+        "page": "https://unsplash.com/s/photos/kerosene-lamp"
+      }
+    ]
+  },
+  {
+    "name": "Cycling",
+    "vi": "Xe đạp",
+    "shop": "Active Life",
+    "icon": "bicycle",
+    "details": "Includes frame, wheels and pedals. Helmet and lock sold separately.",
+    "items": [
+      {
+        "title": "City Bicycle",
+        "price": 3690000,
+        "source": "https://images.unsplash.com/photo-1505705694340-019e1e335916",
+        "page": "https://unsplash.com/photos/a-bicycle-leaning-against-a-wall-near-a-body-of-water-JSaPlUTnZVU"
+      },
+      {
+        "title": "Red Road Bike",
+        "price": 9490000,
+        "source": "https://images.unsplash.com/photo-1520560447607-3769beb2ce5a",
+        "page": "https://unsplash.com/id/foto/sepeda-merah-di-jalan-dekat-pohon-gM1y4az4kFA"
+      },
+      {
+        "title": "Commuter Bicycle",
+        "price": 4590000,
+        "source": "https://images.unsplash.com/photo-1643186085291-3eb44c66c623",
+        "page": "https://unsplash.com/id/foto/sepeda-diparkir-di-sebelah-tiang-pada-hari-hujan-wt4kOZULXec"
+      },
+      {
+        "title": "Copper City Bike",
+        "price": 5290000,
+        "source": "https://images.unsplash.com/photo-1627156060479-456508ed5c93",
+        "page": "https://unsplash.com/photos/yellow-city-bicycle-parked-beside-green-palm-plant-5i2wzMYwrl4"
+      },
+      {
+        "title": "Blue Street Bicycle",
+        "price": 6450000,
+        "source": "https://images.unsplash.com/photo-1556912924-20155ee46e85",
+        "page": "https://unsplash.com/photos/blue-bicycle-gysEh1G3rGE"
+      },
+      {
+        "title": "Red Mountain Bike",
+        "price": 7650000,
+        "source": "https://images.unsplash.com/photo-1673121414328-52eff37bc6d0",
+        "page": "https://unsplash.com/photos/a-red-mountain-bike-parked-on-top-of-a-grass-covered-hill-jcEm3fAXhFw"
+      },
+      {
+        "title": "Trail Bike",
+        "price": 8290000,
+        "source": "https://images.unsplash.com/photo-1780004189175-202169141544",
+        "page": "https://unsplash.com/es/fotos/bicicleta-de-montana-aparcada-en-un-sendero-con-montanas-al-atardecer-uMVjnoEDGG0"
+      },
+      {
+        "title": "Black Mountain Bike",
+        "price": 9790000,
+        "source": "https://images.unsplash.com/photo-1712208526627-fdbd3b3388f8",
+        "page": "https://unsplash.com/photos/a-mountain-bike-parked-in-a-wooded-area-PXYFdwNLB1E"
+      }
+    ]
+  },
+  {
+    "name": "Skateboards",
+    "vi": "Ván trượt",
+    "shop": "Active Life",
+    "icon": "signpost",
+    "details": "Complete skateboard with trucks and wheels. Protective gear sold separately.",
+    "items": [
+      {
+        "title": "Black Street Skateboard",
+        "price": 895000,
+        "source": "https://images.unsplash.com/photo-1761772371356-1212ac3b8bcb",
+        "page": "https://unsplash.com/photos/a-skateboard-laying-on-the-ground-in-the-grass-UpH3-QWDcsc"
+      },
+      {
+        "title": "Red Graphic Skateboard",
+        "price": 1190000,
+        "source": "https://images.unsplash.com/photo-1653078023202-0d0ca7721fee",
+        "page": "https://unsplash.com/photos/a-skateboard-is-leaning-against-a-wall-lUgH2TkycAk"
+      },
+      {
+        "title": "Yellow Cruiser Board",
+        "price": 790000,
+        "source": "https://images.unsplash.com/photo-1778178877216-a4c15bd31a2f",
+        "page": "https://unsplash.com/photos/orange-skateboard-with-green-wheels-on-stairs-d6UmcCplMyc"
+      },
+      {
+        "title": "Turquoise Skateboard",
+        "price": 849000,
+        "source": "https://images.unsplash.com/photo-1528113989741-393d8c165c53",
+        "page": "https://unsplash.com/photos/teal-and-multicolored-rocket-skateboard-graphic-skateboard-parked-on-gray-concrete-wall-during-daytime-wMMfcoH2j-o"
+      },
+      {
+        "title": "Natural Wood Skateboard",
+        "price": 1390000,
+        "source": "https://images.unsplash.com/photo-1632757254102-da9db045b98a",
+        "page": "https://unsplash.com/photos/a-skateboard-is-sitting-on-a-brick-sidewalk-Bv-rlbzHDsI"
+      }
+    ]
+  },
+  {
+    "name": "Coffee & Tea",
+    "vi": "Cà phê và trà",
+    "shop": "City Store",
+    "icon": "cup-hot",
+    "details": "Sealed for freshness. Keep in a cool dry place after opening.",
+    "items": [
+      {
+        "title": "Medium Roast Coffee Beans 250g",
+        "price": 159000,
+        "source": "https://images.unsplash.com/photo-1753837787643-c19321f13741",
+        "page": "https://unsplash.com/id/foto/biji-kopi-panggang-siap-digiling-v9O40dCFMPU"
+      },
+      {
+        "title": "Dark Roast Coffee Beans 250g",
+        "price": 189000,
+        "source": "https://images.unsplash.com/photo-1652248920808-2246c8011c2c",
+        "page": "https://unsplash.com/photos/a-pile-of-coffee-beans-ZPUAkw0Bv2w"
+      },
+      {
+        "title": "Light Roast Coffee Beans 250g",
+        "price": 209000,
+        "source": "https://images.unsplash.com/photo-1573883844855-f364441ac463",
+        "page": "https://unsplash.com/photos/brown-coffee-beans-ylrLIn8DpyQ"
+      },
+      {
+        "title": "Green Tea 100g",
+        "price": 129000,
+        "source": "https://images.unsplash.com/photo-1602943543714-cf535b048440",
+        "page": "https://unsplash.com/s/photos/tea-leaves"
+      }
+    ]
+  },
+  {
+    "name": "Brewing Equipment",
+    "vi": "Dụng cụ pha chế",
+    "shop": "Oak House",
+    "icon": "cup",
+    "details": "For preparing small batches at home. Hand wash after brewing.",
+    "items": [
+      {
+        "title": "Glass Coffee Server",
+        "price": 295000,
+        "source": "https://images.unsplash.com/photo-1693801873501-cdccfb22a390",
+        "page": "https://unsplash.com/fr/photos/une-cafetiere-avec-une-carafe-qui-y-verse-du-cafe-GjIVqUw3oxM"
+      },
+      {
+        "title": "Pour Over Coffee Kit",
+        "price": 590000,
+        "source": "https://images.unsplash.com/photo-1620051787208-a45bc64e32ff",
+        "page": "https://unsplash.com/photos/black-and-silver-coffee-maker-on-brown-wooden-table-9aNpX5wfaU0"
+      },
+      {
+        "title": "Copper Teapot",
+        "price": 795000,
+        "source": "https://images.unsplash.com/photo-1629440404898-4a527437484f",
+        "page": "https://unsplash.com/photos/brown-ceramic-teapot-on-brown-wooden-table-kM6GCtKcd_c"
+      },
+      {
+        "title": "Floral Blue Teapot",
+        "price": 465000,
+        "source": "https://images.unsplash.com/photo-1585352656990-7eea95732ba9",
+        "page": "https://unsplash.com/photos/blue-and-brown-ceramic-teapot-on-brown-wooden-table-WPu5trk_bQY"
+      },
+      {
+        "title": "Red Tea Pot",
+        "price": 365000,
+        "source": "https://images.unsplash.com/photo-1639428133787-b580d8c27f96",
+        "page": "https://unsplash.com/photos/a-red-tea-pot-sitting-on-top-of-a-table-2bF5-2o9n68"
+      },
+      {
+        "title": "Cast Iron Teapot",
+        "price": 690000,
+        "source": "https://images.unsplash.com/photo-1674707429029-9de78da14b6b",
+        "page": "https://unsplash.com/photos/a-black-teapot-sitting-on-top-of-a-wooden-table-uJnKfYG5jxA"
+      },
+      {
+        "title": "White Tea Pot",
+        "price": 385000,
+        "source": "https://images.unsplash.com/photo-1683558654439-8b9986cbf1dd",
+        "page": "https://unsplash.com/s/photos/teapot"
+      }
+    ]
+  },
+  {
+    "name": "Audio",
+    "vi": "Âm thanh",
+    "shop": "Tech Corner",
+    "icon": "headphones",
+    "details": "For home listening or studio sessions. Cables included for wired devices.",
+    "items": [
+      {
+        "title": "Black Over Ear Headphones",
+        "price": 1490000,
+        "source": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e",
+        "page": "https://www.udio.com/blog"
+      },
+      {
+        "title": "Silver Wired Headphones",
+        "price": 690000,
+        "source": "https://images.unsplash.com/photo-1583394838336-acd977736f90",
+        "page": "https://unsplash.com/photos/black-and-silver-headphones-on-white-surface-LSNJ-pltdu8"
+      },
+      {
+        "title": "Studio Monitor Headphones",
+        "price": 2790000,
+        "source": "https://images.unsplash.com/photo-1624274440844-8aa2e57bb7cd",
+        "page": "https://unsplash.com/photos/black-and-silver-headphones-on-black-electronic-device-EnhL5PCt1Zk"
+      },
+      {
+        "title": "Studio Recording Microphone",
+        "price": 1590000,
+        "source": "https://images.unsplash.com/photo-1745848413041-3eeb106db501",
+        "page": "https://unsplash.com/pt-br/fotografias/um-microfone-em-um-suporte-contra-um-fundo-amarelo-DjGSoA8ubzo"
+      },
+      {
+        "title": "Stage Vocal Microphone",
+        "price": 950000,
+        "source": "https://images.unsplash.com/photo-1587691602199-fab9823b93af",
+        "page": "https://unsplash.com/s/photos/microphones"
+      },
+      {
+        "title": "Portable Bluetooth Speaker",
+        "price": 1250000,
+        "source": "https://images.unsplash.com/photo-1612795146974-84dbe538f4a4",
+        "page": "https://unsplash.com/s/photos/speaker-phone"
+      },
+      {
+        "title": "Violet Mini Speaker",
+        "price": 1690000,
+        "source": "https://images.unsplash.com/photo-1598034989845-48532781987e",
+        "page": "https://unsplash.com/s/photos/bluetooth-speaker"
+      },
+      {
+        "title": "Rainbow Light Speaker",
+        "price": 2350000,
+        "source": "https://images.unsplash.com/photo-1589003077984-894e133dabab",
+        "page": "https://unsplash.com/photos/black-and-silver-portable-speaker-S0B-pmGjdVA"
+      },
+      {
+        "title": "Red Wireless Speaker",
+        "price": 1790000,
+        "source": "https://images.unsplash.com/photo-1665672630460-fe10b74f4989",
+        "page": "https://unsplash.com/s/photos/dark-background-tech"
+      }
+    ]
+  },
+  {
+    "name": "Kitchen Appliances",
+    "vi": "Thiết bị nhà bếp",
+    "shop": "Oak House",
+    "icon": "plug",
+    "details": "Countertop appliance for home use. Includes a quick start guide.",
+    "items": [
+      {
+        "title": "Cream Stand Mixer",
+        "price": 3290000,
+        "source": "https://images.unsplash.com/photo-1631545086981-30550f1ab63a",
+        "page": "https://unsplash.com/es/fotos/un-mostrador-de-cocina-cubierto-con-una-batidora-y-plantas-en-macetas-m_dWdvTCvYc"
+      },
+      {
+        "title": "Compact Coffee Machine",
+        "price": 3990000,
+        "source": "https://images.unsplash.com/photo-1650967230398-527595a77e2f",
+        "page": "https://unsplash.com/photos/a-coffee-machine-with-a-cup-6kekdU8BPog"
+      },
+      {
+        "title": "Espresso Machine",
+        "price": 11590000,
+        "source": "https://images.unsplash.com/photo-1553787499-4036afbbcd8d",
+        "page": "https://unsplash.com/photos/grey-industrial-coffee-maker-pouring-espresso-in-clear-glass-cup-vk2Xwf23rOQ"
+      },
+      {
+        "title": "Automatic Coffee Maker",
+        "price": 17990000,
+        "source": "https://images.unsplash.com/photo-1611068387272-0f1ceccfbd36",
+        "page": "https://unsplash.com/it/foto/caffe-versato-nella-tazzina-1ai09NKaNB4"
+      },
+      {
+        "title": "Gooseneck Electric Kettle",
+        "price": 1690000,
+        "source": "https://images.unsplash.com/photo-1621814688815-bae1c0dbc3d2",
+        "page": "https://unsplash.com/photos/black-kettle-on-brown-wooden-table-FnsARzyfKHU"
+      },
+      {
+        "title": "Glass Electric Kettle",
+        "price": 690000,
+        "source": "https://images.unsplash.com/photo-1643114786355-ff9e52736eab",
+        "page": "https://unsplash.com/photos/a-black-and-white-photo-of-a-water-kettle-pVD5AIpHNhU"
+      }
+    ]
+  },
+  {
+    "name": "Tableware",
+    "vi": "Đồ dùng bàn ăn",
+    "shop": "Oak House",
+    "icon": "cup-straw",
+    "details": "Individual serving piece for everyday meals. Sold as a single item.",
+    "items": [
+      {
+        "title": "Floral Serving Bowl",
+        "price": 95000,
+        "source": "https://images.unsplash.com/photo-1552740844-4f8a8206c68d",
+        "page": "https://unsplash.com/photos/empty-bowl-BgIOYG835og"
+      },
+      {
+        "title": "Brown Table Bowl",
+        "price": 145000,
+        "source": "https://images.unsplash.com/photo-1720414574223-40d393276746",
+        "page": "https://unsplash.com/photos/a-brown-bowl-sitting-on-top-of-a-table-r0fE1mja_B0"
+      },
+      {
+        "title": "White Soup Bowl",
+        "price": 89000,
+        "source": "https://images.unsplash.com/photo-1519916478825-b1d7aef08f54",
+        "page": "https://unsplash.com/photos/closeup-photo-of-white-bowl-on-white-surface-Mz__0nr1AM8"
+      },
+      {
+        "title": "Striped Cutting Board",
+        "price": 235000,
+        "source": "https://images.unsplash.com/photo-1705103926135-cb4e2be73bb2",
+        "page": "https://unsplash.com/id/foto/talenan-kayu-dengan-sayur-sayuran-_3Ib16yZX6w"
+      },
+      {
+        "title": "Stone Grey Dinner Plate",
+        "price": 129000,
+        "source": "https://images.unsplash.com/photo-1705948730553-3ea0c89ae6fb",
+        "page": "https://unsplash.com/s/photos/plate"
+      },
+      {
+        "title": "Sand Dessert Plate",
+        "price": 119000,
+        "source": "https://images.unsplash.com/photo-1722286031754-5e0808c07c79",
+        "page": "https://unsplash.com/photos/a-white-plate-sitting-on-top-of-a-table-C-V3VR3x17o"
+      }
+    ]
+  },
+  {
+    "name": "Home Decor",
+    "vi": "Đồ trang trí nhà cửa",
+    "shop": "Oak House",
+    "icon": "house-heart",
+    "details": "A decorative accent for shelves and side tables. Styling accessories sold separately.",
+    "items": [
+      {
+        "title": "Amber Jar Candle",
+        "price": 189000,
+        "source": "https://images.unsplash.com/photo-1596433809252-260c2745dfdd",
+        "page": "https://unsplash.com/s/photos/scented-candles"
+      },
+      {
+        "title": "Ivory Scented Candle",
+        "price": 225000,
+        "source": "https://images.unsplash.com/photo-1707839568483-9f1924d5f5de",
+        "page": "https://unsplash.com/s/photos/scented-candles"
+      },
+      {
+        "title": "Candle Duo",
+        "price": 379000,
+        "source": "https://images.unsplash.com/photo-1572726729207-a78d6feb18d7",
+        "page": "https://unsplash.com/s/photos/candle"
+      },
+      {
+        "title": "Blue Pattern Vase",
+        "price": 795000,
+        "source": "https://images.unsplash.com/photo-1724392069004-312aae6149f1",
+        "page": "https://unsplash.com/photos/a-blue-and-white-vase-sitting-on-a-stone-step--wxTHHFpB1E"
+      },
+      {
+        "title": "Terracotta Vase",
+        "price": 425000,
+        "source": "https://images.unsplash.com/photo-1572982758354-c097406beae5",
+        "page": "https://unsplash.com/photos/brown-ceramic-vase-GztJAW5Qzis"
+      },
+      {
+        "title": "Sculpted White Vase",
+        "price": 375000,
+        "source": "https://images.unsplash.com/photo-1597602805046-8f9597eedd6b",
+        "page": "https://unsplash.com/s/photos/porcelain"
+      },
+      {
+        "title": "Ceramic Vase Pair",
+        "price": 695000,
+        "source": "https://images.unsplash.com/photo-1631125915973-e0d155a14e4e",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E7%99%BD%E3%81%84%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E3%81%AE%E4%B8%8A%E3%81%AB3%E3%81%A4%E3%81%AE%E7%99%BD%E3%81%84%E9%99%B6%E5%99%A8%E3%81%AE%E7%93%B6-rAVSjxz6mNo"
+      },
+      {
+        "title": "Classic Wall Clock",
+        "price": 259000,
+        "source": "https://images.unsplash.com/photo-1623114112833-0e81fe60c37a",
+        "page": "https://unsplash.com/pt-br/fotografias/relogio-de-parede-analogico-preto-e-branco-a-10-00-yq6w7JG86FE"
+      },
+      {
+        "title": "Black Dial Wall Clock",
+        "price": 365000,
+        "source": "https://images.unsplash.com/photo-1748443766738-1712a069c9e2",
+        "page": "https://unsplash.com/photos/a-clock-casts-a-shadow-in-golden-light-6WMY_oSgXPc"
+      },
+      {
+        "title": "Minimal Wall Clock",
+        "price": 459000,
+        "source": "https://images.unsplash.com/photo-1590587754330-6fc06e3a9bb7",
+        "page": "https://unsplash.com/photos/silver-round-analog-wall-clock-at-10-00-zVJTNzLYLiM"
+      }
+    ]
+  },
+  {
+    "name": "Soft Furnishings",
+    "vi": "Chăn gối",
+    "shop": "Oak House",
+    "icon": "layers",
+    "details": "A soft layer for the sofa or bed. Check the care label before washing.",
+    "items": [
+      {
+        "title": "Botanical Throw Pillow",
+        "price": 195000,
+        "source": "https://images.unsplash.com/photo-1727796466716-475b01fa11a3",
+        "page": "https://unsplash.com/photos/white-and-orange-floral-throw-pillow-ic3Lf9Ay7Kc"
+      },
+      {
+        "title": "Mustard Cushion",
+        "price": 179000,
+        "source": "https://images.unsplash.com/photo-1588082255003-1a93643ecf59",
+        "page": "https://unsplash.com/photos/orange-throw-pillow-on-gray-couch-FkKClUPUURU"
+      },
+      {
+        "title": "White Square Pillow",
+        "price": 129000,
+        "source": "https://images.unsplash.com/photo-1691256676366-370303d55b61",
+        "page": "https://unsplash.com/s/photos/throw-pillow"
+      },
+      {
+        "title": "Patterned Lumbar Cushion",
+        "price": 249000,
+        "source": "https://images.unsplash.com/photo-1634208006016-07c6d95cfac8",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-pillow-on-a-bed-5ffiSFnqfXs"
+      },
+      {
+        "title": "Graphite Bed Blanket",
+        "price": 549000,
+        "source": "https://images.unsplash.com/photo-1615599521184-e8796c4ca465",
+        "page": "https://unsplash.com/s/photos/blanket?orientation=squarish"
+      },
+      {
+        "title": "Sand Throw Blanket",
+        "price": 625000,
+        "source": "https://images.unsplash.com/photo-1731403871726-302ca063d0b0",
+        "page": "https://unsplash.com/photos/a-person-laying-on-a-bed-covered-in-a-blanket-N7RmTNZ7BKA"
+      }
+    ]
+  },
+  {
+    "name": "Beauty Tools",
+    "vi": "Dụng cụ trang điểm",
+    "shop": "Fabric Studio",
+    "icon": "brush",
+    "details": "Soft makeup brushes for blending and contouring. Wash gently and air dry flat.",
+    "items": [
+      {
+        "title": "Travel Makeup Brush Kit",
+        "price": 255000,
+        "source": "https://images.unsplash.com/photo-1712637008759-0ccb48880a38",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-set-of-makeup-brushes-D87nfb58Zug"
+      },
+      {
+        "title": "Powder Brush Trio",
+        "price": 175000,
+        "source": "https://images.unsplash.com/photo-1687716432175-4a57491c476b",
+        "page": "https://unsplash.com/photos/a-glass-filled-with-makeup-brushes-next-to-a-vase-with-tulips-ZSZIa5U0xBk"
+      },
+      {
+        "title": "Studio Makeup Brush Set",
+        "price": 369000,
+        "source": "https://images.unsplash.com/photo-1600228397442-46ea628b4bdd",
+        "page": "https://unsplash.com/photos/black-and-brown-makeup-brush-set-mjv8r15I-BY"
+      },
+      {
+        "title": "Rose Makeup Brushes",
+        "price": 219000,
+        "source": "https://images.unsplash.com/photo-1679307658813-da95b901ecd9",
+        "page": "https://unsplash.com/photos/a-bunch-of-makeup-brushes-sitting-on-top-of-a-pink-surface-UMarDF260aY"
+      }
+    ]
+  },
+  {
+    "name": "Jewelry",
+    "vi": "Trang sức",
+    "shop": "Fabric Studio",
+    "icon": "gem",
+    "details": "Fashion jewelry for everyday wear. Store dry in the included pouch.",
+    "items": [
+      {
+        "title": "Pendant Necklace",
+        "price": 329000,
+        "source": "https://images.unsplash.com/photo-1770643661899-bf150b61789e",
+        "page": "https://unsplash.com/ko/s/%EC%82%AC%EC%A7%84/%ED%99%A9%EA%B8%88-%EB%AA%A9%EA%B1%B8%EC%9D%B4"
+      },
+      {
+        "title": "Layered Charm Necklace",
+        "price": 399000,
+        "source": "https://images.unsplash.com/photo-1633555234047-192d10238f5f",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-woman-wearing-a-necklace-0IOY1_3d-r0"
+      },
+      {
+        "title": "Circle Chain Necklace",
+        "price": 275000,
+        "source": "https://images.unsplash.com/photo-1773929345739-94db8a4ccd0c",
+        "page": "https://unsplash.com/photos/a-delicate-gold-necklace-with-a-circular-pendant-L-rNkUK2SZU"
+      },
+      {
+        "title": "Rectangle Pendant Necklace",
+        "price": 295000,
+        "source": "https://images.unsplash.com/photo-1689775703655-6d999e38e64c",
+        "page": "https://unsplash.com/photos/a-necklace-with-a-square-cut-diamond-on-a-chain-6rglJ73jTfk"
+      },
+      {
+        "title": "Matching Silver Tone Rings",
+        "price": 459000,
+        "source": "https://images.unsplash.com/photo-1562249004-1f7289c19c49",
+        "page": "https://unsplash.com/photos/silver-colored-wedding-bands-jZrfY30y6Kc"
+      },
+      {
+        "title": "Patterned Band Ring",
+        "price": 345000,
+        "source": "https://images.unsplash.com/photo-1593295583578-fda964d48b72",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%83%86%E3%82%AD%E3%82%B9%E3%82%BF%E3%82%A4%E3%83%AB%E3%81%AB%E3%82%B7%E3%83%AB%E3%83%90%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0-B9Jo-V2kpOg"
+      },
+      {
+        "title": "Solitaire Ring",
+        "price": 399000,
+        "source": "https://images.unsplash.com/photo-1595370300393-f3bae94f0d3e",
+        "page": "https://unsplash.com/photos/silver-diamond-ring-on-persons-finger-5dGyE7yH-gM"
+      },
+      {
+        "title": "Layered Bracelet",
+        "price": 369000,
+        "source": "https://images.unsplash.com/photo-1740567389909-b36e9cadbef9",
+        "page": "https://unsplash.com/s/photos/gold-bracelets"
+      },
+      {
+        "title": "Slim Cuff Bracelet",
+        "price": 315000,
+        "source": "https://images.unsplash.com/photo-1708389828432-a5bccf98bb01",
+        "page": "https://unsplash.com/photos/a-womans-arm-with-a-gold-bracelet-on-it-ak8llrB9nvg"
+      },
+      {
+        "title": "Fine Chain Bracelet",
+        "price": 259000,
+        "source": "https://images.unsplash.com/photo-1708220040823-7171b8369b38",
+        "page": "https://unsplash.com/photos/a-gold-bracelet-on-a-white-surface-_45j01M-wRI"
+      }
+    ]
+  },
+  {
+    "name": "Wallets",
+    "vi": "Ví tiền",
+    "shop": "Fabric Studio",
+    "icon": "wallet2",
+    "details": "Pocket organizer for daily cards and folded bills.",
+    "items": [
+      {
+        "title": "Cocoa Wallet",
+        "price": 395000,
+        "source": "https://images.unsplash.com/photo-1620109176813-e91290f6c795",
+        "page": "https://unsplash.com/s/photos/empty-wallet"
+      },
+      {
+        "title": "Brown Bifold Wallet",
+        "price": 425000,
+        "source": "https://images.unsplash.com/photo-1620109177168-9f1c9ac4485d",
+        "page": "https://unsplash.com/photos/brown-leather-bifold-wallet-on-white-and-black-striped-surface-PHRv_BduTQ4"
+      },
+      {
+        "title": "Tan Card Wallet",
+        "price": 349000,
+        "source": "https://images.unsplash.com/photo-1624538000860-24716b9050f2",
+        "page": "https://unsplash.com/photos/brown-leather-bifold-wallet-on-white-table-LBKDJI8Ernw"
+      },
+      {
+        "title": "Dark Leather Wallet",
+        "price": 469000,
+        "source": "https://images.unsplash.com/photo-1620109176902-24afe6146cd3",
+        "page": "https://unsplash.com/photos/brown-leather-bifold-wallet-on-gray-wooden-table-wT74HUyZT4w"
+      },
+      {
+        "title": "Travel Card Holder",
+        "price": 525000,
+        "source": "https://images.unsplash.com/photo-1614330315526-166f2d71e544",
+        "page": "https://unsplash.com/photos/brown-leather-bifold-wallet-on-gray-concrete-floor-Zf80cYcxSFA"
+      }
+    ]
+  },
+  {
+    "name": "Streetwear",
+    "vi": "Thời trang đường phố",
+    "shop": "Fabric Studio",
+    "icon": "bag",
+    "details": "Relaxed everyday fit. Choose your usual size for layering.",
+    "items": [
+      {
+        "title": "Blue Denim Jacket",
+        "price": 659000,
+        "source": "https://images.unsplash.com/photo-1537465978529-d23b17165b3b",
+        "page": "https://unsplash.com/s/photos/denim-jacket"
+      },
+      {
+        "title": "Sand Pullover Hoodie",
+        "price": 429000,
+        "source": "https://images.unsplash.com/photo-1564557287817-3785e38ec1f5",
+        "page": "https://unsplash.com/es/s/fotos/sudadera-con-capucha"
+      },
+      {
+        "title": "White Street Hoodie",
+        "price": 395000,
+        "source": "https://images.unsplash.com/photo-1637206613746-64063c3ec68c",
+        "page": "https://unsplash.com/photos/a-man-in-a-white-hoodie-leaning-against-a-fence-xBk4YWEJCW0"
+      },
+      {
+        "title": "Snow Hooded Sweatshirt",
+        "price": 475000,
+        "source": "https://images.unsplash.com/photo-1627135345338-a2024b1aea9d",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E9%BB%92%E3%81%84%E6%A4%85%E5%AD%90%E3%81%AB%E5%BA%A7%E3%82%8B%E7%99%BD%E3%81%84%E9%95%B7%E8%A2%96%E3%82%B7%E3%83%A3%E3%83%84%E3%81%A8%E9%BB%92%E3%81%84%E3%82%BA%E3%83%9C%E3%83%B3%E3%81%AE%E7%94%B7-2nCMD6IsM3I"
+      },
+      {
+        "title": "Red Pullover Hoodie",
+        "price": 419000,
+        "source": "https://images.unsplash.com/photo-1577597759406-0bd867a7c07f",
+        "page": "https://unsplash.com/de/fotos/junge-person-in-einem-roten-hoodie-mit-filigranen-mustern-Bjyq6n_2bpQ"
+      },
+      {
+        "title": "Charcoal Hoodie",
+        "price": 449000,
+        "source": "https://images.unsplash.com/photo-1660048079966-5db94255b2b5",
+        "page": "https://unsplash.com/photos/a-person-wearing-a-hoodie-and-glasses-sw2kEdeTy1Y"
+      }
+    ]
+  },
+  {
+    "name": "Running Shoes",
+    "vi": "Giày chạy bộ",
+    "shop": "Active Life",
+    "icon": "activity",
+    "details": "Lace-up trainers for everyday runs. Select your EU shoe size.",
+    "items": [
+      {
+        "title": "Slate Running Shoes",
+        "price": 899000,
+        "source": "https://images.unsplash.com/photo-1637437757614-6491c8e915b5",
+        "page": "https://unsplash.com/photos/a-pair-of-running-shoes-on-a-white-background-W_uDEmTq0po"
+      },
+      {
+        "title": "Lime Running Shoes",
+        "price": 1490000,
+        "source": "https://images.unsplash.com/photo-1774280246516-5a817f172a39",
+        "page": "https://unsplash.com/photos/pair-of-white-hoka-running-shoes-with-lime-green-soles-853F1TIGVpk"
+      },
+      {
+        "title": "Orange Road Trainers",
+        "price": 1290000,
+        "source": "https://images.unsplash.com/photo-1554139897-afbea21ce34a",
+        "page": "https://unsplash.com/photos/person-wearing-orange-nike-running-shoes-standing-on-pavement-jL4xy2j2p9w"
+      },
+      {
+        "title": "Blue Running Shoes",
+        "price": 1050000,
+        "source": "https://images.unsplash.com/photo-1535595278992-7d1e59b30194",
+        "page": "https://unsplash.com/photos/selective-focus-photography-of-unpaired-blue-and-white-adidas-running-shoe-leaning-on-concrete-pavement-at-daytime-nOeHuXPZKhk"
+      },
+      {
+        "title": "Gold Running Shoes",
+        "price": 1390000,
+        "source": "https://images.unsplash.com/photo-1595309849731-f7ce86eda9fc",
+        "page": "https://unsplash.com/photos/white-and-red-nike-athletic-shoes-UC8F4jvYjjE"
+      }
+    ]
+  },
+  {
+    "name": "Art Supplies",
+    "vi": "Dụng cụ mỹ thuật",
+    "shop": "Paper Corner",
+    "icon": "palette",
+    "details": "For sketching and color studies on paper. Store dry between sessions.",
+    "items": [
+      {
+        "title": "Gold Trim Fountain Pen",
+        "price": 429000,
+        "source": "https://images.unsplash.com/photo-1509824189536-24ab5d1ecb00",
+        "page": "https://unsplash.com/photos/black-and-gold-colored-fountain-pen-beside-flower-I_kGNSAqD-8"
+      },
+      {
+        "title": "Red Fountain Pen",
+        "price": 389000,
+        "source": "https://images.unsplash.com/photo-1531087131490-07836ca4341d",
+        "page": "https://unsplash.com/photos/fountain-pen-LxphooAHzvc"
+      },
+      {
+        "title": "Wood Finish Fountain Pen",
+        "price": 590000,
+        "source": "https://images.unsplash.com/photo-1637725736802-f95edc89b4ac",
+        "page": "https://unsplash.com/photos/a-fountain-pen-laying-on-a-brown-cloth-mCERWYnCrL0"
+      },
+      {
+        "title": "Watercolor Palette",
+        "price": 249000,
+        "source": "https://images.unsplash.com/photo-1509043990151-c2ea135dfd26",
+        "page": "https://unsplash.com/collections/UlFQlzkjdCs/watercolor-palettes"
+      },
+      {
+        "title": "Artist Watercolor Set",
+        "price": 319000,
+        "source": "https://images.unsplash.com/photo-1708240067947-6a710d818387",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-palette-of-paint-Q3nlk56NxII"
+      },
+      {
+        "title": "Color Ballpoint Pens",
+        "price": 89000,
+        "source": "https://images.unsplash.com/photo-1628621317388-6ebde0c18574",
+        "page": "https://unsplash.com/s/photos/office-supplies"
+      },
+      {
+        "title": "Pastel Pen Set",
+        "price": 79000,
+        "source": "https://images.unsplash.com/photo-1567855354833-ac2c4f967b0c",
+        "page": "https://unsplash.com/pt-br/fotografias/quatro-canetas-de-cores-variadas-1lbmrKTx8gQ"
+      },
+      {
+        "title": "Colored Pencil Set",
+        "price": 159000,
+        "source": "https://images.unsplash.com/photo-1714402489715-c7d371a17bf6",
+        "page": "https://unsplash.com/es/fotos/una-fila-de-lapices-de-colores-con-un-fondo-blanco-jsLjf0YhIU0"
+      },
+      {
+        "title": "Spiral Sketchbook",
+        "price": 169000,
+        "source": "https://images.unsplash.com/photo-1615999331181-832dedfdda43",
+        "page": "https://unsplash.com/photos/white-and-black-book-page-rVY_B2sQcns"
+      },
+      {
+        "title": "Fine Paintbrush Set",
+        "price": 195000,
+        "source": "https://images.unsplash.com/photo-1551925608-f09d9dfae46d",
+        "page": "https://unsplash.com/photos/assorted-colored-paint-brush-S-2oYunf5yM"
+      },
+      {
+        "title": "Flat Paintbrush Set",
+        "price": 259000,
+        "source": "https://images.unsplash.com/photo-1599601821513-00e3f9fa1e6a",
+        "page": "https://unsplash.com/photos/paint-brushes-in-blue-container-9uu4r2Dz2bg"
+      }
+    ]
+  },
+  {
+    "name": "Board Games",
+    "vi": "Trò chơi bàn cờ",
+    "shop": "Paper Corner",
+    "icon": "dice-5",
+    "details": "A tabletop game for at least two players. Includes board and playing pieces.",
+    "items": [
+      {
+        "title": "Classic Wooden Chess Set",
+        "price": 549000,
+        "source": "https://images.unsplash.com/photo-1646109324562-aab0ec63a54f",
+        "page": "https://unsplash.com/es/fotos/un-tablero-de-ajedrez-de-madera-con-piezas-de-ajedrez-en-blanco-y-negro-_GF3sgGkSB0"
+      },
+      {
+        "title": "Checkered Chess Board Set",
+        "price": 435000,
+        "source": "https://images.unsplash.com/photo-1677816156435-e844da620fa9",
+        "page": "https://unsplash.com/s/photos/tactic"
+      },
+      {
+        "title": "Carved Chess Set",
+        "price": 795000,
+        "source": "https://images.unsplash.com/photo-1662343560896-eef8cc506734",
+        "page": "https://unsplash.com/photos/a-chess-board-with-a-chessboard-aNCMrhrMn6A"
+      },
+      {
+        "title": "Family Strategy Board Game",
+        "price": 459000,
+        "source": "https://images.unsplash.com/photo-1585504198199-20277593b94f",
+        "page": "https://unsplash.com/s/photos/board-games"
+      },
+      {
+        "title": "Family Ludo Set",
+        "price": 149000,
+        "source": "https://images.unsplash.com/photo-1642056448378-4e83951f964e",
+        "page": "https://unsplash.com/s/photos/indoor-game"
+      }
+    ]
+  },
+  {
+    "name": "Toys",
+    "vi": "Đồ chơi",
+    "shop": "Paper Corner",
+    "icon": "balloon",
+    "details": "For supervised play. Check the age label before use.",
+    "items": [
+      {
+        "title": "Wooden Animal Toys",
+        "price": 195000,
+        "source": "https://images.unsplash.com/photo-1714618888538-8d15a9228236",
+        "page": "https://unsplash.com/s/photos/wood-toys"
+      },
+      {
+        "title": "Pull Along Toy Train",
+        "price": 225000,
+        "source": "https://images.unsplash.com/photo-1560859251-d563a49c5e4a",
+        "page": "https://unsplash.com/photos/five-assorted-color-racing-car-toys-Hld-gd-WN7k"
+      },
+      {
+        "title": "Wooden Stacking Blocks",
+        "price": 175000,
+        "source": "https://images.unsplash.com/photo-1725297951080-47e72ef3f788",
+        "page": "https://unsplash.com/photos/a-bunch-of-toys-that-are-in-a-box-5PkMxH1wh24"
+      },
+      {
+        "title": "Wooden Truck Set",
+        "price": 295000,
+        "source": "https://images.unsplash.com/photo-1600987608520-29713f8cc23e",
+        "page": "https://unsplash.com/photos/red-green-blue-and-yellow-lego-blocks-wwNSR5Cs_MY"
+      },
+      {
+        "title": "Brown Teddy Bear",
+        "price": 255000,
+        "source": "https://images.unsplash.com/photo-1648311203209-da34f7d0d800",
+        "page": "https://unsplash.com/pt-br/s/fotografias/urso-de-pel%C3%BAcia"
+      },
+      {
+        "title": "Ribbon Teddy Bear",
+        "price": 279000,
+        "source": "https://images.unsplash.com/photo-1556012018-50c5c0da73bf",
+        "page": "https://unsplash.com/s/photos/teddy-bear"
+      },
+      {
+        "title": "Mini Plush Bear",
+        "price": 199000,
+        "source": "https://images.unsplash.com/photo-1748399998178-b95d91df385a",
+        "page": "https://unsplash.com/photos/close-up-photography-of-brown-teddy-bear-FtNM2H1RXZ8"
+      },
+      {
+        "title": "Mini Car Collection",
+        "price": 465000,
+        "source": "https://images.unsplash.com/photo-1573871378299-e8b2dd4e23c2",
+        "page": "https://unsplash.com/photos/assorted-plastic-toy-car-lot-uqnvtazBWC4"
+      },
+      {
+        "title": "Yellow Model Car",
+        "price": 145000,
+        "source": "https://images.unsplash.com/photo-1716615188712-cdf240436c44",
+        "page": "https://unsplash.com/photos/a-yellow-toy-car-sitting-on-top-of-a-parking-lot-2mO2LUpb16I"
+      },
+      {
+        "title": "Red Toy Sports Car",
+        "price": 195000,
+        "source": "https://images.unsplash.com/photo-1576962495163-cc833dad9d2e",
+        "page": "https://unsplash.com/photos/red-gal-wing-toy-car-1UzKdKZeYH4"
+      }
+    ]
+  },
+  {
+    "name": "Pet Supplies",
+    "vi": "Đồ dùng thú cưng",
+    "shop": "City Store",
+    "icon": "heart",
+    "details": "For everyday pet care. Check the fit before use and supervise play.",
+    "items": [
+      {
+        "title": "Colorful Dog Ball Set",
+        "price": 95000,
+        "source": "https://images.unsplash.com/photo-1749000684352-b2592de41c6b",
+        "page": "https://unsplash.com/photos/a-fluffy-white-dog-rests-with-its-toys-hGG1K2lStAk"
+      },
+      {
+        "title": "Multi Level Cat Tree",
+        "price": 1390000,
+        "source": "https://images.unsplash.com/photo-1632239484316-e0f0a6fba583",
+        "page": "https://unsplash.com/fr/photos/deux-chats-assis-au-sommet-dun-arbre-a-chat-FJXJ_ghi1tw"
+      },
+      {
+        "title": "Cactus Scratching Post",
+        "price": 495000,
+        "source": "https://images.unsplash.com/photo-1601758065893-25c11bfa69b5",
+        "page": "https://unsplash.com/s/photos/cat-tree"
+      },
+      {
+        "title": "Cat Perch Tower",
+        "price": 749000,
+        "source": "https://images.unsplash.com/photo-1684176025662-f2626c46d0b2",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E3%82%AD%E3%83%A3%E3%83%83%E3%83%88%E3%83%84%E3%83%AA%E3%83%BC%E3%81%AE%E4%B8%8A%E3%81%AB%E5%BA%A7%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E9%BB%92%E3%81%A8%E7%99%BD%E3%81%AE%E7%8C%AB-jHg7BnIz1hA"
+      },
+      {
+        "title": "Round Plush Cat Bed",
+        "price": 355000,
+        "source": "https://images.unsplash.com/photo-1740965683364-51ea54d09e0d",
+        "page": "https://unsplash.com/photos/a-cat-is-curled-up-in-a-bowl-Z6I5XisrZ8k"
+      },
+      {
+        "title": "Fleece Cat Bed",
+        "price": 395000,
+        "source": "https://images.unsplash.com/photo-1573682127988-f67136e7f12a",
+        "page": "https://unsplash.com/photos/brown-and-gray-tabby-cat-in-pet-bed-JzXbWRfh_gQ"
+      },
+      {
+        "title": "Grey Cat Basket",
+        "price": 329000,
+        "source": "https://images.unsplash.com/photo-1687345700532-d3387a6f88f0",
+        "page": "https://unsplash.com/photos/a-black-and-white-cat-sleeping-in-a-cat-bed-Kx_nwO5bGuw"
+      },
+      {
+        "title": "Red Dog Collar",
+        "price": 149000,
+        "source": "https://images.unsplash.com/photo-1667716705760-233650f8f3fe",
+        "page": "https://unsplash.com/photos/a-dog-with-a-red-collar-vFHzS5cxhWY"
+      },
+      {
+        "title": "Blue Dog Collar",
+        "price": 135000,
+        "source": "https://images.unsplash.com/photo-1705351738451-5c8998e63941",
+        "page": "https://unsplash.com/photos/a-brown-and-white-dog-with-a-blue-collar-7UeQcVnlJFQ"
+      },
+      {
+        "title": "Red Walking Leash",
+        "price": 189000,
+        "source": "https://images.unsplash.com/photo-1708062270853-ee7c66b69f07",
+        "page": "https://unsplash.com/s/photos/dog-leash"
+      }
+    ]
+  },
+  {
+    "name": "Bakery",
+    "vi": "Bánh mì và bánh ngọt",
+    "shop": "City Store",
+    "icon": "shop",
+    "details": "Packed for the day of delivery. Contains wheat. May contain milk, eggs and nuts.",
+    "items": [
+      {
+        "title": "Country Sourdough Loaf",
+        "price": 89000,
+        "source": "https://images.unsplash.com/photo-1652284300605-b5b12dfa4d3c",
+        "page": "https://unsplash.com/photos/jw8dcXTa7pc"
+      },
+      {
+        "title": "Assorted Bread Basket",
+        "price": 159000,
+        "source": "https://images.unsplash.com/photo-1633101723902-108bdb9122d7",
+        "page": "https://unsplash.com/es/fotos/una-canasta-llena-de-muchos-tipos-diferentes-de-pan-4CuVNN1GnE0"
+      },
+      {
+        "title": "Golden Bread Rolls",
+        "price": 69000,
+        "source": "https://images.unsplash.com/photo-1763297014734-e2ac58a6f3c0",
+        "page": "https://unsplash.com/photos/several-loaves-of-artisan-bread-on-a-rack-1l2qWh-W5AU"
+      },
+      {
+        "title": "Sliced Sandwich Loaf",
+        "price": 65000,
+        "source": "https://images.unsplash.com/photo-1663904460424-91895028aa9e",
+        "page": "https://unsplash.com/photos/a-loaf-of-bread-with-a-slice-cut-out-vmW8plyvmaA"
+      },
+      {
+        "title": "Rustic Round Loaf",
+        "price": 99000,
+        "source": "https://images.unsplash.com/photo-1652284301758-8e1aecdd45fd",
+        "page": "https://unsplash.com/photos/a-person-holding-a-loaf-of-bread-O3QnELx2BZE"
+      },
+      {
+        "title": "Butter Croissant",
+        "price": 39000,
+        "source": "https://images.unsplash.com/photo-1754652327649-b7f96de797bd",
+        "page": "https://unsplash.com/photos/golden-croissant-with-butter-and-iced-coffee-pi-sGOSC0I8"
+      },
+      {
+        "title": "Croissant Family Pack",
+        "price": 139000,
+        "source": "https://images.unsplash.com/photo-1747456909470-4e8433f208ea",
+        "page": "https://unsplash.com/photos/freshly-baked-croissants-sit-on-a-tray-UTxe9bNv_R4"
+      },
+      {
+        "title": "Flaky Breakfast Croissant",
+        "price": 49000,
+        "source": "https://images.unsplash.com/photo-1718897266550-a02406047cb3",
+        "page": "https://unsplash.com/fr/photos/un-croissant-pose-sur-une-assiette-sur-une-table-UQQN7WJQg6M"
+      }
+    ]
+  },
+  {
+    "name": "Chocolate & Sweets",
+    "vi": "Bánh kẹo",
+    "shop": "City Store",
+    "icon": "gift",
+    "details": "Gift pack for sharing. May contain dairy, eggs and nuts. Keep cool.",
+    "items": [
+      {
+        "title": "Dark Chocolate Bar",
+        "price": 95000,
+        "source": "https://images.unsplash.com/photo-1737976685095-833ed51e7fcc",
+        "page": "https://unsplash.com/photos/a-pile-of-chocolate-sitting-on-top-of-a-piece-of-paper-kNw0fPSsRvc"
+      },
+      {
+        "title": "Milk Chocolate Bar",
+        "price": 79000,
+        "source": "https://images.unsplash.com/photo-1633273169950-4265bcc1cefc",
+        "page": "https://unsplash.com/photos/several-rows-of-chocolate-bars-lined-up-on-a-table-z4FB_cGb9p0"
+      },
+      {
+        "title": "Classic Chocolate Tablet",
+        "price": 109000,
+        "source": "https://images.unsplash.com/photo-1619848566843-9027f3c7aac2",
+        "page": "https://unsplash.com/s/photos/schokolade"
+      },
+      {
+        "title": "Pastel Macaron Box",
+        "price": 149000,
+        "source": "https://images.unsplash.com/photo-1558326567-98ae2405596b",
+        "page": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E3%81%AE%E4%B8%8A%E3%81%AE%E3%83%9E%E3%82%AB%E3%83%AD%E3%83%B3-WbZesfqwR-A"
+      },
+      {
+        "title": "Macaron Gift Selection",
+        "price": 249000,
+        "source": "https://images.unsplash.com/photo-1569864358642-9d1684040f43",
+        "page": "https://unsplash.com/photos/french-macaroons-with-different-colors-hV1gChgMa-k"
+      },
+      {
+        "title": "Rainbow Macaron Assortment",
+        "price": 319000,
+        "source": "https://images.unsplash.com/photo-1702745573289-0d6468118364",
+        "page": "https://unsplash.com/photos/a-bunch-of-different-colored-macaroons-on-a-pink-surface-H9ERlyVJY3o"
+      }
+    ]
+  }
+]

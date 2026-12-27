@@ -1,5 +1,6 @@
 @model Marketplace.Application.Catalog.ProductPage
 @using Marketplace.Application.Catalog
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Browse products";
     var q = Context.Request.Query;
@@ -21,6 +22,36 @@
         return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action("Index","Home")!,args)+"#catalog";
     }
     var icons = new Dictionary<string,string> {
+        ["Cameras & Lenses"]="camera",
+        ["Musical Instruments"]="music-note-beamed",
+        ["Vinyl & Turntables"]="vinyl",
+        ["Computer Peripherals"]="keyboard",
+        ["Gaming"]="controller",
+        ["Lighting"]="lightbulb",
+        ["Indoor Plants"]="flower3",
+        ["Flowers"]="flower2",
+        ["Luggage"]="suitcase",
+        ["Camping"]="tree",
+        ["Cycling"]="bicycle",
+        ["Skateboards"]="signpost",
+        ["Coffee & Tea"]="cup-hot",
+        ["Brewing Equipment"]="cup",
+        ["Audio"]="headphones",
+        ["Kitchen Appliances"]="plug",
+        ["Tableware"]="cup-straw",
+        ["Home Decor"]="house-heart",
+        ["Soft Furnishings"]="layers",
+        ["Beauty Tools"]="brush",
+        ["Jewelry"]="gem",
+        ["Wallets"]="wallet2",
+        ["Streetwear"]="bag",
+        ["Running Shoes"]="activity",
+        ["Art Supplies"]="palette",
+        ["Board Games"]="dice-5",
+        ["Toys"]="balloon",
+        ["Pet Supplies"]="heart",
+        ["Bakery"]="shop",
+        ["Chocolate & Sweets"]="gift",
         ["Fashion"]="handbag", ["Electronics"]="headphones", ["Home & Living"]="cup-hot",
         ["Accessories"]="backpack", ["Sports"]="bicycle", ["Stationery"]="journal-bookmark",
         ["Beauty"]="flower1", ["Laptop"]="laptop", ["Watches"]="watch", ["Handbags"]="handbag",
@@ -76,6 +107,26 @@
 <link rel="stylesheet" href="~/css/flash-sale.css" asp-append-version="true" />
 <div id="flash-sale" data-flash-url="@Url.Action("Current","FlashSales")">@await Component.InvokeAsync("FlashSale")</div>
 <script defer src="~/js/flash-sale.js" asp-append-version="true"></script>
+var featured = new Dictionary<string,string> {
+    ["Cameras & Lenses"]="compact-flash-camera", ["Streetwear"]="blue-denim-jacket",
+    ["Indoor Plants"]="monstera-plant", ["Gaming"]="cobalt-game-controller",
+    ["Bakery"]="butter-croissant", ["Cycling"]="red-road-bike",
+    ["Musical Instruments"]="seafoam-electric-guitar", ["Pet Supplies"]="round-plush-cat-bed"
+};
+if (featured.Keys.Any(categories.Contains)) {
+    <section class="collection" aria-labelledby="discover-title">
+        <h2 id="discover-title">Explore categories</h2>
+        <div class="discover-grid">
+        @foreach (var (name, photo) in featured.Where(pair => categories.Contains(pair.Key))) {
+            var image = new Uri(new Uri(Configuration["ApiBaseUrl"]!), $"/images/discover/{photo}.jpg");
+            <a href="@CatalogLink(name)">
+                <img loading="lazy" src="@image.AbsoluteUri" alt="" width="112" height="112"/>
+                <span>@name</span>
+            </a>
+        }
+        </div>
+    </section>
+}
 }
 @if (ViewBag.ApiReady != false && !q.Any()) {
 <section id="for-you" class="collection"><h2>Recommended for you <span class="ai-tag"><i class="bi bi-stars"></i> AI</span></h2>

@@ -1,5 +1,6 @@
 """Runs only on the disposable PostgreSQL cluster in run_postgres.py --ai."""
 import html
+import gzip
 import io
 import os
 import re
@@ -35,8 +36,20 @@ def run(online):
         if online:
             from test_photo_refresh import check_photos
             check_photos(db)
+            seed = ROOT / "Marketplace.WebAPI/Seed"
+            with gzip.open(seed / "Discovery.json.gz", "rt") as source:
+                catalog = source.read()
+            cur.execute("UPDATE product_variants SET stock_quantity=2 WHERE sku LIKE 'DISC-%'")
+            cur.execute((seed / "ExpandCatalog.sql").read_text(encoding="utf-8-sig").replace("@catalog", "%s"),
+                        (catalog, catalog))
+            cur.execute("SELECT count(*), count(DISTINCT product_id), max(stock_quantity) FROM product_variants WHERE sku LIKE 'DISC-%'")
+            assert cur.fetchone() == (265, 227, 2)
+            db.rollback()
+            camera = "compact-flash-camera.jpg"
+            sample = (ROOT / "Marketplace.WebAPI/wwwroot/images/discover" / camera).read_bytes()
+            assert json.load(upload(backend, sample))["products"][0]["product"]["imageUrl"].endswith(camera)
         cur.execute("SELECT count(*) FROM product_images WHERE json_array_length(feature_vector::json)=1024")
-        assert cur.fetchone()[0] == 120
+        assert cur.fetchone()[0] == 120 + 227
         if not online:
             try:
                 # Cached predictions remain available during an AI outage.
@@ -89,6 +102,7 @@ def run(online):
     browser=build_opener(HTTPCookieProcessor(CookieJar()))
     home=html.unescape(browser.open(WEB).read().decode())
     assert "Recommended for you" in home and "visual-open" in home
+    assert "Explore categories" in home and "compact-flash-camera.jpg" in home
     token=re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"',home)[1]
     page=html.unescape(upload(WEB+"/Products/Visual",raw,browser,token).read().decode())
     assert "Fashion" in page and "% match" in page and "Best match" in page

@@ -65,6 +65,15 @@ body[data-area=FlashSales] .form-stack :is(select,input) { margin-top:7px }
 .department-list a { padding:10px; color:var(--ink); border-radius:8px; font-size:.87rem }
 .department-list i { color:var(--accent); margin-right:6px }
 .department-list a:hover { background:var(--soft); text-decoration:none }
+.discover-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:12px }
+.discover-grid a { display:grid; justify-items:center; align-content:start; gap:10px; text-align:center; font-size:.88rem; font-weight:650; color:var(--ink) }
+.discover-grid img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:18px }
+.discover-grid a:is(:hover,:focus-visible) { color:var(--accent); text-decoration:none }
+.discover-grid a:is(:hover,:focus-visible) img { outline:2px solid var(--accent); outline-offset:2px }
+@media(max-width:920px) {
+    .discover-grid { grid-template-columns:repeat(8,112px); overflow-x:auto; padding:5px 4px 12px; scroll-snap-type:x proximity }
+    .discover-grid a { scroll-snap-align:center }
+}
 .departments .category-bar { padding:2px 35px 2px 0; gap:6px; scrollbar-width:none; mask-image:linear-gradient(to right,black 94%,transparent) }
 .departments .category-bar a { padding:8px 11px; border:none; background:none; color:#49465e; font-size:.84rem }
 .departments .category-bar :is(.chosen,a:hover),.departments .category-bar a[href="#for-you"] { color:var(--accent); background:var(--soft) }
