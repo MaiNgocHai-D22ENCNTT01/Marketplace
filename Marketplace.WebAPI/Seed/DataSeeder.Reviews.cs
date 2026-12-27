@@ -51,7 +51,7 @@ public static partial class DataSeeder
                 item.Id = SeedId(key + "/item");
                 item.Review = new Review { Id = SeedId(key), ProductId = variant.ProductId, CustomerId = buyerId,
                     CreatedAt = date.AddDays(2), Rating = stars[g*names.Length+i], Comment = comments[g][i],
-                    Images = i == 0 ? [$"/images/demo/{line.Item}-mint.png"] : [],
+                    Images = i == 0 ? [$"/images/demo/{line.Item}-mint.jpg"] : [],
                     SellerReply = i == 0 ? $"Thanks for sharing your experience with {line.Shop}!" : null };
                 order.OrderItems.Add(item);
                 db.Orders.Add(order);

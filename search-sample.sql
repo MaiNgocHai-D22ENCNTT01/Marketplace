@@ -15,9 +15,9 @@ CREATE TEMP TABLE search_sample (
 
 INSERT INTO search_sample (name, sku, category, brand, price, stock, description, thumbnail_url) VALUES
 ('Áo thun cổ tròn', 'DEMO-TEE-MINT', 'Thời trang', 'Fabric Studio', 159000, 25,
- 'Mint cotton T-shirt', '/images/demo/tee-mint.png'),
+ 'Mint cotton T-shirt', '/images/demo/tee-mint.jpg'),
 ('Chuột không dây', 'DEMO-MOUSE-MINT', 'Điện tử', 'Tech Corner', 219000, 12,
- 'Wireless mouse', '/images/demo/mouse-mint.png');
+ 'Wireless mouse', '/images/demo/mouse-mint.jpg');
 
 SELECT * FROM search_sample ORDER BY price;
 ROLLBACK;

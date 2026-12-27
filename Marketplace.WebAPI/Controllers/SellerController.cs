@@ -27,7 +27,7 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
         var rows = await Products.AsNoTracking().Include(p => p.ProductVariants).Include(p => p.ProductImages)
             .AsSplitQuery().OrderBy(p => p.Name).ToListAsync(ct);
         return rows.Select(p => new ManagedProduct(p.Id, p.Status.ToString(), new(p.Name, p.CategoryId, p.Description,
-            p.ProductImages.OrderByDescending(i => i.IsPrimary).Select(i => i.ImageUrl).FirstOrDefault() ?? "/images/demo/tee-mint.png",
+            p.ProductImages.OrderByDescending(i => i.IsPrimary).Select(i => i.ImageUrl).FirstOrDefault() ?? "/images/demo/tee-mint.jpg",
             p.ProductVariants.OrderBy(v => v.Sku).Select(v => new VariantEdit(v.Id, v.Sku, v.Price, v.StockQuantity, v.Attributes)).ToList()))).ToList();
     }
 
@@ -49,7 +49,7 @@ public sealed class SellerController(AppDbContext db, OrderOperations operations
     private async Task<IActionResult> Save(Guid? id, ProductEdit input, CancellationToken ct)
     {
         bool uploaded=input.ImageUrl.StartsWith("data:",StringComparison.Ordinal);
-        bool demo=System.Text.RegularExpressions.Regex.IsMatch(input.ImageUrl, @"\A/images/demo/[a-z0-9-]+\.png\z") &&
+        bool demo=System.Text.RegularExpressions.Regex.IsMatch(input.ImageUrl, @"\A/images/demo/[a-z0-9-]+\.jpg\z") &&
             System.IO.File.Exists(Path.Combine(env.WebRootPath, input.ImageUrl.TrimStart('/')));
         if (uploaded && !Photo.Valid(input.ImageUrl)) return BadRequest("Invalid product image.");
         if (!await db.Categories.AnyAsync(c => c.Id == input.CategoryId && c.Status == CategoryStatus.ACTIVE, ct))

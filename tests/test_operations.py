@@ -59,7 +59,7 @@ call("GET","admin/categories",staff,expect=403)
 print("PASS: permissions, revocation, settings and category cycle guard.",flush=True)
 post("seller/vouchers",seller,dict(code="OPS10",value=10,minimum=0,uses=1,start="2020-01-01",end="2099-01-01",percent=True))
 category=get("seller/categories",seller)[0]["id"]
-product=post("seller/products",seller,dict(name="Ops test",categoryId=category,imageUrl="/images/demo/tee-mint.png",
+product=post("seller/products",seller,dict(name="Ops test",categoryId=category,imageUrl="/images/demo/tee-mint.jpg",
     variants=[dict(sku="OPS-01",stockQuantity=10,price=100000,attributes='{"Color":"Blue"}')]),201)
 vid=get("products/"+product["id"])["productVariants"][0]["id"]
 post("cart/items",buyer,dict(variantId=vid,quantity=1))
@@ -81,7 +81,7 @@ for status in ("CONFIRMED","READY_FOR_PICKUP","SHIPPING","DELIVERED"):
 tracked=get("orders/my-orders",buyer)[0]
 assert tracked["tracking"]=="Carrier-123" and tracked["canReturn"]
 print("PASS: quantity, checkout totals, voucher exhaustion and tracking.",flush=True)
-proof="data:image/png;base64,"+base64.b64encode((Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.png").read_bytes()).decode()
+proof="data:image/jpeg;base64,"+base64.b64encode((Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.jpg").read_bytes()).decode()
 post("returns/"+oid,buyer,dict(status=proof,reason="Damaged"))
 ticket=next(r for r in get("returns/seller",seller) if r["orderId"]==oid)
 post("seller/returns/"+ticket["id"],seller,dict(note="Escalate",amount=0))

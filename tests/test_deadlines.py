@@ -21,7 +21,7 @@ def order(deliver):
 late=order(False)
 received=order(True)
 dispute=order(True)
-proof="data:image/png;base64,"+base64.b64encode((Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.png").read_bytes()).decode()
+proof="data:image/jpeg;base64,"+base64.b64encode((Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.jpg").read_bytes()).decode()
 call("POST","returns/"+dispute,buyer,dict(status=proof,reason="Test"),204)
 sql(f"""UPDATE orders SET created_at=created_at-interval '5 days' WHERE id='{late}';
         UPDATE orders SET delivered_at=now()-interval '5 days' WHERE id='{received}';

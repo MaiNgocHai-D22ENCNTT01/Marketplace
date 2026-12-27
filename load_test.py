@@ -122,7 +122,7 @@ if __name__ == "__main__":
     parser.add_argument("--base-url", help="API origin, e.g. http://192.168.1.10:5116")
     parser.add_argument("--mode", choices=("mixed", "warm", "cold"), default="mixed")
     parser.add_argument("--images", type=Path, default=Path(__file__).resolve().parent /
-                        "Marketplace.WebAPI/wwwroot/images/demo/tee-mint.png")
+                        "Marketplace.WebAPI/wwwroot/images/demo/tee-mint.jpg")
     parser.add_argument("--users", type=int, default=10)
     parser.add_argument("--requests", type=int, default=25)
     parser.add_argument("--connections", type=int, default=128)

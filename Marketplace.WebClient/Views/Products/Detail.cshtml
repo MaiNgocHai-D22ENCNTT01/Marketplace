@@ -7,7 +7,11 @@
 else { <i class="bi bi-image"></i> }</div>
 <section><small>@Model.Product.Category</small><h1>@Model.Product.Name</h1>
 <div class="detail-rating"><i class="bi bi-star-fill"></i> @(Model.Product.ReviewCount==0?"No reviews yet":$"{Model.Product.RatingAvg:0.0} · {Model.Product.ReviewCount} reviews")</div>
-<p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p><p>@Model.Description</p>
+<p class="price detail-price">@((first?.Price ?? Model.Product.Price).ToString("N0")) ₫</p>@if (Model.Product.ImageUrl is string photoUrl &&
+    (photoUrl.StartsWith("/images/lifestyle/") || photoUrl.StartsWith("/images/demo/"))) {
+    <p class="small text-secondary"><i class="bi bi-camera"></i> Sample photograph. The exact design and color may vary in this demo catalog.</p>
+}
+<p>@Model.Description</p>
 <form asp-controller="Cart" asp-action="Add" method="post"><input type="hidden" name="productId" value="@Model.Product.Id" />
 <fieldset class="variants"><legend>Choose a variant</legend>
 @foreach (var v in Model.ProductVariants) {

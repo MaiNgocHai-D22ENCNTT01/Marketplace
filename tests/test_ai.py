@@ -17,7 +17,7 @@ API = os.environ["MARKETPLACE_TEST_API"]
 WEB = os.environ["MARKETPLACE_TEST_WEB"]
 AI = os.environ["AiBaseUrl"]
 ROOT = Path(__file__).resolve().parents[1]
-image = ROOT / "Marketplace.WebAPI/wwwroot/images/demo/tee-mint.png"
+image = ROOT / "Marketplace.WebAPI/wwwroot/images/demo/tee-mint.jpg"
 
 def upload(url, raw, browser=None, token=None):
     boundary = "MarketplaceFormBoundary"
@@ -32,6 +32,9 @@ def run(online):
     backend = API+"/api/products/visual-search"
     raw = image.read_bytes()
     with closing(psycopg2.connect(os.environ["MARKETPLACE_AI_DSN"])) as db, db.cursor() as cur:
+        if online:
+            from test_photo_refresh import check_photos
+            check_photos(db)
         cur.execute("SELECT count(*) FROM product_images WHERE json_array_length(feature_vector::json)=1024")
         assert cur.fetchone()[0] == 120
         if not online:
@@ -54,7 +57,7 @@ def run(online):
             assert result["category"] == "Fashion" and 0 < result["confidence"] <= 1
             assert all(hit["similarityScore"] > .50 for hit in result["products"])
             first = result["products"][0]
-            assert first["product"]["imageUrl"].endswith("tee-mint.png") and first["similarityScore"] > .97
+            assert first["product"]["imageUrl"].endswith("tee-mint.jpg") and first["similarityScore"] > .97
         for invalid, status in ((b"broken",400),(b"x" * (5242880+1),413)):
             try: upload(backend,invalid)
             except HTTPError as exc: assert exc.code == status, exc.code

@@ -133,7 +133,7 @@ for account, path, marker in (("admin","Admin","Admin activity log"),("seller","
         form = page("Seller/Edit")
         category = re.search(r'<option value="([0-9a-f-]{36})"', form)[1]
         result = page("Seller/Save", {"Product.Name":"MVC-created","Product.CategoryId":category,
-            "Product.Description":"MVC test","Product.ImageUrl":"/images/demo/tee-mint.png",
+            "Product.Description":"MVC test","Product.ImageUrl":"/images/demo/tee-mint.jpg",
             "Product.Variants[0].Sku":"MVC-SKU","Product.Variants[0].Price":"1100",
             "Product.Variants[0].StockQuantity":"3","__RequestVerificationToken":token(form)})
         assert "MVC-created" in result and "Product saved." in result, result[-3000:]

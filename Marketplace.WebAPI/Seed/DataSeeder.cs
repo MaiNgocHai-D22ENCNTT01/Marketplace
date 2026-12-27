@@ -59,6 +59,7 @@ public static partial class DataSeeder
         }
         if (createDemoData || Environment.GetEnvironmentVariable("RENDER") == "true")
             await SeedFlashSale(db, ct);
+        await RefreshPhotosAsync(db, ct);
         await ExecuteFixture("ReviewableOrder.sql");
         await ExecuteFixture("SellerMessages.sql");
         await transaction.CommitAsync(ct);
@@ -73,6 +74,18 @@ public static partial class DataSeeder
             command.CommandText = await reader.ReadToEndAsync(ct);
             await command.ExecuteNonQueryAsync(ct);
         }
+    }
+
+    private static async Task RefreshPhotosAsync(AppDbContext db, CancellationToken ct)
+    {
+        static Stream Resource(string name) => typeof(DataSeeder).Assembly
+            .GetManifestResourceStream("Marketplace.WebAPI.Seed." + name)
+            ?? throw new InvalidOperationException($"Missing fixture {name}");
+        using var data = new StreamReader(new System.IO.Compression.GZipStream(
+            Resource("PhotoIndex.json.gz"), System.IO.Compression.CompressionMode.Decompress));
+        using var sql = new StreamReader(Resource("RefreshPhotos.sql"));
+        var photos = new Npgsql.NpgsqlParameter("photos", await data.ReadToEndAsync(ct));
+        await db.Database.ExecuteSqlRawAsync(await sql.ReadToEndAsync(ct), new object[] { photos }, ct);
     }
 
     private static async Task AddCatalogBatchAsync(AppDbContext db, CancellationToken ct)
@@ -182,7 +195,7 @@ public static partial class DataSeeder
                 });
                 product.ProductImages.Add(new ProductImage
                 {
-                    Id = SeedId("image/" + key), ImageUrl = $"/images/demo/{collection.Item}-{color.Code}.png",
+                    Id = SeedId("image/" + key), ImageUrl = $"/images/demo/{collection.Item}-{color.Code}.jpg",
                     IsPrimary = true
                 });
                 db.Products.Add(product);

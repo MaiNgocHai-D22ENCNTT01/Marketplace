@@ -49,7 +49,7 @@ public sealed class SellerController(ShopApi api) : ChannelController(api)
     {
         var categories = await Api.Get<List<ShopInfo>>("api/seller/categories",ct);
         var product = id.HasValue ? (await Api.Get<List<ManagedProduct>>("api/seller/products",ct)).Find(p => p.Id == id)?.Data
-            : new ProductEdit("",Guid.Empty,null,"/images/demo/tee-mint.png",[new(null,"",1000,0)]);
+            : new ProductEdit("",Guid.Empty,null,"/images/demo/tee-mint.jpg",[new(null,"",1000,0)]);
         return product == null ? NotFound() : View(new ProductForm(id,product,categories));
     });
 

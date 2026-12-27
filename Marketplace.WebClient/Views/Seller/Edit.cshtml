@@ -7,7 +7,7 @@
 <label>Category<select asp-for="Product.CategoryId" class="form-select">@foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }</select></label>
 <label>Description<textarea asp-for="Product.Description" class="form-control"></textarea></label>
 <label>Product image<select asp-for="Product.ImageUrl" class="form-select">
-@foreach (var file in new[] { Model.Product.ImageUrl, "/images/demo/tee-mint.png","/images/demo/cup-sand.png","/images/demo/mouse-navy.png","/images/demo/book-sky.png","/images/demo/tote-rose.png","/images/demo/mat-olive.png" }.Distinct()) { <option value="@file">@System.IO.Path.GetFileNameWithoutExtension(file)</option> }
+@foreach (var file in new[] { Model.Product.ImageUrl, "/images/demo/tee-mint.jpg","/images/demo/cup-sand.jpg","/images/demo/mouse-navy.jpg","/images/demo/book-sky.jpg","/images/demo/tote-rose.jpg","/images/demo/mat-olive.jpg" }.Distinct()) { <option value="@file">@System.IO.Path.GetFileNameWithoutExtension(file)</option> }
 </select></label>
 <label>Upload replacement image · JPEG/PNG up to 2 MB<input class="form-control" type="file" name="photo" accept="image/jpeg,image/png"/></label>
 <h2>Variants</h2>

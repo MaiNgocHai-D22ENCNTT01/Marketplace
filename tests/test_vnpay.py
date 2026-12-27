@@ -13,7 +13,7 @@ key = os.environ["VnPay__HashSecret"].encode()
 web = os.environ["MARKETPLACE_TEST_WEB"]
 category = call("GET","seller/categories",seller)[0]["id"]
 pid = call("POST","seller/products",seller,dict(name="Payment test",categoryId=category,
-    imageUrl="/images/demo/tee-mint.png",variants=[dict(sku="PAY-01",stockQuantity=10,
+    imageUrl="/images/demo/tee-mint.jpg",variants=[dict(sku="PAY-01",stockQuantity=10,
     price=100000,attributes='{"Color":"Blue"}')]),201)["id"]
 
 def variant():

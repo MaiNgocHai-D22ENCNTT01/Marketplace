@@ -22,7 +22,7 @@ dotnet run --project Marketplace.WebClient --launch-profile http
 
 ## Trình diễn
 
-- Nhấn biểu tượng máy ảnh cạnh ô tìm kiếm, chọn ảnh tee-mint.png trong Marketplace.WebAPI/wwwroot/images/demo. Kiểm tra ảnh xem trước, nhấn **Tìm sản phẩm**. Kết quả đầu là áo thun xanh bạc hà, nhóm Thời trang. Điểm giống nhau là cosine, quy đổi ra phần trăm.
+- Nhấn biểu tượng máy ảnh cạnh ô tìm kiếm, chọn ảnh tee-mint.jpg trong Marketplace.WebAPI/wwwroot/images/demo. Kiểm tra ảnh xem trước, nhấn **Tìm sản phẩm**. Kết quả đầu là áo thun xanh bạc hà, nhóm Thời trang. Điểm giống nhau là cosine, quy đổi ra phần trăm.
 - Dừng Uvicorn rồi gửi lại ảnh. WebAPI dùng SkiaSharp để trích xuất cùng loại vector và xếp hạng bằng C#. Trường engine trong kết quả lần lượt là python hoặc csharp. Ảnh hỏng hoặc đồng màu nhận 400, ảnh vượt 5 MiB nhận 413. Giới hạn giải mã là 12 triệu pixel, chỉ chấp nhận ảnh tĩnh.
 - Xem trang chủ khi chưa đăng nhập. Đăng nhập buyer@example.invalid bằng Marketplace123!, nhấn các thẻ cùng nhóm, thêm một sản phẩm vào giỏ và đặt hàng. Trở lại trang chủ để xem gợi ý. Vào chi tiết để xem các sản phẩm tương tự. Mua và thêm vào giỏ được ghi cùng giao dịch với thay đổi dữ liệu mua sắm.
 - GET /api/products/recommendations nhận productId tùy chọn. Danh tính cá nhân hóa lấy từ JWT. FastAPI kết hợp đặc trưng ảnh, danh mục, thuộc tính biến thể, lịch sử tương tác và đánh giá hiển thị. Khi dịch vụ AI dừng, WebAPI dùng danh mục và số tương tác để duy trì khu vực gợi ý. Header X-Recommendation-Engine cho biết python hoặc catalog.

@@ -12,7 +12,7 @@ from main import embedding
 
 groups = (("tee","polo"), ("tote","pack"), ("mouse","audio"), ("cup","bottle"),
           ("book","binder"), ("weight","mat"))
-files = sorted((ROOT/"Marketplace.WebAPI/wwwroot/images/demo").glob("*.png"))
+files = sorted((ROOT/"Marketplace.WebAPI/wwwroot/images/demo").glob("*.jpg"))
 assert len(files) == 120
 labels = np.array([next(i for i,g in enumerate(groups) if p.stem.split("-")[0] in g) for p in files])
 def feature(raw):

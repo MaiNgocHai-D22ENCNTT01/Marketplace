@@ -59,8 +59,8 @@ def main():
     call("GET", "seller/orders", buyer, expect=403)
     import base64
     from pathlib import Path
-    sample=Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.png"
-    proof="data:image/png;base64,"+base64.b64encode(sample.read_bytes()).decode()
+    sample=Path(__file__).resolve().parents[1]/"Marketplace.WebAPI/wwwroot/images/demo/tee-mint.jpg"
+    proof="data:image/jpeg;base64,"+base64.b64encode(sample.read_bytes()).decode()
     call("POST", "seller/register-shop", other, {"name": "Test shop"}, 400)
     call("POST", "seller/register-shop", other, dict(name="Test shop",businessType="Individual",warehouse="Test location",
          documentNumber="TEST0001",bank="Bank 00001",accepted=True,document=proof), 201)
@@ -78,7 +78,7 @@ def main():
     assert call("GET", "seller/products", other) == []
     categories = call("GET", "seller/categories", seller)
     template = dict(name="Integration product", categoryId=categories[0]["id"], description="Demo",
-                    imageUrl="/images/demo/tee-mint.png")
+                    imageUrl="/images/demo/tee-mint.jpg")
 
     def create(owner):
         product = dict(template, variants=[dict(sku="TEST-" + str(next(counter)), price=12345, stockQuantity=12)])
