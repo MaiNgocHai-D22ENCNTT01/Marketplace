@@ -1,24 +1,67 @@
-@model SaleWindow
+@model List<SaleWindow>
 @inject IConfiguration Config
-@{ var live = Model.Campaign.Status == "ACTIVE"; var deadline = live ? Model.Campaign.EndTime : Model.Campaign.StartTime; }
-<section class="flash-window" data-flash-deadline="@deadline.ToString("O")" data-server-time="@Model.ServerTime.ToString("O")">
-<header><div><h2><i class="bi bi-lightning-charge-fill"></i> FLASH SALE</h2><span>@Model.Campaign.Title</span></div>
-<div class="flash-clock">@(live ? "Ends in" : "Starts in") <strong role="timer">--:--:--</strong></div></header>
-@if (Model.Items.Count == 0) { <p class="empty">No products approved for this time slot.</p> }
-<div class="flash-grid">@foreach (var item in Model.Items) {
-    <article>
-    <a class="flash-photo" asp-controller="Products" asp-action="Detail" asp-route-id="@item.ProductId">
-    @if (item.ImageUrl is string path && Uri.TryCreate(new Uri(Config["ApiBaseUrl"]!), path, out var url) && url.Scheme is "http" or "https") { <img src="@url" alt="@item.ProductName" loading="lazy" /> }</a>
-    <div class="flash-body"><small>@item.ShopName · @item.Sku</small><h3><a asp-controller="Products" asp-action="Detail" asp-route-id="@item.ProductId">@item.ProductName</a></h3>
-    <p><strong>@item.FlashPrice.ToString("N0") ₫</strong> <del>@item.RegularPrice.ToString("N0") ₫</del></p>
-    <progress value="@item.SoldCount" max="@item.TotalQuota" aria-label="Units sold"></progress>
-    <small>Sold @item.SoldCount/@item.TotalQuota units · Limit @item.MaxPerUser per customer</small>
-    @if(item.SoldCount == item.TotalQuota) { <b>Sold out</b> }
-    else if ((long)item.SoldCount * 100 > (long)item.TotalQuota * 80) { <b>Selling fast</b> }
-    @if (live && item.SoldCount < item.TotalQuota) {
-    <form asp-controller="Cart" asp-action="Add" method="post">
-        <input type="hidden" name="productId" value="@item.ProductId" /><input type="hidden" name="VariantId" value="@item.VariantId" />
-        <input type="hidden" name="Quantity" value="1" /><button class="btn btn-outline-primary btn-sm">Add to cart</button>
-    </form> }
-    </div></article>
-}</div></section>
+<section class="flash-window" aria-label="Flash Sale">
+<header>
+    <h2><i class="bi bi-lightning-charge-fill"></i> Flash Sale</h2>
+    @if(Model.Count == 0) {
+        @if(ViewBag.SaleUnavailable == true) {
+            <span role="status">Couldn’t load the schedule.</span><button type="button" data-retry>Try again</button>
+        } else {
+            <span>New deals will appear here when scheduled.</span>
+            <a asp-controller="Home" asp-action="Index" asp-route-sort="newest" asp-fragment="catalog">Shop new arrivals <i class="bi bi-arrow-right"></i></a>
+        }
+    } else { <small>Vietnam time (GMT+7)</small> }
+</header>
+@if(Model.Count > 1) {
+    <div class="sale-slots" role="group" aria-label="Choose a sale">
+    @foreach(var slot in Model) {
+        <button type="button" data-slot="@slot.Campaign.Id" aria-controls="sale-@slot.Campaign.Id" aria-pressed="@(slot == Model[0] ? "true" : "false")">
+            @(slot.Campaign.Status == "ACTIVE" ? "Live" : slot.Campaign.StartTime.AddHours(7).ToString("MMM d, HH:mm")) · @slot.Campaign.Title
+        </button>
+    }
+    </div>
+}
+@foreach(var slot in Model) {
+    var live = slot.Campaign.Status == "ACTIVE";
+    var deadline = live ? slot.Campaign.EndTime : slot.Campaign.StartTime;
+    <div id="sale-@slot.Campaign.Id" hidden="@(slot != Model[0])" data-flash-deadline="@deadline.ToString("O")" data-server-time="@slot.ServerTime.ToString("O")">
+        <div class="sale-heading">
+            <div><h3>@slot.Campaign.Title</h3><small>@slot.Campaign.StartTime.AddHours(7).ToString("MMM d, HH:mm") – @slot.Campaign.EndTime.AddHours(7).ToString("MMM d, HH:mm")</small></div>
+            <div class="flash-clock">@(live ? "Ends in" : "Starts in") <strong role="timer">--:--:--</strong></div>
+        </div>
+        @if(slot.Items.Count == 0) { <p class="mb-0">Products for this event haven’t been announced yet.</p> }
+        <div class="flash-grid">
+        @foreach(var item in slot.Items) {
+            var soldOut = item.SoldCount >= item.TotalQuota;
+            <article>
+                <a class="flash-photo" asp-controller="Products" asp-action="Detail" asp-route-id="@item.ProductId" aria-label="@item.ProductName">
+                    @if(item.ImageUrl is string path && Uri.TryCreate(new Uri(Config["ApiBaseUrl"]!), path, out var url) && url.Scheme is "http" or "https") {
+                        <img src="@url" alt="" loading="lazy" />
+                    } else { <i class="bi bi-image"></i> }
+                    @if(item.RegularPrice > 0 && item.FlashPrice <= item.RegularPrice * .99m) {
+                        <b>−@Math.Floor(100m * (1 - item.FlashPrice / item.RegularPrice))%</b>
+                    }
+                </a>
+                <div class="flash-body">
+                    <small>@item.ShopName · @item.Sku</small>
+                    <h4><a asp-controller="Products" asp-action="Detail" asp-route-id="@item.ProductId">@item.ProductName</a></h4>
+                    <strong>@item.FlashPrice.ToString("N0") ₫</strong> <del>@item.RegularPrice.ToString("N0") ₫</del>
+                    <progress value="@item.SoldCount" max="@item.TotalQuota" aria-label="Units sold"></progress>
+                    <small>@item.SoldCount/@item.TotalQuota sold · Limit @item.MaxPerUser per buyer</small>
+                    @if(soldOut) { <b>Sold out</b> }
+                    else if(live) {
+                        @if(item.SoldPercent > 80) { <b>Selling fast</b> }
+                        <form asp-controller="Cart" asp-action="Add" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="VariantId" value="@item.VariantId" />
+                            <input type="hidden" name="Quantity" value="1" />
+                            <button class="btn btn-sm"><i class="bi bi-bag-plus"></i> Add to cart</button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+        </div>
+    </div>
+}
+</section>

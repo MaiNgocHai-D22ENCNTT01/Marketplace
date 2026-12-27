@@ -1,6 +1,7 @@
 @model SellerSalesPage
 @{ ViewData["Title"]="Flash sale registration"; }
 <nav class="crumb"><a asp-controller="Seller" asp-action="Index">Seller dashboard</a> / Flash Sale</nav><h1>Shop flash sales</h1>
+<a class="sale-preview" asp-controller="Home" asp-action="Index" asp-fragment="flash-sale"><i class="bi bi-lightning-charge-fill"></i> View storefront schedule <i class="bi bi-arrow-up-right"></i></a>
 <section class="panel"><h2>Register a product</h2>
 @if (Model.Campaigns.Count == 0) { <p>No upcoming time slots are open for registration.</p> }
 else { <form asp-action="Register" method="post" class="form-stack">

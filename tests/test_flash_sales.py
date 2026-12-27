@@ -32,6 +32,11 @@ call("POST",path,seller,dict(data,totalQuota=100000),409)
 reg = call("POST",path,seller,data,201)["id"]
 call("POST",path,seller,data,409)
 call("PUT",f"admin/flash-sales/items/{reg}/approve",admin,{"status":"APPROVED"},204)
+schedule_windows = call("GET", "flash-sales/schedule")
+assert schedule_windows[0]["campaign"]["id"] == window["campaign"]["id"]
+scheduled = next(w for w in schedule_windows if w["campaign"]["id"] == cid)
+assert scheduled["campaign"]["status"] == "UPCOMING"
+assert [item["id"] for item in scheduled["items"]] == [reg]
 polo = next(i for i in window["items"] if i["sku"]=="DEMO-POLO-MINT")
 rejected = call("POST",path,seller,dict(data,variantId=polo["variantId"]),201)["id"]
 call("PUT",f"admin/flash-sales/items/{rejected}/approve",admin,{"status":"REJECTED"},204)

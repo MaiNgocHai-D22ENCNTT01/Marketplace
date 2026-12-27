@@ -1,6 +1,7 @@
 @model AdminSalesPage
 @{ViewData["Title"]="Manage flash sales";}
 <nav class="crumb"><a asp-controller="Admin" asp-action="Index">Admin</a> / Flash Sale</nav><h1>Marketplace flash sales</h1>
+<a class="sale-preview" asp-controller="Home" asp-action="Index" asp-fragment="flash-sale"><i class="bi bi-lightning-charge-fill"></i> View storefront schedule <i class="bi bi-arrow-up-right"></i></a>
 <section class="panel"><h2>Create a time slot</h2>
 <form asp-action="Create" method="post" class="form-stack">
 <label>Campaign name<input class="form-control" name="title" maxlength="160" required /></label>

@@ -21,16 +21,18 @@
 <link rel="stylesheet" href="~/css/visual-items.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/interface.css" asp-append-version="true" />
 <script defer src="~/js/interface.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="~/css/storefront.css" asp-append-version="true" />
 </head><body data-area="@ViewContext.RouteData.Values["controller"]">
 <a class="visually-hidden-focusable" href="#main">Skip to main content</a>
 <header class="sticky-top mast"><nav class="container mast-inner" aria-label="Main navigation">
 <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/brand.svg" alt="" width="35" height="35"/>Marketplace</a>
 <form class="search" asp-controller="Home" asp-action="Index" method="get">
 <button aria-label="Search" class="bare"><i class="bi bi-search"></i></button>
-<input maxlength="256" id="header-keyword" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-suggestions" type="search" name="keyword" aria-label="Search term" placeholder="Search by product, SKU, brand or category" value="@Context.Request.Query["keyword"]" />
+<input maxlength="256" id="header-keyword" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-suggestions" type="search" name="keyword" aria-label="Search term" placeholder="Search products or brands" value="@Context.Request.Query["keyword"]" />
 <button type="button" id="visual-open" data-visual class="camera" aria-label="Search by image"><i class="bi bi-camera"></i> AI</button>
 <div id="search-suggestions" role="dialog" aria-label="Product suggestions" data-url="@Url.Action("Suggestions", "Products")" hidden></div></form>
 <div class="account-nav">
+<a class="sale-shortcut" asp-controller="Home" asp-action="Index" asp-fragment="flash-sale" aria-label="Flash Sale"><i class="bi bi-lightning-charge-fill"></i><span>Flash Sale</span></a>
 @if (Api.HasRole("CUSTOMER") || Api.HasRole("SELLER")) {
 <a class="basket" asp-controller="Chat" asp-action="Index" aria-label="Open messages" title="Messages"><i class="bi bi-chat-dots"></i></a>
 }

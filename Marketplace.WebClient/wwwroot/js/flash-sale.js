@@ -1,26 +1,60 @@
 (() => {
     const host = document.querySelector('[data-flash-url]');
     if (!host) return;
-    function countdown() {
-        const section = host.querySelector('[data-flash-deadline]');
-        if (!section) return;
-        const duration = Date.parse(section.dataset.flashDeadline) - Date.parse(section.dataset.serverTime);
-        const started = performance.now();
-        const display = section.querySelector('[role=timer]');
-        async function tick() {
-            const seconds = Math.max(0, Math.ceil((duration - performance.now() + started) / 1000));
-            display.textContent = [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60]
-                .map(n => String(n).padStart(2,'0')).join(':');
-            if (seconds) { setTimeout(tick, 500); return; }
-            section.querySelectorAll('button').forEach(b => b.disabled = true);
-            try {
-                const response = await fetch(host.dataset.flashUrl, { cache:'no-store' });
-                if (!response.ok) throw new Error();
-                host.innerHTML = await response.text();
-                countdown();
-            } catch { setTimeout(tick, 5000); }
+    let timeout, loading = false;
+    function select(id) {
+        const target = document.getElementById('sale-' + id);
+        if (!target) return;
+        host.querySelectorAll('[data-slot]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slot === id)));
+        host.querySelectorAll('[data-flash-deadline]').forEach(p => p.hidden = p !== target);
+    }
+    host.addEventListener('click', e => {
+        const button = e.target.closest('button');
+        if (button?.dataset.slot) select(button.dataset.slot);
+        if (button?.hasAttribute('data-retry')) refresh();
+    });
+    async function refresh() {
+        if (loading) return;
+        loading = true;
+        clearTimeout(timeout);
+        const selected = host.querySelector('[aria-pressed=true]')?.dataset.slot;
+        try {
+            const response = await fetch(host.dataset.flashUrl, {cache:'no-store'});
+            if (!response.ok) throw new Error();
+            const html = await response.text();
+            if (!html.includes('flash-window')) throw new Error();
+            host.innerHTML = html;
+            if (selected) select(selected);
+            start();
+        } catch {
+            timeout = setTimeout(refresh, 10000);
+        } finally { loading = false; }
+    }
+    function start() {
+        const panels = [...host.querySelectorAll('[data-flash-deadline]')];
+        if (!panels.length) {
+            timeout = setTimeout(refresh, 60000);
+            return;
+        }
+        const now = Date.now();
+        const clocks = panels.map(panel => ({
+            panel, timer: panel.querySelector('[role=timer]'),
+            end: now + (Date.parse(panel.dataset.flashDeadline) - Date.parse(panel.dataset.serverTime))
+        }));
+        function tick() {
+            let expired = false;
+            for (const {panel, timer, end} of clocks) {
+                const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                timer.textContent = [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60]
+                    .map(n => String(n).padStart(2,'0')).join(':');
+                if (!seconds) {
+                    panel.querySelectorAll('button').forEach(b => b.disabled = true);
+                    expired = true;
+                }
+            }
+            timeout = setTimeout(expired ? refresh : tick, expired ? 500 : 1000);
         }
         tick();
     }
-    countdown();
+    start();
 })();

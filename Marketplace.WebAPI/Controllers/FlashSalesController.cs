@@ -25,6 +25,21 @@ public sealed class FlashSalesController(AppDbContext db) : ControllerBase
         return Ok(new SaleWindow(window, items, now));
     }
 
+    [AllowAnonymous, HttpGet("api/flash-sales/schedule")]
+    public async Task<List<SaleWindow>> Schedule(CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var slots = await db.FlashSaleCampaigns.Where(c => c.EndTime > now)
+            .Windows(now).Take(8).ToListAsync(ct);
+        if (slots.Count == 0) return [];
+
+        var ids = slots.Select(c => c.Id).ToArray();
+        var items = await FlashSaleQueries.PublicItems(db)
+            .Where(i => ids.Contains(i.CampaignId)).Details().ToListAsync(ct);
+        var groups = items.ToLookup(i => i.CampaignId);
+        return slots.Select(c => new SaleWindow(c, groups[c.Id].ToList(), now)).ToList();
+    }
+
     [Authorize(Roles = Admin), HttpPost("api/admin/flash-sales")]
     public async Task<IActionResult> Create(CampaignInput input, CancellationToken ct)
     {

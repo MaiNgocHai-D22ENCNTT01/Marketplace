@@ -22,20 +22,31 @@
     }
     var icons = new Dictionary<string,string> { ["Fashion"]="handbag", ["Electronics"]="headphones", ["Home & Living"]="cup-hot", ["Accessories"]="backpack", ["Sports"]="bicycle", ["Stationery"]="journal-bookmark" };
 }
-@if (!q.Any()) {
-<section class="hero"><div class="hero-copy"><span class="hero-label"><i class="bi bi-camera"></i> AI IMAGE SEARCH</span>
-<h1>See something you like?<br/><em>Find it with a photo.</em></h1><p>Upload a photo to find similar products and get personalized recommendations.</p>
-<button class="hero-action" data-visual><i class="bi bi-camera"></i> Search by image <i class="bi bi-arrow-up-right"></i></button></div>
-<div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="shot shot-back"><img src="~/images/hero-tote.png" alt=""/></div><div class="shot shot-main"><img src="~/images/hero-headphones.png" alt=""/><div class="scan-box"></div></div><div class="scan-label"><i class="bi bi-stars"></i> Find similar products</div></div></section>
-}
-@if (!q.Any()) {
-<link rel="stylesheet" href="~/css/flash-sale.css" asp-append-version="true" />
-<div data-flash-url="@Url.Action("Current","FlashSales")">@await Component.InvokeAsync("FlashSale")</div>
-<script defer src="~/js/flash-sale.js" asp-append-version="true"></script>
-}
 @if (categories.Count > 0) {
 <nav class="category-bar" aria-label="Categories"><a class="@(department == "" ? "chosen" : "")" href="@CatalogLink(string.Empty)"><i class="bi bi-grid"></i> All</a>
 @foreach (var category in categories) { <a class="@(department == category ? "chosen" : "")" href="@CatalogLink(category)"><i class="bi bi-@(icons.GetValueOrDefault(category,"tag"))"></i> @category</a> }</nav> }
+@if (!q.Any()) {
+<section class="hero">
+    <div class="hero-copy">
+        <span class="hero-label"><i class="bi bi-stars"></i> VISUAL SEARCH</span>
+        <h1>See it. <em>Shop it.</em></h1>
+        <p>Start with a photo and discover similar finds from independent shops.</p>
+        <div class="discover-actions">
+            <button type="button" class="hero-action" data-visual><i class="bi bi-camera"></i> Search by image</button>
+            <a href="#catalog">Browse all <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="shot shot-back"><img src="~/images/hero-tote.png" alt=""/></div>
+        <div class="shot shot-main"><img src="~/images/hero-headphones.png" alt=""/><div class="scan-box"></div></div>
+        <div class="scan-label"><i class="bi bi-search"></i> Find similar</div>
+    </div>
+</section>
+<link rel="stylesheet" href="~/css/flash-sale.css" asp-append-version="true" />
+<div id="flash-sale" data-flash-url="@Url.Action("Current","FlashSales")">@await Component.InvokeAsync("FlashSale")</div>
+<script defer src="~/js/flash-sale.js" asp-append-version="true"></script>
+}
 @if (ViewBag.ApiReady != false && !q.Any()) {
 <section class="collection"><h2>Recommended for you <span class="ai-tag"><i class="bi bi-stars"></i> AI</span></h2>
 @await Component.InvokeAsync("Recommendations", new { productId = (Guid?)null })</section> }
